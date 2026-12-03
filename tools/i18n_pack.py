@@ -498,7 +498,8 @@ VI = {
   # weekly Wyckoff panel
   'Wyckoff cycle — events & phases': 'Chu kỳ Wyckoff — sự kiện & pha', 'weekly': 'tuần', 'daily': 'ngày',
   '· Jan 2024 → 23 Nov 2026 · schematic layout after Bogomazov / Pruden ·': '· 01/2024 → 23/11/2026 · bố cục sơ đồ theo Bogomazov / Pruden ·',
-  'Nov 25 vintage': 'bản 25/11', 'CoinGecko · 152 weekly bars · live spot': 'CoinGecko · 152 nến tuần · giá trực tiếp',
+  'Nov 25 vintage': 'bản 25/11', 'Dec 3 vintage': 'bản 3/12', 'CoinGecko · 153 weekly bars · live spot': 'CoinGecko · 153 nến tuần · giá trực tiếp',
+  '· Jan 2024 → 3 Dec 2026 · schematic layout after Bogomazov / Pruden ·': '· 01/2024 → 03/12/2026 · bố cục sơ đồ theo Bogomazov / Pruden ·', 'CoinGecko · 152 weekly bars · live spot': 'CoinGecko · 152 nến tuần · giá trực tiếp',
   'separate feed from the monthly Crypto.com series above': 'nguồn riêng, tách khỏi chuỗi tháng Crypto.com phía trên',
   'Swing line': 'Đường swing', 'Candles': 'Nến', 'Event labels': 'Nhãn sự kiện', 'Support / Resistance': 'Hỗ trợ / Kháng cự',
   'Phases': 'Pha', 'Volume': 'Khối lượng', 'Full range': 'Toàn bộ', 'Cycle stage:': 'Giai đoạn chu kỳ:',
