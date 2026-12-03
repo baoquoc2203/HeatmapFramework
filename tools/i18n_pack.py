@@ -74,6 +74,7 @@ EN = {
   'Ví mua ròng nhiều nhất 30 ngày (đã loại ví hai chiều)': 'Top net-buy wallets, 30 days (two-sided removed)',
   'Ví bán ròng nhiều nhất 30 ngày (đã loại ví hai chiều)': 'Top net-sell wallets, 30 days (two-sided removed)',
   'Kiểm trong mẫu: 17 token × 27 phiên (30/10–25/11)': 'In-sample check: 17 tokens × 27 sessions (30/10–25/11)',
+  'lệnh kích hoạt ở close hôm nay': "orders triggered at today's close",
   '+1 phiên': '+1 session',
   '+3 phiên': '+3 sessions',
   '% tăng': '% up',
@@ -337,6 +338,7 @@ EN = {
 
 EN_RULES = [
   # LMI 2.0 generated
+  ['^Kiểm trong mẫu: (\\d+) token × (\\d+) phiên \\((\\S+)\\)$', 'In-sample check: $1 tokens × $2 sessions ($3)'],
   ['^Lệnh lớn: mua (\\S+), bán (\\S+) → ròng (\\S+) \\((\\S+) tổng\\)$', 'Large orders: buy $1, sell $2 → net $3 ($4 of gross)'],
   ['^Kết luận dòng tiền \\(LMI 2\\.0\\) · (\\S+) · 3 phiên tới close (\\S+)$', 'Flow verdict (LMI 2.0) · $1 · 3 sessions to the $2 close'],
   ['^(\\d+) ví · (\\S+) KL$', '$1 wallets · $2 of volume'],
@@ -507,6 +509,8 @@ VI = {
   # robinhood / ro-signals
   'Market backdrop': 'Bối cảnh thị trường', 'Monthly map': 'Bản đồ tháng',
   'Nov 25 Levels': 'Mức 25/11', 'Nov 25 Levels + Zones': 'Mức + vùng 25/11', "Live (Nov'26)": 'Hiện tại (11/26)',
+  'Dec 3 Levels': 'Mức 3/12', 'Dec 3 Levels + Zones': 'Mức + vùng 3/12', "Live (Dec'26)": 'Hiện tại (12/26)',
+  'Dec 3 cone:': 'Cone 3/12:', 'Dec 3 cone': 'Cone 3/12',
   '2017–Now': '2017–nay', '2014–Now': '2014–nay',
 }
 
