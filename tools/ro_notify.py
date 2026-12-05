@@ -180,7 +180,9 @@ def send(text, miniapp_url=None):
     token = os.environ.get('TELEGRAM_BOT_TOKEN', '').strip()
     chat = os.environ.get('TELEGRAM_CHAT_ID', '').strip()
     if not token or not chat:
-        print('::warning::TELEGRAM_BOT_TOKEN / TELEGRAM_CHAT_ID not set — message not sent')
+        missing = [n for n, v in (('TELEGRAM_BOT_TOKEN', token), ('TELEGRAM_CHAT_ID', chat)) if not v]
+        print('::warning::Not set for this workflow: ' + ', '.join(missing) + ' — message not sent. '
+              'Add it under Settings > Secrets and variables > Actions > Repository secrets (exact name, not Environment secrets).')
         return False
     body = {'chat_id': chat, 'text': text, 'parse_mode': 'HTML', 'disable_web_page_preview': True}
     if miniapp_url:

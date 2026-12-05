@@ -15,7 +15,8 @@
 #   dry-run  diff HEAD~1 -> HEAD and print the message in the log, send nothing
 #   notify   diff HEAD~1 -> HEAD and send (still de-duplicated)
 #
-# Secrets (Settings -> Secrets and variables -> Actions): TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID.
+# Secrets (Settings -> Secrets and variables -> Actions -> Repository secrets): TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID
+# (the chat ID may also be a repository Variable of the same name).
 # Optional variable: MINIAPP_URL (defaults to https://<owner>.github.io/<repo>/miniapp/).
 
 name: Telegram signal notify
@@ -53,7 +54,7 @@ jobs:
     env:
       STATE: .github/telegram-state.json
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           fetch-depth: 0
 
@@ -90,7 +91,7 @@ jobs:
       - name: Compare and send
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
-          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID || vars.TELEGRAM_CHAT_ID }}
           MINIAPP_URL: ${{ vars.MINIAPP_URL }}
           MODE: ${{ inputs.mode }}
         run: |
