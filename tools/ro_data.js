@@ -92,6 +92,7 @@ const { out: page, win } = evalPage(html, `({
 const MFSIG = win.MFSIG || {};
 const LMI = literal(html, 'LMI') || { T: {} };
 const PX = literal(html, 'PX') || {};
+const FL = literal(html, 'FL') || {};                             // per token: th, W, r[day] = [large buy, large sell, whale buy, whale sell] ($k)
 const VN = literal(html, 'VN') || {};
 const mo = html.match(/\bconst ORDER=(\[[^\]]*\]),D0=/);          // the flow block's ORDER (the radar has its own)
 const MF_ORDER = mo ? JSON.parse(mo[1]) : Object.keys(PX);
@@ -159,9 +160,14 @@ const breakout = {
 const flowBasket = MF_ORDER.map(t => {
   const p = PX[t] || [];
   const lm = LMI.T && LMI.T[t];
+  const f = FL[t];
   return { ticker: t, flow: t in MFSIG ? MFSIG[t] : null,
            lmi: lm ? { v: lm.v, label: VN[lm.v] || lm.v, why: lm.why || null } : null,
-           closes: p.map(x => x && x[0] != null ? x[0] : null), mfi: p.map(x => x && x[1] != null ? x[1] : null) };
+           closes: p.map(x => x && x[0] != null ? x[0] : null), mfi: p.map(x => x && x[1] != null ? x[1] : null),
+           // the page's own money-flow series, as declared (additive fields; null = no data that day)
+           large_min_usd: f ? f.th ?? null : null, whale_min_usd: f ? f.W ?? null : null,
+           money_k: f && Array.isArray(f.r) ? f.r.map(r => Array.isArray(r) ? r.slice(0, 4) : null) : null,
+           partial_days: f && Array.isArray(f.partial) ? f.partial : [], from_day: f && f.from != null ? f.from : null };
 });
 
 const B = page.BTCV;

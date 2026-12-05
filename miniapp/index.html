@@ -97,11 +97,10 @@ main{padding:4px calc(16px + var(--sr)) calc(88px + var(--sb)) calc(16px + var(-
 .legend span{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
 .legend i{width:7px;height:7px;border-radius:50%}
 .legend i.h{background:transparent!important;border:1.3px solid var(--muted)}
-.rcap{text-align:center;font-size:11px;color:var(--dim);margin:4px 8px 0;line-height:1.4}
 
 /* selected-node panel */
-.pick{margin:12px 0 0;min-height:64px}
-.hint{text-align:center;font-size:12.5px;color:var(--dim);padding:20px 0 8px}
+.pick{margin:12px 0 0}
+.pick:empty{display:none}
 .pc{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px;position:relative;overflow:hidden}
 .pc::before{content:"";position:absolute;left:0;top:0;bottom:0;width:2px;background:var(--gc,var(--line))}
 .pc .x{position:absolute;right:6px;top:6px;width:30px;height:30px;border-radius:8px;display:grid;place-items:center;color:var(--dim)}
@@ -247,11 +246,31 @@ ul.why li{margin:0 0 6px}
 .ob b{text-align:right;font:700 12.5px var(--mono)}
 .foot{font-size:11.5px;color:var(--dim);margin:16px 2px 0}
 
+/* money flow */
+.fh{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.fh b{font-size:17px;font-weight:800}
+.seg{display:inline-flex;flex:none;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--panel2)}
+.seg button{padding:5px 11px;font-size:12px;font-weight:650;color:var(--muted)}
+.seg button[aria-pressed="true"]{background:var(--panel);color:var(--text);box-shadow:inset 0 0 0 1px var(--line2)}
+.fwrap{margin-top:10px}
+.fwrap svg{display:block;width:100%;height:auto;touch-action:pan-y;cursor:crosshair}
+.fx{display:flex;justify-content:space-between;font:600 10.5px var(--mono);color:var(--dim);margin-top:2px}
+.flg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:11px;color:var(--muted);margin-top:8px}
+.flg span{display:inline-flex;align-items:center;gap:5px}
+.flg i{display:inline-block;width:9px;height:9px;border-radius:2px}
+.fro{font:500 12px/1.5 var(--mono);color:var(--muted);margin:8px 0 0;padding:8px 10px;border-radius:9px;background:var(--panel2)}
+.fro b{color:var(--text)}
+.fk{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin-top:10px}
+.fk div{background:var(--panel2);border-radius:10px;padding:8px 10px;min-width:0}
+.fk span{display:block;font-size:11px;color:var(--muted)}
+.fk b{font:700 15px var(--mono)}
+.fk small{display:block;font-size:10.5px;color:var(--dim)}
+
 /* tab bar */
 .tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;display:grid;grid-template-columns:repeat(4,1fr);
   padding:6px calc(8px + var(--sr)) calc(6px + var(--sb)) calc(8px + var(--sl));
   background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line)}
-.tab{display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 0;font-size:10px;font-weight:750;letter-spacing:.12em;color:var(--dim)}
+.tab{display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 0;font-size:10px;font-weight:750;letter-spacing:.1em;color:var(--dim);white-space:nowrap}
 .tab svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .tab[aria-selected="true"]{color:var(--em)}
 
@@ -261,14 +280,14 @@ ul.why li{margin:0 0 6px}
   padding:8px 14px;border-radius:10px;font-size:13px;font-weight:650;transition:.2s;pointer-events:none}
 .toast.on{opacity:1;transform:translateX(-50%)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}.sweep{display:none}}
-@media (max-width:350px){.cnt b{font-size:16px}.cnt span{font-size:9.5px;letter-spacing:-.01em}.cnt button{padding:7px 6px}.tab{letter-spacing:.06em}.pc .row{gap:12px}}
+@media (max-width:350px){.cnt b{font-size:16px}.cnt span{font-size:9.5px;letter-spacing:-.01em}.cnt button{padding:7px 6px}.tab{letter-spacing:.03em}.pc .row{gap:12px}}
 </style>
 </head>
 <body>
 <header class="top">
   <svg class="mark" viewBox="0 0 28 28" fill="none" aria-hidden="true"><circle cx="14" cy="14" r="12.5" stroke="currentColor" stroke-opacity=".35"/><circle cx="14" cy="14" r="7.5" stroke="currentColor" stroke-opacity=".55"/><path d="M14 14L22.8 5.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="14" cy="14" r="2.2" fill="currentColor"/></svg>
   <div class="ttl"><b>ROBINHOOD</b><small>Intelligence Radar</small></div>
-  <button class="stat" id="stat" type="button" data-v="more" aria-label="Trạng thái dữ liệu"><i></i><span id="stat-t">…</span></button>
+  <button class="stat" id="stat" type="button" data-act="status" aria-label="Trạng thái dữ liệu"><i></i><span id="stat-t">…</span></button>
 </header>
 
 <main>
@@ -276,14 +295,14 @@ ul.why li{margin:0 0 6px}
   <section class="view" id="v-radar" aria-label="Radar"></section>
   <section class="view" id="v-market" aria-label="Market" hidden></section>
   <section class="view" id="v-signals" aria-label="Signals" hidden></section>
-  <section class="view" id="v-more" aria-label="More" hidden></section>
+  <section class="view" id="v-flow" aria-label="Dòng tiền" hidden></section>
 </main>
 
 <nav class="tabs" role="tablist" aria-label="Màn hình">
   <button class="tab" role="tab" data-v="radar" aria-selected="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><path d="M12 12l6-6"/></svg>RADAR</button>
   <button class="tab" role="tab" data-v="market" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M3 17l5-5 4 3 8-8"/><path d="M15 7h5v5"/></svg>MARKET</button>
   <button class="tab" role="tab" data-v="signals" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4" cy="6" r=".6"/><circle cx="4" cy="12" r=".6"/><circle cx="4" cy="18" r=".6"/></svg>SIGNALS</button>
-  <button class="tab" role="tab" data-v="more" aria-selected="false"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg>MORE</button>
+  <button class="tab" role="tab" data-v="flow" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M5 12V5M10 12V8M15 12V3M20 12V7M7 12v5M12 12v8M17 12v4M2 12h20"/></svg>DÒNG TIỀN</button>
 </nav>
 
 <div class="sheet" id="sheet" aria-hidden="true" role="dialog" aria-label="Chi tiết tín hiệu"></div>
@@ -395,7 +414,7 @@ function flowLabel(v) { var L = (D && D.labels && D.labels.flow) || {}; return L
 
 /* ---------- data ---------- */
 var D = null, state = { loading: false, error: null, fetchedAt: null, fromCache: false, httpStatus: null, bytes: null }, last = 0;
-var view = 'radar', filter = 'all', sel = null, openId = null, geo = null;
+var view = 'radar', filter = 'all', sel = null, openId = null, geo = null, STATUS = '__status';
 
 function readCache() { try { var c = JSON.parse(localStorage.getItem(CACHE_KEY) || 'null'); return c && c.data && c.data.signals ? c : null; } catch (e) { return null; } }
 function writeCache(d) { try { localStorage.setItem(CACHE_KEY, JSON.stringify({ at: Date.now(), data: d })); } catch (e) {} }
@@ -417,7 +436,7 @@ function load(manual) {
       var d = validate(JSON.parse(t));
       var changed = !D || state.fromCache || state.error || JSON.stringify(D) !== JSON.stringify(d);
       D = d; state.error = null; state.fromCache = false; state.fetchedAt = Date.now(); writeCache(d);
-      if (changed) { geo = null; renderAll(); } else { renderStatus(); renderMore(); }
+      if (changed) { geo = null; renderAll(); } else { renderStatus(); if (openId === STATUS) renderStatusSheet(); }
       if (manual) toast('Đã cập nhật · close ' + d.asof);
     })
     .catch(function (e) {
@@ -426,7 +445,7 @@ function load(manual) {
       renderAll();
       if (manual) toast('Không tải được bản mới');
     })
-    .then(function () { clearTimeout(to); state.loading = false; renderStatus(); renderMore(); });
+    .then(function () { clearTimeout(to); state.loading = false; renderStatus(); if (openId === STATUS) renderStatusSheet(); });
 }
 function maybeRefresh() { if (Date.now() - last > REFRESH_MIN_GAP) load(false); }
 document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') maybeRefresh(); });
@@ -598,21 +617,19 @@ function renderRadar() {
   var h = '<div class="rwrap">' + radarSvg() + '</div>';
   h += '<div class="legend">' + GROUPS.map(function (g) { return '<span><i style="background:' + GC[g] + '"></i>' + esc(G[g] || g) + '</span>'; }).join('') +
     '<span><i style="background:var(--now)"></i>Hôm nay</span><span><i class="h"></i>Chờ sự kiện</span></div>';
-  h += '<p class="rcap">Gần tâm = giá còn ít % tới mức hành động (vòng 5 · 20 · 60%, thang log). Gần tâm không có nghĩa là cơ hội tốt hơn.</p>';
   h += '<div class="pick" id="pick" aria-live="polite"></div>';
   h += countTiles();
   if (b.level_label) h += '<button type="button" class="ctx" data-v="market"><span>Bối cảnh BTC</span><b style="color:' + (BTC_COL[b.level] || 'var(--text)') + '">' + esc(b.level_label) + '</b><em>›</em></button>';
   var top = ordered().filter(match).slice(0, 5);
   h += '<div class="sec"><h2>Gần hành động nhất</h2><button type="button" data-v="signals">Xem tất cả ' + sig.length + ' ›</button></div>';
   h += top.length ? '<div class="list">' + top.map(row).join('') + '</div>' : '<div class="empty">Không có tín hiệu trong bộ lọc này.</div>';
-  h += '<p class="foot">Giá = close ' + esc(D.asof) + '. Thứ tự: gần mức kích hoạt nhất trước, như trang gốc. Không phải lời khuyên đầu tư.</p>';
   el.innerHTML = h;
   paintRadar();
 }
 function renderPick() {
   var el = $('pick'); if (!el) return;
   var s = sel ? byId(sel) : null;
-  if (!s) { el.innerHTML = '<div class="hint">Chạm một điểm trên radar để xem tín hiệu</div>'; return; }
+  if (!s) { el.innerHTML = ''; return; }
   var lv = s.levels || {};
   el.innerHTML = '<div class="pc" style="--gc:' + gc(s) + '"><button type="button" class="x" data-act="unsel" aria-label="Bỏ chọn">✕</button>' +
     '<div class="r1" style="padding-right:30px">' + logo(s) + '<div class="nm"><b>' + esc(s.ticker) + '</b><small>' + esc(s.sub || '') + '</small></div>' +
@@ -639,7 +656,6 @@ function renderSignals() {
     return '<button type="button" class="chip" data-f="' + c[0] + '" aria-pressed="' + (filter === c[0]) + '"' + (c[2] ? ' style="--fc:' + c[2] + '"' : '') + '>' + (c[2] ? '<i style="background:' + c[2] + '"></i>' : '') + esc(c[1]) + ' <span class="c">' + c[3] + '</span></button>'; }).join('') + '</div>';
   var list = o.filter(match);
   h += list.length ? '<div class="list">' + list.map(row).join('') + '</div>' : '<div class="empty">Không có tín hiệu trong bộ lọc này.</div>';
-  h += '<p class="foot">Thứ tự: gần mức kích hoạt nhất trước. “cần +x%” là % giá còn phải đi tới mức hành động kế tiếp.</p>';
   el.innerHTML = h;
 }
 
@@ -662,13 +678,11 @@ function ladder(s) {
 function oddsBlock(o) {
   if (!o) return '<p class="mut">INSUFFICIENT DATA — engine xác suất chưa có ước lượng cho tín hiệu này.</p>';
   var bar = function (lab, p, col) { return '<div class="ob"><span>' + lab + '</span><div><i style="width:' + (isNum(p) ? Math.max(1, p * 100) : 0) + '%;background:' + col + '"></i></div><b>' + pc(p) + '</b></div>'; };
-  var eng = D.odds_engine || {};
   return '<div class="tags" style="margin:8px 0 6px">' + vTag(o) + (o.reliability ? '<span class="tg">' + esc(o.reliability) + '</span>' : '') + (o.cls ? '<span class="tg">' + esc(o.cls) + '</span>' : '') + '</div>' +
     bar('Về giá vốn', o.be, 'var(--blue)') + bar('Chạm ×1.5', o.t0, 'var(--g-dm)') + bar('Chạm ×2 trước', o.tp, 'var(--em)') + bar('Chạm ×5', o.t5, 'var(--g-td)') +
     bar('Bán hết trước', o.kill, 'var(--red)') + (isNum(o.add) ? bar('Chạm mức mua thêm', o.add, 'var(--blue)') : '') +
     (isNum(o.days_to_tp) ? '<p class="mut" style="font-size:12.5px">Trung vị số phiên tới ×2: ' + o.days_to_tp + '</p>' : '') +
-    (o.note ? '<p class="mut" style="font-size:12.5px">' + esc(o.note) + '</p>' : '') +
-    '<p class="mut" style="font-size:11.5px">Tần suất quan sát lịch sử, không phải dự báo. Engine chốt ở close ' + esc(eng.asof || '—') + ', cửa sổ ' + esc(eng.window || '—') + '.</p>';
+    (o.note ? '<p class="mut" style="font-size:12.5px">' + esc(o.note) + '</p>' : '');
 }
 function flowSeries(t) { var b = (D.flow && D.flow.basket) || []; for (var i = 0; i < b.length; i++) if (b[i].ticker === String(t).toUpperCase()) return b[i]; return null; }
 function lvTile(lab, col, v, px, note) {
@@ -701,7 +715,7 @@ function renderDetail(id) {
   h += '<details><summary>Xác suất lịch sử</summary>' + oddsBlock(s.odds) + '</details>';
   if (fs) h += '<details><summary>Giá ' + (fs.closes || []).length + ' phiên</summary>' +
     spark(fs.closes, { h: 90, w: 320, label: 'Giá ' + s.ticker, lines: [{ v: lv.cost, c: 'var(--muted)' }, { v: lv.kill, c: 'var(--red)' }, { v: lv.tp, c: 'var(--em)' }] }) +
-    '<p class="mut" style="font-size:11.5px">' + esc((D.flow.first_day || '') + ' → ' + (D.flow.last_day || '')) + ' · thang log · vạch đứt: giá vốn, bán hết, chốt lời (khi nằm trong khung).</p></details>';
+    '<p class="mut" style="font-size:11.5px">' + esc((D.flow.first_day || '') + ' → ' + (D.flow.last_day || '')) + '</p></details>';
   if (s.liquidity || (s.lmi && s.lmi.why)) h += '<details><summary>Dòng tiền & thanh khoản</summary><dl class="kv">' +
     (s.lmi && s.lmi.why ? '<dt>LMI · lý do</dt><dd class="t">' + esc(s.lmi.why) + '</dd>' : '') +
     (s.liquidity ? '<dt>Thanh khoản</dt><dd class="t">' + esc(s.liquidity.label) + '</dd><dt>Vốn hoá</dt><dd>' + money(s.liquidity.mcap) + '</dd><dt>Volume</dt><dd>' + money(s.liquidity.vol) + '</dd>' : '') + '</dl></details>';
@@ -721,6 +735,14 @@ function openDetail(id) {
   try { history.pushState({ d: id }, ''); } catch (e) {}
   syncBack();
 }
+function openStatus() {
+  if (openId === STATUS) return;
+  if (openId) closeDetail();
+  openId = STATUS; renderStatusSheet();
+  var sh = $('sheet'); sh.setAttribute('aria-hidden', 'false'); sh.classList.add('open'); haptic();
+  try { history.pushState({ d: STATUS }, ''); } catch (e) {}
+  syncBack();
+}
 function closeDetail(fromPop) {
   if (!openId) return; openId = null;
   var sh = $('sheet'); sh.classList.remove('open'); sh.setAttribute('aria-hidden', 'true');
@@ -735,12 +757,11 @@ function goBack() { if (openId) return closeDetail(); if (sel) { sel = null; pai
 window.addEventListener('popstate', function () { if (openId) closeDetail(true); });
 try { if (inTg && atLeast('6.1')) tg.BackButton.onClick(goBack); } catch (e) {}
 
-/* ---------- MARKET view ---------- */
+/* ---------- MARKET view: BTC context + breakout ---------- */
 function renderMarket() {
   var el = $('v-market');
   if (!D) { el.innerHTML = '<div class="empty">' + (state.error ? 'Chưa có dữ liệu để hiển thị.' : 'Đang tải…') + '</div>'; return; }
   var b = D.btc || {}, labs = (D.labels && D.labels.btc_levels) || [], h = '<div class="sec" style="margin-top:6px"><h2>Thị trường</h2><small>close ' + esc(D.asof) + '</small></div>';
-  // 1. BTC context
   h += '<div class="pn"><h3>BTC Context</h3>';
   if (b.level != null) {
     var L = b.levels || {}, cl = (b.closes || []).map(function (x) { return x[1]; });
@@ -748,104 +769,154 @@ function renderMarket() {
     h += '<div class="gauge">' + [0, 1, 2, 3].map(function (i) { return '<div class="' + (i === b.level ? 'on' : '') + '" style="background:' + BTC_COL[i] + '"></div>'; }).join('') + '</div>';
     h += '<div class="gl">' + [0, 1, 2, 3].map(function (i) { return '<span class="' + (i === b.level ? 'on' : '') + '"' + (i === b.level ? ' style="color:' + BTC_COL[i] + '"' : '') + '>' + esc(labs[i] || '') + '</span>'; }).join('') + '</div>';
     h += spark(cl, { h: 90, w: 320, log: false, col: 'var(--text)', label: 'Giá BTC ' + cl.length + ' phiên', lines: [{ v: L.support, c: BTC_COL[0] }, { v: L.neutral, c: BTC_COL[1] }, { v: L.alarm, c: BTC_COL[3] }] });
-    h += '<details><summary>Các ngưỡng & lý do</summary><dl class="kv">' +
+    h += '<details><summary>Các ngưỡng</summary><dl class="kv">' +
       (isNum(L.support) ? '<dt>Lấy lại “' + esc(labs[0] || '') + '”</dt><dd>' + usd(L.support) + ' <span class="mut">' + sp((L.support / b.price - 1) * 100) + '</span></dd>' : '') +
       (isNum(L.neutral) ? '<dt>Lấy lại “' + esc(labs[1] || '') + '”</dt><dd>' + usd(L.neutral) + ' <span class="mut">' + sp((L.neutral / b.price - 1) * 100) + '</span></dd>' : '') +
       (isNum(L.alarm) ? '<dt>Ngưỡng “' + esc(labs[3] || '') + '”</dt><dd>' + usd(L.alarm) + ' <span class="mut">' + sp((L.alarm / b.price - 1) * 100) + '</span></dd>' : '') +
       (b.counts ? '<dt>Đếm close lên / xuống</dt><dd>' + esc(b.counts.up) + ' · ' + esc(b.counts.down) + '</dd>' : '') +
-      (b.beta ? '<dt>Hệ số danh mục / BTC</dt><dd>×' + esc(b.beta) + '</dd>' : '') + '</dl>' +
-      (b.why && b.why.length ? '<ul class="why">' + b.why.map(function (w) { return '<li>' + esc(w) + '</li>'; }).join('') + '</ul>' : '') +
-      (b.source ? '<p style="font-size:11.5px">' + esc(b.source) + '</p>' : '') + '</details>';
+      (b.beta ? '<dt>Hệ số danh mục / BTC</dt><dd>×' + esc(b.beta) + '</dd>' : '') + '</dl></details>';
   } else h += '<p class="mut">Chưa có dữ liệu BTC.</p>';
   h += '</div>';
-  var f = D.flow || {}, bk = f.basket || [];
-  var sigOf = {}; (D.signals || []).forEach(function (s) { var k = String(s.ticker).toUpperCase(); if (!sigOf[k]) sigOf[k] = s.id; });
-  var pill = function (x, inner) { var sid = sigOf[x.ticker]; return '<' + (sid ? 'button type="button" data-id="' + esc(sid) + '"' : 'span') + ' class="pill">' + inner + '</' + (sid ? 'button' : 'span') + '>'; };
-  // 2. large money flow
-  if (bk.length) {
-    var blue = bk.filter(function (x) { return x.flow === 1; }), red = bk.filter(function (x) { return x.flow === -1; });
-    h += '<div class="pn"><h3>Large Money Flow<small>close ' + esc(f.last_day || D.asof) + '</small></h3>' +
-      '<div class="hl"><div><div class="v"><span class="up">' + blue.length + '</span> <span class="mut" style="font-size:15px">XANH</span> · <span class="dn">' + red.length + '</span> <span class="mut" style="font-size:15px">ĐỎ</span></div><div class="s">trên ' + bk.length + ' token theo dõi · lệnh lớn</div></div></div>';
-    var fl = blue.concat(red);
-    if (fl.length) h += '<div class="pills">' + fl.map(function (x) { return pill(x, '<span class="' + (x.flow === 1 ? 'up' : 'dn') + '">●</span>' + esc(x.ticker)); }).join('') + '</div>';
-    h += '<details><summary>Giá ' + esc(f.days || '') + ' phiên của rổ</summary>' + bk.map(function (x) {
-      var cs = (x.closes || []).filter(isNum), chg = cs.length > 1 ? (cs[cs.length - 1] / cs[0] - 1) * 100 : null, sid = sigOf[x.ticker];
-      return '<' + (sid ? 'button type="button" data-id="' + esc(sid) + '"' : 'div') + ' class="fr"><span class="t">' + esc(x.ticker) + '<br><small class="' + cls(chg) + ' num" style="font-weight:600">' + sp(chg, 0) + '</small></span>' +
-        spark(x.closes, { cls: '', h: 24, w: 120, sw: 1.3, label: 'Giá ' + x.ticker }) + '<span class="tw">' + (x.flow === 1 ? '<span class="tg f-b">XANH</span>' : x.flow === -1 ? '<span class="tg f-r">ĐỎ</span>' : '') + '</span></' + (sid ? 'button' : 'div') + '>';
-    }).join('') + '<p style="font-size:11.5px">' + esc((f.first_day || '') + ' → ' + (f.last_day || '')) + '. Mô tả dòng tiền, không phải lệnh mua.</p></details></div>';
-    // 3. whale flow (LMI 2.0)
-    var lmiL = (D.labels && D.labels.lmi) || {}, withL = bk.filter(function (x) { return x.lmi && x.lmi.v; });
-    var cnt = {}; withL.forEach(function (x) { cnt[x.lmi.v] = (cnt[x.lmi.v] || 0) + 1; });
-    var shown = withL.filter(function (x) { return x.lmi.v !== 'NC'; });
-    h += '<div class="pn"><h3>Whale Flow · LMI 2.0<small>' + withL.length + ' token</small></h3>' +
-      '<div class="pills">' + ['GEN', 'ABS', 'DIS', 'TRAP', 'NC'].filter(function (k) { return cnt[k]; }).map(function (k) {
-        return '<span class="pill"><span class="tg l-' + k + '" style="padding:0 6px">' + cnt[k] + '</span>' + esc(lmiL[k] || k) + '</span>'; }).join('') + '</div>';
-    if (shown.length) h += '<details><summary>Token đã có trạng thái (' + shown.length + ')</summary>' + shown.map(function (x) {
-      var sid = sigOf[x.ticker];
-      return '<' + (sid ? 'button type="button" data-id="' + esc(sid) + '"' : 'div') + ' class="fr"><span class="t">' + esc(x.ticker) + '</span><span class="mut" style="flex:1;font-size:12.5px">' + esc(x.lmi.why || '') + '</span><span class="tw"><span class="tg l-' + esc(x.lmi.v) + '">' + esc(x.lmi.label) + '</span></span></' + (sid ? 'button' : 'div') + '>'; }).join('') + '</details>';
-    h += '</div>';
-  }
-  // 4. breakout
   var br = D.breakout || {};
   if (br.rows && br.rows.length) {
     var cols = br.columns || [];
     h += '<div class="pn"><h3>Breakout<small>' + esc(br.asof || '') + '</small></h3>' +
-      '<div class="hl"><div><div class="v">' + br.rows.length + '</div><div class="s">token đang theo dõi · chỉ ghi giấy</div></div></div>' +
       '<div class="pills">' + br.rows.map(function (r) { return '<span class="pill">' + esc(r.ticker) + (r.date ? '<small>' + esc(r.date) + '</small>' : '') + '</span>'; }).join('') + '</div>';
     br.rows.forEach(function (r) {
       h += '<div class="bk"><details><summary>' + esc(r.ticker) + (r.name ? ' · ' + esc(r.name) : '') + '</summary><dl class="kv">' +
         (r.cells || []).map(function (c, i) { return '<dt>' + esc(cols[i + 1] || '') + '</dt><dd class="t">' + esc(c) + '</dd>'; }).join('') + '</dl>' +
-        (r.flags ? '<p style="font-size:12px">' + esc(r.flags) + '</p>' : '') +
         (r.contract ? '<div class="addr"><code>' + esc(r.contract) + '</code><button type="button" data-copy="' + esc(r.contract) + '">Sao chép</button></div>' : '') + '</details></div>';
     });
-    if (br.intro || br.summary) h += '<details><summary>Về lớp breakout</summary>' + (br.intro ? '<p>' + esc(br.intro) + '</p>' : '') + (br.summary ? '<p>' + esc(br.summary) + '</p>' : '') + '</details>';
     h += '</div>';
   }
   el.innerHTML = h;
 }
 
-/* ---------- MORE view: diagnostics, notes, links ---------- */
-function renderMore() {
-  var el = $('v-more');
-  var ok = D && !state.error, age = ageDays(), h = '<div class="sec" style="margin-top:6px"><h2>More</h2></div>';
+/* ---------- DÒNG TIỀN view: the page's large-order + whale series, per token ---------- */
+var fTok = null, fRng = 90, fDay = null;
+var usdk = function (k) { if (!isNum(k)) return '—'; var a = Math.abs(k); return (k < 0 ? '−' : k > 0 ? '+' : '') + '$' + (a >= 1000 ? (a / 1000).toFixed(a >= 10000 ? 0 : 1) + 'M' : a >= 1 ? a.toFixed(a >= 100 ? 0 : 1) + 'k' : Math.round(a * 1000)); };
+var usdk0 = function (k) { return usdk(k).replace(/^\+/, ''); };
+function basket() { return (D && D.flow && D.flow.basket) || []; }
+function fItem(t) { var b = basket(); for (var i = 0; i < b.length; i++) if (b[i].ticker === t) return b[i]; return null; }
+function fDayLabel(i) {
+  var f = D.flow || {}, m = String(f.first_day || '').split('/'), y = +String(D.asof_iso || '').slice(0, 4);
+  if (m.length !== 2 || !y) return '';
+  var last = String(f.last_day || '').split('/');
+  if (last.length === 2 && +m[1] > +last[1]) y -= 1;     // range crosses New Year
+  var d = new Date(Date.UTC(y, +m[1] - 1, +m[0]) + i * 864e5);
+  return ('0' + d.getUTCDate()).slice(-2) + '/' + ('0' + (d.getUTCMonth() + 1)).slice(-2);
+}
+function fRange(x) {
+  var n = (x.closes || []).length, mk = x.money_k || [], i0 = Math.max(0, n - fRng, x.from_day || 0);
+  while (i0 < n - 1 && (x.closes[i0] == null)) i0++;
+  return [i0, n];
+}
+function fSum(x, i0, n, f) { var s = 0, mk = x.money_k || []; for (var i = i0; i < n; i++) if (mk[i]) s += f(mk[i]); return s; }
+function flowChart(x) {
+  var rg = fRange(x), i0 = rg[0], n = rg[1], span = n - i0, mk = x.money_k || [], cl = x.closes || [], mfi = x.mfi || [];
+  var W = 340, t1 = 6, h1 = 104, g = 10, h2 = 64, g2 = 10, h3 = 34, H = t1 + h1 + g + h2 + g2 + h3 + 4, pl = 2, pr = 2;
+  var cw = (W - pl - pr) / span, xs = function (i) { return pl + (i - i0 + 0.5) * cw; }, bw = Math.max(1.2, cw * 0.7);
+  var pv = cl.slice(i0, n).filter(function (v) { return isNum(v) && v > 0; });
+  if (pv.length < 2) return '<div class="empty">Không có chuỗi giá.</div>';
+  var lo = Math.log(Math.min.apply(null, pv)) - 0.05, hi = Math.log(Math.max.apply(null, pv)) + 0.05, yp = function (v) { return t1 + (hi - Math.log(v)) / (hi - lo) * h1; };
+  var mx = 1; for (var i = i0; i < n; i++) if (mk[i]) mx = Math.max(mx, mk[i][0], mk[i][1]);
+  var yb0 = t1 + h1 + g + h2 / 2, yb = function (v) { return yb0 - v / mx * (h2 / 2); };
+  var ym0 = t1 + h1 + g + h2 + g2, ym = function (v) { return ym0 + (100 - v) / 100 * h3; };
+  var s = '<svg id="fchart" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc(x.ticker) + ': giá, lệnh lớn mua bán và MFI ' + span + ' phiên">';
+  s += '<line x1="' + pl + '" x2="' + (W - pr) + '" y1="' + yb0 + '" y2="' + yb0 + '" stroke="var(--line2)" stroke-width=".6"/>';
+  [20, 80].forEach(function (v) { s += '<line x1="' + pl + '" x2="' + (W - pr) + '" y1="' + ym(v).toFixed(1) + '" y2="' + ym(v).toFixed(1) + '" stroke="var(--line2)" stroke-width=".6" stroke-dasharray="2 3"/>'; });
+  for (i = i0; i < n; i++) { var r = mk[i]; if (!r || !(r[0] + r[1])) continue;
+    var op = (x.partial_days || []).indexOf(i) >= 0 ? 0.15 : 0.32, xx = (xs(i) - bw / 2).toFixed(1), net = r[0] - r[1], nw = Math.max(1, bw * 0.45);
+    s += '<rect x="' + xx + '" y="' + yb(r[0]).toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + Math.max(0, yb0 - yb(r[0])).toFixed(1) + '" fill="var(--em)" opacity="' + op + '"/>';
+    s += '<rect x="' + xx + '" y="' + yb0 + '" width="' + bw.toFixed(1) + '" height="' + Math.max(0, yb0 - yb(r[1])).toFixed(1) + '" fill="var(--red)" opacity="' + op + '"/>';
+    s += '<rect x="' + (xs(i) - nw / 2).toFixed(1) + '" y="' + Math.min(yb0, yb(net)).toFixed(1) + '" width="' + nw.toFixed(1) + '" height="' + Math.max(0.6, Math.abs(yb(net) - yb0)).toFixed(1) + '" fill="var(--text)" opacity=".85"/>'; }
+  var d = '', pen = false;
+  for (i = i0; i < n; i++) { if (!isNum(cl[i]) || cl[i] <= 0) { pen = false; continue; } d += (pen ? 'L' : 'M') + xs(i).toFixed(1) + ',' + yp(cl[i]).toFixed(1); pen = true; }
+  s += '<path d="' + d + '" fill="none" stroke="var(--text)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>';
+  d = ''; pen = false;
+  for (i = i0; i < n; i++) { if (!isNum(mfi[i])) { pen = false; continue; } d += (pen ? 'L' : 'M') + xs(i).toFixed(1) + ',' + ym(mfi[i]).toFixed(1); pen = true; }
+  s += '<path d="' + d + '" fill="none" stroke="var(--gold)" stroke-width="1.3" stroke-linejoin="round"/>';
+  var sel = fDay == null || fDay < i0 || fDay >= n ? n - 1 : fDay;
+  s += '<line id="fx" x1="' + xs(sel).toFixed(1) + '" x2="' + xs(sel).toFixed(1) + '" y1="' + t1 + '" y2="' + (H - 4) + '" stroke="var(--text)" stroke-width=".6" opacity=".35"/>';
+  s += '</svg><div class="fx"><span>' + esc(fDayLabel(i0)) + '</span><span>' + esc(fDayLabel(n - 1)) + '</span></div>';
+  s += '<div class="flg"><span><i style="background:var(--text);height:2px"></i>Giá</span><span><i style="background:var(--em);opacity:.5"></i>Lệnh lớn mua</span><span><i style="background:var(--red);opacity:.5"></i>Lệnh lớn bán</span><span><i style="background:var(--text)"></i>Ròng</span><span><i style="background:var(--gold);height:2px"></i>MFI 14N</span></div>';
+  return s;
+}
+function flowReadout(x) {
+  var rg = fRange(x), n = rg[1], i = fDay == null || fDay < rg[0] || fDay >= n ? n - 1 : fDay, r = (x.money_k || [])[i];
+  return '<b>' + esc(fDayLabel(i)) + '</b> · close ' + fp((x.closes || [])[i]) +
+    (r ? ' · lệnh lớn <span class="up">' + usdk0(r[0]) + '</span> / <span class="dn">' + usdk0(r[1]) + '</span> · cá voi ' + usdk(r[2] - r[3]) : ' · không có dữ liệu dòng tiền') +
+    (isNum((x.mfi || [])[i]) ? ' · MFI ' + x.mfi[i] : '');
+}
+function renderFlow() {
+  var el = $('v-flow');
+  if (!D) { el.innerHTML = '<div class="empty">' + (state.error ? 'Chưa có dữ liệu để hiển thị.' : 'Đang tải…') + '</div>'; return; }
+  var bk = basket(), f = D.flow || {};
+  if (!bk.length) { el.innerHTML = '<div class="empty">Chưa có dữ liệu dòng tiền.</div>'; return; }
+  if (!fTok || !fItem(fTok)) fTok = bk[0].ticker;
+  var x = fItem(fTok), FL = (D.labels && D.labels.flow) || {}, sigOf = {};
+  (D.signals || []).forEach(function (s) { var k = String(s.ticker).toUpperCase(); if (!sigOf[k]) sigOf[k] = s.id; });
+  var fc = function (v) { return v === 1 ? 'var(--em)' : v === -1 ? 'var(--red)' : 'var(--dim)'; };
+  var blue = bk.filter(function (t) { return t.flow === 1; }).length, red = bk.filter(function (t) { return t.flow === -1; }).length;
+  var h = '<div class="sec" style="margin-top:6px"><h2>Dòng tiền</h2><small>close ' + esc(f.last_day || D.asof) + ' · <span class="up">' + blue + ' XANH</span> · <span class="dn">' + red + ' ĐỎ</span></small></div>';
+  h += '<div class="chips" role="group" aria-label="Chọn token">' + bk.map(function (t) {
+    return '<button type="button" class="chip" data-ft="' + esc(t.ticker) + '" aria-pressed="' + (t.ticker === fTok) + '"><i style="background:' + fc(t.flow) + '"></i>' + esc(t.ticker) + '</button>'; }).join('') + '</div>';
+  h += '<div class="pn">';
+  h += '<div class="fh"><div><b>' + esc(x.ticker) + '</b><div class="tags" style="margin-top:6px">' +
+    (x.flow != null && FL[String(x.flow)] ? '<span class="tg ' + (x.flow === 1 ? 'f-b' : x.flow === -1 ? 'f-r' : '') + '">' + esc(FL[String(x.flow)]) + '</span>' : '') +
+    (x.lmi ? '<span class="tg l-' + esc(x.lmi.v) + '">' + esc(x.lmi.label) + (x.lmi.why ? ' · ' + esc(x.lmi.why) : '') + '</span>' : '') + '</div></div>' +
+    '<div class="seg" role="group" aria-label="Khung thời gian">' + [30, 90].map(function (r) { return '<button type="button" data-fr="' + r + '" aria-pressed="' + (fRng === r) + '">' + r + 'N</button>'; }).join('') + '</div></div>';
+  h += '<div class="fwrap">' + flowChart(x) + '</div><p class="fro" id="fro">' + flowReadout(x) + '</p>';
+  var rg = fRange(x), i0 = rg[0], n = rg[1], span = n - i0, mfiNow = (x.mfi || [])[n - 1];
+  var k = function (lab, v, sub) { return '<div><span>' + lab + '</span><b class="' + cls(v) + '">' + usdk(v) + '</b>' + (sub ? '<small>' + sub + '</small>' : '') + '</div>'; };
+  h += '<div class="fk">' + k('Lệnh lớn ròng ' + span + 'N', fSum(x, i0, n, function (r) { return r[0] - r[1]; })) +
+    k('Lệnh lớn ròng 7N', fSum(x, Math.max(i0, n - 7), n, function (r) { return r[0] - r[1]; })) +
+    k('Cá voi ròng ' + span + 'N', fSum(x, i0, n, function (r) { return r[2] - r[3]; }), isNum(x.whale_min_usd) ? 'ví ≥ ' + usdk0(x.whale_min_usd / 1000) : '') +
+    '<div><span>MFI 14N</span><b>' + (isNum(mfiNow) ? mfiNow : '—') + '</b></div></div>';
+  if (sigOf[x.ticker]) h += '<button type="button" class="btn" data-id="' + esc(sigOf[x.ticker]) + '" style="width:100%">Xem tín hiệu ' + esc(x.ticker) + '</button>';
+  h += '</div>';
+  h += '<div class="sec"><h2>Tất cả token</h2><small>ròng 7N</small></div><div class="list">' + bk.map(function (t) {
+    var nn = (t.closes || []).length, v7 = fSum(t, Math.max(0, nn - 7), nn, function (r) { return r[0] - r[1]; });
+    return '<button type="button" class="it" data-ft="' + esc(t.ticker) + '"><i class="dot" style="background:' + fc(t.flow) + '"></i><div class="nm"><b>' + esc(t.ticker) + '</b><div class="meta">' +
+      esc(FL[String(t.flow)] || '') + (t.lmi ? ' · ' + esc(t.lmi.label) : '') + '</div></div><div class="px"><b class="' + cls(v7) + '">' + usdk(v7) + '</b></div></button>'; }).join('') + '</div>';
+  el.innerHTML = h;
+  var svg = $('fchart');
+  if (svg) {
+    var pick = function (ev) {
+      var b = svg.getBoundingClientRect(), r2 = fRange(x), cw = (340 - 4) / (r2[1] - r2[0]);
+      var i = Math.max(r2[0], Math.min(r2[1] - 1, Math.floor(((ev.clientX - b.left) / b.width * 340 - 2) / cw) + r2[0]));
+      if (i === fDay) return; fDay = i;
+      var xx = (2 + (i - r2[0] + 0.5) * cw).toFixed(1), ln = $('fx'); ln.setAttribute('x1', xx); ln.setAttribute('x2', xx);
+      $('fro').innerHTML = flowReadout(x);
+    };
+    svg.addEventListener('pointerdown', pick); svg.addEventListener('pointermove', function (ev) { if (ev.buttons || ev.pointerType === 'mouse') pick(ev); });
+  }
+}
+function pickFlowToken(t) { fTok = t; fDay = null; haptic(); renderFlow(); var c = document.querySelector('#v-flow .chip[aria-pressed="true"]'); if (c && c.scrollIntoView) c.scrollIntoView({ block: 'nearest', inline: 'center' }); window.scrollTo(0, 0); }
+
+/* ---------- data status (opened from the header indicator) ---------- */
+function renderStatusSheet() {
+  var ok = D && !state.error, age = ageDays();
   var t = function (ms) { if (!ms) return '—'; return new Date(ms).toLocaleString('vi-VN', { hour12: false }); };
-  h += '<div class="pn"><h3>Dữ liệu</h3><dl class="kv">' +
+  var h = '<header class="top"><button class="back" type="button" data-act="close" aria-label="Quay lại"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>' +
+    '<div class="ttl"><b>DỮ LIỆU</b><small>Trạng thái</small></div></header><div class="inner"><div class="pn"><dl class="kv" style="margin:0">' +
     '<dt>Trạng thái</dt><dd class="t" style="color:' + (ok ? 'var(--em)' : D ? 'var(--amber)' : 'var(--red)') + ';font-weight:700">' + (state.loading && !D ? 'Đang tải…' : ok ? 'OK' : D ? 'Đang dùng bản lưu' : 'Lỗi') + '</dd>' +
     '<dt>Phiên close</dt><dd>' + esc(D ? D.asof : '—') + (age != null ? ' <span class="mut">(' + age + ' ngày)</span>' : '') + '</dd>' +
-    '<dt>Tải lần cuối</dt><dd>' + esc(t(state.fetchedAt)) + (state.fromCache ? ' (bản lưu)' : '') + '</dd>' +
-    '<dt>Tín hiệu</dt><dd>' + (D ? (D.signals || []).length : '—') + '</dd></dl>' +
-    '<button type="button" class="btn" data-act="retry">Tải lại dữ liệu</button>' +
-    '<details><summary>Chẩn đoán</summary><dl class="kv">' +
-    '<dt>HTTP</dt><dd>' + esc(state.httpStatus || '—') + (state.bytes ? ' · ' + (state.bytes / 1024).toFixed(0) + ' KB' : '') + '</dd>' +
-    '<dt>Schema</dt><dd>' + esc(D && D.schema || '—') + '</dd>' +
-    '<dt>Nguồn</dt><dd class="t">' + esc(D && D.source || '—') + '</dd>' +
-    '<dt>Lỗi gần nhất</dt><dd class="t">' + esc(state.error || 'không') + '</dd>' +
-    '<dt>Phiên bản app</dt><dd>' + APP_VERSION + '</dd>' +
-    '<dt>Môi trường</dt><dd class="t">' + (inTg ? 'Telegram · ' + esc(tg.platform) : 'Trình duyệt') + '</dd>' +
-    (tg ? '<dt>Telegram WebApp</dt><dd>' + esc(tg.version || '—') + '</dd>' : '') +
-    '<dt>Giao diện</dt><dd class="t">' + esc(document.documentElement.getAttribute('data-theme')) + '</dd>' +
-    '<dt>Làm mới</dt><dd class="t">khi mở lại · mỗi 10 phút khi đang mở</dd></dl>' +
-    (tgNote ? '<p style="font-size:12.5px">' + esc(tgNote) + '</p>' : '') + '</details></div>';
-  if (D && (D.lead || (D.scan_log && D.scan_log.length))) {
-    h += '<div class="pn"><h3>Nhật ký phiên</h3>';
-    if (D.lead) h += '<details><summary>Ghi chú close ' + esc(D.asof) + '</summary><p>' + esc(D.lead) + '</p></details>';
-    (D.scan_log || []).forEach(function (a, i) { var m = String(a).match(/^Quét close (\d\d\/\d\d)/);
-      h += '<details><summary>Quét radar ' + (m ? 'close ' + esc(m[1]) : '#' + (i + 1)) + '</summary><p>' + esc(a) + '</p></details>'; });
-    h += '</div>';
-  }
-  h += '<div class="pn"><h3>Trang đầy đủ</h3><p class="mut" style="font-size:13px">Radar 3D, bản đồ cửa thắng và bảng đầy đủ nằm trên trang web gốc.</p>' +
-    '<p><a class="lnk" href="' + FULL_PAGE + '" data-ext="1">Mở Robinhood Signal (web) →</a></p><p><a class="lnk" href="../robinhood.html" data-ext="1">Mở danh mục Robinhood (web) →</a></p></div>';
-  if (D && D.disclaimer) h += '<div class="pn"><h3>Lưu ý</h3><p class="mut" style="font-size:13px">' + esc(D.disclaimer) + '</p>' + (D.lottery_note && D.lottery_note[1] ? '<p class="mut" style="font-size:13px">' + esc(D.lottery_note[1]) + '</p>' : '') + '</div>';
-  el.innerHTML = h;
+    '<dt>Tải lần cuối</dt><dd>' + esc(t(state.fetchedAt)) + '</dd>' +
+    '<dt>Tín hiệu</dt><dd>' + (D ? (D.signals || []).length : '—') + '</dd>' +
+    (state.error ? '<dt>Lỗi gần nhất</dt><dd class="t">' + esc(state.error) + '</dd>' : '') +
+    '<dt>Phiên bản</dt><dd>' + APP_VERSION + (inTg ? ' · Telegram ' + esc(tg.version || '') : '') + '</dd></dl>' +
+    '<button type="button" class="btn" data-act="retry" style="width:100%">Tải lại dữ liệu</button></div></div>';
+  var sh = $('sheet'); sh.innerHTML = h; sh.scrollTop = 0;
 }
 
-function renderAll() { renderStatus(); renderRadar(); renderSignals(); renderMarket(); renderMore(); if (openId) { if (byId(openId)) renderDetail(openId); else closeDetail(); } if (sel && !byId(sel)) sel = null; syncBack(); }
+function renderAll() { renderStatus(); renderRadar(); renderSignals(); renderMarket(); renderFlow(); if (openId === STATUS) renderStatusSheet(); else if (openId) { if (byId(openId)) renderDetail(openId); else closeDetail(); } if (sel && !byId(sel)) sel = null; syncBack(); }
 
 /* ---------- navigation & events ---------- */
 function show(v) {
-  if (['radar', 'market', 'signals', 'more'].indexOf(v) < 0) v = 'radar';
+  if (['radar', 'market', 'signals', 'flow'].indexOf(v) < 0) v = 'radar';
   view = v;
-  ['radar', 'market', 'signals', 'more'].forEach(function (k) { $('v-' + k).hidden = k !== v; });
+  ['radar', 'market', 'signals', 'flow'].forEach(function (k) { $('v-' + k).hidden = k !== v; });
   Array.prototype.forEach.call(document.querySelectorAll('.tab'), function (t) { t.setAttribute('aria-selected', String(t.getAttribute('data-v') === v)); });
   window.scrollTo(0, 0); haptic(); syncBack();
 }
@@ -855,16 +926,19 @@ function setFilter(f) {
   haptic(); renderRadar(); renderSignals(); syncBack();
 }
 document.addEventListener('click', function (ev) {
-  var t = ev.target.closest ? ev.target.closest('[data-v],[data-f],[data-id],[data-n],[data-act],[data-copy],a[data-ext]') : null;
+  var t = ev.target.closest ? ev.target.closest('[data-v],[data-f],[data-ft],[data-fr],[data-id],[data-n],[data-act],[data-copy],a[data-ext]') : null;
   if (!t) return;
   if (t.hasAttribute('data-copy')) { ev.stopPropagation(); return copy(t.getAttribute('data-copy')); }
   if (t.hasAttribute('data-n')) return select(t.getAttribute('data-n'));
   if (t.hasAttribute('data-v')) return show(t.getAttribute('data-v'));
   if (t.hasAttribute('data-f')) return setFilter(t.getAttribute('data-f'));
+  if (t.hasAttribute('data-ft')) return pickFlowToken(t.getAttribute('data-ft'));
+  if (t.hasAttribute('data-fr')) { fRng = +t.getAttribute('data-fr'); fDay = null; haptic(); return renderFlow(); }
   if (t.hasAttribute('data-id')) return openDetail(t.getAttribute('data-id'));
   var a = t.getAttribute('data-act');
   if (a === 'retry') return load(true);
   if (a === 'close') return closeDetail();
+  if (a === 'status') return openStatus();
   if (a === 'unsel') { sel = null; paintRadar(); return syncBack(); }
   if (t.hasAttribute('data-ext') && inTg) { ev.preventDefault(); try { tg.openLink(new URL(t.getAttribute('href'), location.href).href); } catch (e) { location.href = t.href; } }
 });

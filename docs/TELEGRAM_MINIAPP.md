@@ -42,7 +42,7 @@ ro-signals.html  ──(tools/ro_data.js: chạy script của trang, chỉ CHỌ
 | `signals[].flow`, `.lmi` | `window.MFSIG` (cờ dòng tiền trang công bố), `LMI.T[ticker]` |
 | `order` | `ORDER` (gần mức kích hoạt nhất trước, như danh sách trên trang) |
 | `btc` | `BTCV` + nhãn của `renderBTC()` |
-| `flow.basket[]` | `ORDER`/`PX`/`LMI` của khối dòng tiền (90 phiên giá + MFI) |
+| `flow.basket[]` | `ORDER`/`PX`/`LMI`/`FL` của khối dòng tiền: 90 phiên giá + MFI; `money_k[ngày]` = [lệnh lớn mua, lệnh lớn bán, cá voi mua, cá voi bán] (nghìn $), `large_min_usd`, `whale_min_usd`, `partial_days`, `from_day` |
 | `breakout` | bảng HTML `#brk` |
 | `scan_log` | `AVOID` |
 | `odds_engine` | `ENG.asof`, `ENG.win` |
@@ -54,29 +54,29 @@ Một file HTML tự chứa (không build, không CDN ngoài SDK Telegram), mobi
 - **RADAR** — radar tròn SVG dựng từ dữ liệu thật, theo đúng hình học của trang `ro-signals.html`:
   góc = nhóm (Có thể mua / Đang nắm / Theo dõi), khoảng cách tới tâm = % giá còn phải đi tới mức hành
   động (thang log, vòng 5 · 20 · 60%). Tín hiệu "hôm nay" ở tâm (vàng), tín hiệu chỉ chờ sự kiện là
-  vòng rỗng ở mép. Gần tâm **không** có nghĩa là cơ hội tốt hơn. Tia quét chỉ để trang trí (tắt khi
+  vòng rỗng ở mép. Tia quét chỉ để trang trí (tắt khi
   bật giảm chuyển động). Chạm một điểm → khung tóm tắt; chạm lại hoặc BackButton → bỏ chọn. Ô đếm
   theo nhóm/hôm nay vừa là số liệu vừa là bộ lọc. Bên dưới: bối cảnh BTC và 5 tín hiệu gần hành động
   nhất (thứ tự `order` của trang gốc).
-- **MARKET** — BTC Context, Large Money Flow (lệnh lớn XANH/ĐỎ), Whale Flow (LMI 2.0), Breakout; chi
-  tiết nằm trong mục mở rộng.
+- **MARKET** — BTC Context (mức, giá, 4 nấc, biểu đồ, các ngưỡng) và Breakout.
 - **SIGNALS** — toàn bộ tín hiệu, lọc theo nhóm. Bấm → **chi tiết**: nhóm + hành động, giá, giá vào /
   giá vốn, bán hết, chốt 50%, mua thêm, dòng tiền lệnh lớn + LMI; còn lại (thang mức giá, tình trạng,
   xác suất lịch sử, giá 90 phiên, thanh khoản, kiểm tra & contract) trong mục mở rộng.
-- **MORE** — trạng thái dữ liệu, nút tải lại, chẩn đoán (HTTP, schema, nguồn, lỗi gần nhất, phiên bản,
-  môi trường Telegram), nhật ký phiên + nhật ký quét, liên kết trang đầy đủ, lưu ý.
+- **DÒNG TIỀN** — giống mục "Dòng tiền lệnh lớn & cá voi" của trang gốc: chọn token, khung 30N/90N,
+  biểu đồ giá + cột lệnh lớn mua/bán + ròng + MFI 14N (chạm để xem từng ngày), cờ XANH/ĐỎ, LMI,
+  lệnh lớn ròng (khung và 7N), cá voi ròng, MFI; danh sách mọi token với lệnh lớn ròng 7N.
 
-Màn chính chỉ hiện một chấm trạng thái + ngày close ở header (xanh: mới; vàng: close cũ hơn 2 ngày
-hoặc lần tải gần nhất lỗi; đỏ: không có dữ liệu) và một dòng cảnh báo ngắn khi dữ liệu cũ, đang dùng
-bản lưu, hoặc không tải được. Chi tiết kỹ thuật chỉ nằm ở MORE.
+Header chỉ có chấm trạng thái + ngày close (xanh: mới; vàng: close cũ hơn 2 ngày hoặc lần tải gần nhất
+lỗi; đỏ: không có dữ liệu). Chạm chấm → bảng trạng thái dữ liệu (close, lần tải, lỗi gần nhất, phiên
+bản, nút tải lại). Một dòng cảnh báo ngắn hiện khi dữ liệu cũ, đang dùng bản lưu, hoặc không tải được.
 
 Hành vi dữ liệu: `fetch('../data.json?t=…', {cache:'no-store'})`; bản tải tốt gần nhất lưu
 `localStorage` để mở tức thì và để hiện khi mạng lỗi (có cảnh báo "bản lưu"); làm mới khi mở lại
-app/tab (tối đa 1 lần/phút), mỗi 10 phút khi đang mở, hoặc nút tải lại ở MORE.
+app/tab (tối đa 1 lần/phút), mỗi 10 phút khi đang mở, hoặc nút tải lại trong bảng trạng thái.
 
 Telegram: `ready()`, `expand()`, sáng/tối theo `colorScheme` + `themeChanged`, safe area, `BackButton`
 (đóng chi tiết trước, rồi bỏ chọn trên radar), haptic, `disableVerticalSwipes` (7.7+). Ngoài Telegram
-hoặc khi SDK không tải được, app vẫn chạy như trang web bình thường và ghi chú ở MORE. App **không dùng** `initData`/`initDataUnsafe`:
+hoặc khi SDK không tải được, app vẫn chạy như trang web bình thường và ghi chú ở bảng trạng thái. App **không dùng** `initData`/`initDataUnsafe`:
 không có chức năng nào cần danh tính. Khi sau này thêm chức năng riêng tư, phải xác minh `initData`
 ở backend (HMAC với bot token), không tin `initDataUnsafe`.
 
