@@ -19,6 +19,17 @@ to get a hosted link.
 | `BTC_report_*.html` | The authoritative BTC analysis for the current date |
 | `ADA_monthly_map_*.html` | The authoritative ADA monthly strategy map for the current date |
 | `cardano-logo.svg` | ADA mark used by the ADA dashboard and landing page |
+| `miniapp/index.html` | Telegram Mini App for Robinhood Signal — mobile-first, reads `data.json` |
+| `data.json` | Robinhood Signal feed, generated from `ro-signals.html` by `tools/ro_data.js` (never edited by hand) |
+| `.github/workflows/telegram-*.yml` | Telegram signal notifications and one-off bot Menu-button setup |
+
+## Robinhood Signal — Telegram Mini App
+
+`ro-signals.html` stays the source of truth. `tools/ro_data.js` runs its scripts and selects the
+fields into `data.json`; the Mini App at `/miniapp/` and the Telegram notifier read only that file.
+After updating `ro-signals.html`, run `osascript -l JavaScript tools/ro_data.js` (or
+`node tools/ro_data.js`) and commit `data.json` with it. Setup, secrets, the bot's Menu button and
+how notifications work: [`docs/TELEGRAM_MINIAPP.md`](docs/TELEGRAM_MINIAPP.md).
 
 There is exactly **one authoritative report per asset** at any time. When a newer
 report supersedes it, the old file is removed and every reference is updated in

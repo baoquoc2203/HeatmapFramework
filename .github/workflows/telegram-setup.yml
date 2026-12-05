@@ -1,0 +1,45 @@
+# One-off: point the bot's Menu button at the Mini App, using the TELEGRAM_BOT_TOKEN secret,
+# so the token never has to be typed anywhere else.
+#
+# Actions tab -> "Telegram bot setup" -> Run workflow.
+# It calls getMe, setChatMenuButton (default button for every private chat with the bot) and
+# getChatMenuButton, and prints only the bot username and the resulting button — never the token.
+
+name: Telegram bot setup
+
+on:
+  workflow_dispatch:
+    inputs:
+      button_text:
+        description: Menu button label
+        default: Open Robinhood
+      url:
+        description: Mini App URL (HTTPS). Empty = https://<owner>.github.io/<repo>/miniapp/
+        default: ''
+
+permissions:
+  contents: read
+
+jobs:
+  setup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Set the Menu button
+        env:
+          TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TEXT: ${{ inputs.button_text }}
+          URL_IN: ${{ inputs.url }}
+        run: |
+          set -euo pipefail
+          if [ -z "${TOKEN:-}" ]; then echo "::error::Secret TELEGRAM_BOT_TOKEN is not set"; exit 1; fi
+          URL="${URL_IN:-}"
+          if [ -z "$URL" ]; then owner="${GITHUB_REPOSITORY%%/*}"; repo="${GITHUB_REPOSITORY#*/}"; URL="https://${owner,,}.github.io/${repo}/miniapp/"; fi
+          case "$URL" in https://*) ;; *) echo "::error::Mini App URL must be HTTPS"; exit 1;; esac
+          api() { curl -sS --fail-with-body -X POST "https://api.telegram.org/bot${TOKEN}/$1" -H 'Content-Type: application/json' -d "$2"; }
+          me=$(api getMe '{}') || { echo "::error::getMe failed — check the token"; exit 1; }
+          echo "Bot: @$(echo "$me" | python3 -c 'import sys,json;print(json.load(sys.stdin)["result"]["username"])')"
+          body=$(TEXT="$TEXT" URL="$URL" python3 -c 'import json,os;print(json.dumps({"menu_button":{"type":"web_app","text":os.environ["TEXT"],"web_app":{"url":os.environ["URL"]}}}))')
+          api setChatMenuButton "$body" >/dev/null || { echo "::error::setChatMenuButton failed"; exit 1; }
+          echo "Menu button now:"
+          api getChatMenuButton '{}' | python3 -c 'import sys,json;print(json.dumps(json.load(sys.stdin)["result"],ensure_ascii=False))'

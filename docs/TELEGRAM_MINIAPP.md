@@ -1,0 +1,196 @@
+# Robinhood Signal — Telegram Mini App & thông báo
+
+Tài liệu vận hành cho phiên bản 1.0 (MVP). Mini App chỉ **đọc** dữ liệu thị trường công khai; không có
+đăng nhập, watchlist hay cảnh báo riêng.
+
+| | |
+| --- | --- |
+| Mini App | `https://baoquoc2203.github.io/HeatmapFramework/miniapp/` |
+| Dữ liệu | `https://baoquoc2203.github.io/HeatmapFramework/data.json` |
+| Trang web gốc | `https://baoquoc2203.github.io/HeatmapFramework/ro-signals.html` (không đổi) |
+
+## 1. Kiến trúc
+
+```
+ro-signals.html  ──(tools/ro_data.js: chạy script của trang, chỉ CHỌN field)──▶  data.json
+   (nguồn duy nhất,                                                              │
+    không bị sửa)                                                                 ├──▶ miniapp/index.html  (GitHub Pages, HTTPS)
+                                                                                  │        ▲ nút Menu "Open Robinhood" của bot
+                                                                                  └──▶ tools/ro_notify.py ──▶ Telegram Bot API
+                                                                                        (GitHub Actions, so trước/sau mỗi push)
+```
+
+- **Không có `data.json` trước đây.** Dữ liệu tín hiệu nằm trong các hằng JS của `ro-signals.html`
+  (`SIG`, `BTCV`, `LEAD`, `ENG`, khối dòng tiền `PX`/`LMI`, bảng breakout). `tools/ro_data.js` chạy
+  đúng các script đó trên một DOM giả (cùng cách với `tools/ro_extract.js` đang dùng cho
+  `robinhood.html`) rồi ghi ra `data.json`. Nó không tính hay phân loại lại tín hiệu nào.
+- **Signal engine không đổi.** Không file nào của trang cũ bị sửa.
+- **Trạng thái dùng đúng từ vựng của hệ thống**, không ánh xạ sang BUY/WATCH/WAIT:
+  - Nhóm: `gy` *Có thể mua* · `dm` *Đang nắm* · `td` *Theo dõi*
+  - Hành động: *Mua* (`buy`) · *Mua thêm* (`add`) · *Chốt lời* (`tp`) · *Thoát* (`exit`) · *Mua lại* (`rebuy`) · *Chờ* (`event`)
+  - `now: true` = trang đánh dấu lệnh kích hoạt ở close hôm nay
+  - Mức giá: `levels.kill` (bán hết khi 2 close ≤), `cost` (giá vốn/giá vào), `add`, `tp`
+  - Lớp phủ: kết luận xác suất (*Cửa xấu / Kém thuận lợi / Trung tính*), dòng tiền XANH/ĐỎ, LMI 2.0, mức BTC
+- `data.json` không có timestamp riêng: dữ liệu không đổi → file giống hệt từng byte (không commit thừa).
+
+### data.json (schema `ro-signal-feed/1`)
+
+| Field | Nguồn trong `ro-signals.html` |
+| --- | --- |
+| `asof`, `asof_iso`, `lead`, `disclaimer` | `DATE`, `LEAD`, `FOOT` |
+| `signals[]` | `SIG` sau khi trang tự tính `dist`, odds, thanh khoản; `ACT`/`SHORT`/`G` cho nhãn |
+| `signals[].flow`, `.lmi` | `window.MFSIG` (cờ dòng tiền trang công bố), `LMI.T[ticker]` |
+| `order` | `ORDER` (gần mức kích hoạt nhất trước, như danh sách trên trang) |
+| `btc` | `BTCV` + nhãn của `renderBTC()` |
+| `flow.basket[]` | `ORDER`/`PX`/`LMI` của khối dòng tiền (90 phiên giá + MFI) |
+| `breakout` | bảng HTML `#brk` |
+| `scan_log` | `AVOID` |
+| `odds_engine` | `ENG.asof`, `ENG.win` |
+
+## 2. Mini App (`miniapp/index.html`)
+
+Một file HTML tự chứa (không build, không CDN ngoài SDK Telegram), mobile-first, dark/light.
+
+- **Radar** — thẻ token: ticker, giá close, % phiên, nhóm, hành động, kết luận xác suất, dòng tiền,
+  LMI, câu hành động kế tiếp, khoảng cách tới mức kích hoạt, thanh mức giá (bán hết → giá vốn → chốt).
+  Lọc theo nhóm. Bấm thẻ → **chi tiết**: hành động kế tiếp, thang mức giá, tình trạng, giá 90 phiên,
+  rủi ro & xác suất, dòng tiền & thanh khoản, chi tiết kiểm tra, contract (sao chép).
+- **Thị trường** — tóm tắt phiên, BTC Context, Whale Flow/LMI 2.0 (21 token), Breakout BR-001, nhật ký quét radar.
+- **Hệ thống** — trạng thái kết nối `data.json`, close mới nhất, thời điểm tải, HTTP, phiên bản app,
+  môi trường (Telegram/trình duyệt), lỗi gần nhất.
+
+Hành vi dữ liệu: `fetch('../data.json?t=…', {cache:'no-store'})`; bản tải tốt gần nhất lưu
+`localStorage` để mở tức thì và để hiện khi mạng lỗi (có cảnh báo "bản lưu"); làm mới khi mở lại
+app/tab (tối đa 1 lần/phút), mỗi 10 phút khi đang mở, hoặc nút ⟳.
+
+Telegram: `ready()`, `expand()`, theme params + `themeChanged`, safe area, `BackButton` cho màn chi
+tiết, haptic, `disableVerticalSwipes` (7.7+). Ngoài Telegram hoặc khi SDK không tải được, app vẫn chạy
+như trang web bình thường và ghi chú ở tab Hệ thống. App **không dùng** `initData`/`initDataUnsafe`:
+không có chức năng nào cần danh tính. Khi sau này thêm chức năng riêng tư, phải xác minh `initData`
+ở backend (HMAC với bot token), không tin `initDataUnsafe`.
+
+## 3. Cập nhật dữ liệu (mỗi phiên)
+
+Quy trình cũ giữ nguyên. Thêm một bước trước khi commit:
+
+```bash
+osascript -l JavaScript tools/ro_data.js
+```
+
+(hoặc `node tools/ro_data.js` nếu máy có Node). Commit `ro-signals.html` cùng `data.json`.
+Nếu quên, workflow tự dựng lại `data.json`, commit nó và yêu cầu Pages build lại.
+
+## 4. Kết nối Telegram Bot
+
+### 4.1 Thêm GitHub Secrets
+
+GitHub → repo → **Settings → Secrets and variables → Actions → New repository secret**:
+
+| Tên | Giá trị |
+| --- | --- |
+| `TELEGRAM_BOT_TOKEN` | token BotFather đưa (`123456:ABC…`). Chỉ để ở đây, không đưa vào file nào. |
+| `TELEGRAM_CHAT_ID` | chat nhận thông báo (xem 4.2) |
+
+Tuỳ chọn, tab **Variables**: `MINIAPP_URL` nếu muốn URL khác URL mặc định ở trên.
+
+### 4.2 Lấy `TELEGRAM_CHAT_ID`
+
+1. **Chat riêng với bot:** mở `https://t.me/<BotUsername>` → bấm **Start** (hoặc gửi `/start`).
+   **Nhóm:** thêm bot vào nhóm (Thêm thành viên → tìm bot) rồi gửi một tin bất kỳ có nhắc bot, ví dụ `/start@<BotUsername>`.
+   **Kênh:** thêm bot làm admin kênh có quyền đăng bài, rồi đăng một bài.
+2. Trên máy của bạn (token chỉ nằm trong terminal, không lưu vào repo):
+
+   ```bash
+   read -s TOKEN && curl -s "https://api.telegram.org/bot$TOKEN/getUpdates" | python3 -m json.tool | grep -A3 '"chat"'
+   ```
+
+   Dán token khi được hỏi (không hiện ra màn hình). Lấy số `"id"` trong khối `"chat"`:
+   chat riêng là số dương, nhóm là số âm (siêu nhóm dạng `-100…`), kênh dạng `-100…` hoặc `@tenkenh`.
+3. Nếu `result` rỗng: gửi thêm một tin cho bot rồi chạy lại. Nếu bot đang dùng webhook, `getUpdates`
+   không trả gì — dùng bot khác (ví dụ @userinfobot) để xem ID, hoặc tạm `deleteWebhook`.
+
+### 4.3 Nút Menu "Open Robinhood"
+
+**Cách A — bằng workflow (khuyên dùng, không phải gõ token):** sau khi thêm secret,
+**Actions → Telegram bot setup → Run workflow** (giữ mặc định). Log in ra `@BotUsername` và nút mới.
+
+**Cách B — BotFather:** `/mybots` → chọn bot → **Bot Settings → Menu Button → Configure menu button**
+(hoặc lệnh `/setmenubutton`) → gửi URL `https://baoquoc2203.github.io/HeatmapFramework/miniapp/`
+→ gửi tên nút `Open Robinhood`.
+
+**Cách C — Bot API từ terminal:**
+
+```bash
+read -s TOKEN && curl -s -X POST "https://api.telegram.org/bot$TOKEN/setChatMenuButton" -H 'Content-Type: application/json' -d '{"menu_button":{"type":"web_app","text":"Open Robinhood","web_app":{"url":"https://baoquoc2203.github.io/HeatmapFramework/miniapp/"}}}'
+```
+
+Mở Mini App: vào chat với bot → nút **Open Robinhood** cạnh ô nhập tin. Nếu chưa thấy, đóng và mở lại
+chat (Telegram cache nút Menu). Tuỳ chọn: BotFather `/newapp` để có link `t.me/<bot>/<app>` mở thẳng app.
+
+## 5. Thông báo tự động (`.github/workflows/telegram-notify.yml`)
+
+Chạy khi push lên `main` có thay đổi `ro-signals.html` hoặc `data.json`:
+
+1. Dựng `data.json` mới từ `ro-signals.html`.
+2. Dựng feed **trước push** từ `ro-signals.html` của commit `before` (fallback: `data.json` cũ).
+3. `tools/ro_notify.py` so sánh theo `id` tín hiệu và gửi **một** tin tổng hợp.
+4. Commit `data.json` (nếu đã cũ) và `.github/telegram-state.json` (khoá các sự kiện đã gửi).
+
+| Sự kiện | Điều kiện |
+| --- | --- |
+| 🆕 Mới | `id` mới xuất hiện |
+| ✖️ Rời bảng | `id` biến mất |
+| 🔁 Đổi nhóm | ví dụ *Theo dõi → Có thể mua*, *Có thể mua → Đang nắm* |
+| ➡️ Đổi hành động | ví dụ *Chờ → Chốt lời*, *Mua → Chốt lời*, *… → Thoát* |
+| ⚡ Kích hoạt | trang đặt `now: true` |
+| 🛑 Chạm mức bán hết | close ≤ `levels.kill` (lần đầu) |
+| 🔷 Dòng tiền XANH | cờ dòng tiền của token chuyển sang XANH |
+| ₿ BTC | mức ủng hộ BTC đổi |
+| 🚀 Breakout | dòng mới trong bảng BR-001 |
+
+Không gửi gì khi chỉ đổi giá, câu chữ, xác suất hay metadata. Mọi chữ và số trong tin lấy từ hai bản
+`data.json`. Ví dụ thật (feed 25/11 → 02/12):
+
+```
+ROBINHOOD SIGNAL RADAR · close 02/12/2026
+• 🆕 DELTA microcap · mới: mới · Có thể mua · Chốt lời
+• ➡️ HYDX: Mua → Chốt lời
+• 🚀 STRATEGY · Strategy Coin: breakout mới (30/11) · chỉ theo dõi
+…
+9 signal changes detected. Cập nhật: close 02/12/2026.
+```
+
+**Chống trùng:** mỗi sự kiện có khoá `ngày close|loại|id|từ|thành`; khoá đã gửi lưu trong
+`.github/telegram-state.json` (600 khoá gần nhất) và không gửi lại — chạy lại workflow cùng commit sẽ im lặng.
+Chỉ ghi state khi Telegram trả `ok`.
+
+**Không lặp vô hạn:** commit của workflow dùng `GITHUB_TOKEN` (GitHub không khởi động workflow từ
+push của token này), có `[skip ci]`, và job bỏ qua actor `github-actions[bot]`.
+
+**Chạy tay:** Actions → *Telegram signal notify* → Run workflow:
+- `test` — gửi một tin kiểm tra kết nối (số liệu từ `data.json` hiện tại). **Chạy cái này đầu tiên.**
+- `dry-run` — so HEAD~1 → HEAD, in tin ra log, không gửi.
+- `notify` — so HEAD~1 → HEAD và gửi (vẫn chống trùng).
+
+Lỗi: tin gửi hỏng → bước đỏ, log ghi mã HTTP và lý do của Telegram (không bao giờ in token); thiếu secret → cảnh báo, không gửi.
+
+## 6. Bảo mật
+
+- Token chỉ ở GitHub Secrets; frontend, `data.json` và lịch sử git không có token.
+- `data.json` công khai: chỉ chứa dữ liệu thị trường đã có trên trang web.
+- Workflow quyền tối thiểu: notify `contents: write` + `pages: write`; setup `contents: read`.
+- Chat ID không in ra log (repo công khai).
+
+## 7. Kiểm thử cục bộ
+
+```bash
+osascript -l JavaScript tools/ro_data.js --out /tmp/data.json
+python3 tools/ro_notify.py --next data.json --test --dry-run
+git show HEAD~1:ro-signals.html > /tmp/old.html && osascript -l JavaScript tools/ro_data.js --in /tmp/old.html --out /tmp/prev.json && python3 tools/ro_notify.py --prev /tmp/prev.json --next data.json --state /tmp/state.json --dry-run
+```
+
+## 8. Để sau (chưa làm)
+
+Watchlist riêng, cảnh báo BUY/EXIT riêng, portfolio/P&L cá nhân, phân quyền, thành viên trả phí. Khi
+làm: thêm backend nhỏ xác minh `initData` và lưu theo `user.id`; frontend đã tách lớp dữ liệu (`load()`)
+khỏi lớp hiển thị nên có thể thêm nguồn thứ hai mà không đổi `data.json`.

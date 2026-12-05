@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#0b0f14">
+<meta name="robots" content="noindex">
+<title>Robinhood Signal</title>
+<!-- Telegram Mini Apps SDK. The app also runs without it (plain browser). -->
+<script src="https://telegram.org/js/telegram-web-app.js?59" onerror="window.__TG_SDK_FAILED=true"></script>
+<style>
+:root{
+  --bg:#0b0f14;--panel:#121820;--panel2:#18202a;--line:#243040;--text:#e8edf2;--muted:#93a1b0;--dim:#5d6b7a;
+  --mint:#45e0c1;--violet:#a78bfa;--blue:#6da9ff;--green:#63d9aa;--red:#f0717b;--amber:#e0a43a;
+  --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,monospace;
+  --sans:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --st:max(env(safe-area-inset-top,0px),var(--tg-content-safe-area-inset-top,0px) + var(--tg-safe-area-inset-top,0px));
+  --sb:max(env(safe-area-inset-bottom,0px),var(--tg-safe-area-inset-bottom,0px));
+  --sl:max(env(safe-area-inset-left,0px),var(--tg-safe-area-inset-left,0px));
+  --sr:max(env(safe-area-inset-right,0px),var(--tg-safe-area-inset-right,0px));
+}
+:root[data-theme="light"]{
+  --bg:#f3f5f8;--panel:#ffffff;--panel2:#eef1f5;--line:#dde3ea;--text:#121820;--muted:#5b6876;--dim:#8794a2;
+  --mint:#0f9e83;--violet:#7356d8;--blue:#2f6fd0;--green:#1c9a68;--red:#d2424f;--amber:#b77a0c;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 var(--sans);-webkit-text-size-adjust:100%}
+body{min-height:100vh;min-height:100dvh;overscroll-behavior-y:none}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+.num{font-family:var(--mono);font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+
+/* header */
+.top{position:sticky;top:0;z-index:20;padding:calc(var(--st) + 10px) calc(16px + var(--sr)) 10px calc(16px + var(--sl));
+  background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:saturate(1.4) blur(14px);-webkit-backdrop-filter:saturate(1.4) blur(14px);
+  border-bottom:1px solid color-mix(in srgb,var(--line) 70%,transparent);display:flex;align-items:center;gap:10px}
+.mark{width:30px;height:30px;border-radius:9px;background:var(--mint);color:var(--bg);display:grid;place-items:center;flex:none}
+.mark svg{width:17px;height:17px}
+.ttl{min-width:0;flex:1}
+.ttl b{display:block;font-size:15px;font-weight:750;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ttl small{display:block;font-size:11.5px;color:var(--muted)}
+.rf{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;color:var(--muted);border:1px solid var(--line);background:var(--panel)}
+.rf svg{width:17px;height:17px}
+.rf.spin svg{animation:sp 0.9s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+
+main{padding:12px calc(16px + var(--sr)) calc(84px + var(--sb)) calc(16px + var(--sl));max-width:720px;margin:0 auto}
+.view[hidden]{display:none}
+
+/* tab bar */
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;display:grid;grid-template-columns:repeat(3,1fr);
+  padding:6px calc(8px + var(--sr)) calc(6px + var(--sb)) calc(8px + var(--sl));
+  background:color-mix(in srgb,var(--panel) 92%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line)}
+.tab{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0;font-size:11px;font-weight:600;color:var(--dim);border-radius:10px}
+.tab svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tab[aria-selected="true"]{color:var(--mint)}
+
+/* banners */
+.ban{border-radius:12px;padding:10px 12px;margin:0 0 12px;font-size:13px;border:1px solid var(--line);background:var(--panel)}
+.ban.err{border-color:color-mix(in srgb,var(--red) 45%,var(--line));background:color-mix(in srgb,var(--red) 10%,var(--panel))}
+.ban.warn{border-color:color-mix(in srgb,var(--amber) 45%,var(--line));background:color-mix(in srgb,var(--amber) 9%,var(--panel))}
+.ban b{display:block;margin-bottom:2px}
+.ban button{margin-top:8px;padding:7px 12px;border-radius:9px;background:var(--text);color:var(--bg);font-weight:700;font-size:13px}
+
+/* summary strip */
+.sum{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
+.sum div,.sum button{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:9px 8px;text-align:left;min-width:0}
+.sum span{display:block;font-size:10.5px;line-height:1.25;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sum b{display:block;font-size:19px;font-weight:800;margin-top:1px}
+.sum .btcc b{font-size:12.5px;line-height:1.25;margin-top:5px;white-space:normal}
+
+/* chips */
+.chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -16px 10px;padding:0 16px}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:999px;border:1px solid var(--line);background:var(--panel);
+  font-size:13px;font-weight:600;color:var(--muted)}
+.chip i{width:8px;height:8px;border-radius:50%}
+.chip[aria-pressed="true"]{color:var(--text);border-color:color-mix(in srgb,var(--mint) 55%,var(--line));background:color-mix(in srgb,var(--mint) 12%,var(--panel))}
+.chip .c{font:600 11px var(--mono);color:var(--dim)}
+
+.gh{display:flex;align-items:center;gap:8px;margin:16px 2px 8px;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.gh i{width:8px;height:8px;border-radius:50%}
+.gh .c{margin-left:auto;font:600 11px var(--mono);color:var(--dim)}
+
+/* token card */
+.card{display:block;width:100%;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:8px;
+  position:relative;overflow:hidden;transition:transform .12s}
+.card:active{transform:scale(.985)}
+.card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--gc,var(--line))}
+.r1{display:flex;align-items:center;gap:10px}
+.lg{width:34px;height:34px;border-radius:50%;flex:none;background:var(--panel2);display:grid;place-items:center;overflow:hidden;
+  font:700 12px var(--mono);color:var(--muted);border:1px solid var(--line)}
+.lg img{width:100%;height:100%;object-fit:cover}
+.nm{min-width:0;flex:1}
+.nm b{display:block;font-size:15.5px;font-weight:750;letter-spacing:-.01em}
+.nm small{display:block;font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.px{text-align:right;flex:none}
+.px b{display:block;font-size:14.5px;font-weight:700}
+.px small{display:block;font:600 12px var(--mono)}
+.up{color:var(--green)}.dn{color:var(--red)}.fl{color:var(--muted)}
+.tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:9px}
+.tg{display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:7px;font-size:11.5px;font-weight:650;background:var(--panel2);color:var(--muted);white-space:nowrap}
+.tg.act{color:var(--text);background:color-mix(in srgb,var(--text) 9%,var(--panel2))}
+.tg.now{color:#1a1204;background:var(--amber)}
+.tg.g-gy{color:var(--violet);background:color-mix(in srgb,var(--violet) 14%,transparent)}
+.tg.g-dm{color:var(--mint);background:color-mix(in srgb,var(--mint) 13%,transparent)}
+.tg.g-td{color:var(--blue);background:color-mix(in srgb,var(--blue) 14%,transparent)}
+.tg.v-crit,.tg.f-r{color:var(--red);background:color-mix(in srgb,var(--red) 13%,transparent)}
+.tg.v-unfav{color:var(--amber);background:color-mix(in srgb,var(--amber) 14%,transparent)}
+.tg.v-neut,.tg.f-b{color:var(--blue);background:color-mix(in srgb,var(--blue) 14%,transparent)}
+.tg.l-GEN{color:var(--green);background:color-mix(in srgb,var(--green) 14%,transparent)}
+.tg.l-DIS,.tg.l-TRAP{color:var(--red);background:color-mix(in srgb,var(--red) 12%,transparent)}
+.tg.l-ABS{color:var(--blue);background:color-mix(in srgb,var(--blue) 13%,transparent)}
+.nx{display:flex;justify-content:space-between;gap:10px;align-items:baseline;margin-top:9px;font-size:13px}
+.nx span{color:var(--muted);min-width:0}
+.nx b{flex:none;font:700 13px var(--mono)}
+.bar{position:relative;height:6px;border-radius:4px;margin:12px 2px 4px;background:linear-gradient(90deg,color-mix(in srgb,var(--red) 55%,transparent),color-mix(in srgb,var(--panel2) 100%,transparent) 45%,color-mix(in srgb,var(--green) 55%,transparent))}
+.bar i{position:absolute;top:-4px;width:2px;height:14px;border-radius:1px;background:var(--muted);transform:translateX(-1px)}
+.bar i.cost{background:var(--text);opacity:.55}
+.bar i.add{background:var(--blue)}
+.bar em{position:absolute;top:-5px;width:16px;height:16px;border-radius:50%;background:var(--text);border:3px solid var(--panel);transform:translateX(-8px)}
+.bl{display:flex;justify-content:space-between;font:600 10.5px var(--mono);color:var(--dim)}
+
+/* panels */
+.pn{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+.pn h2{margin:0 0 10px;font-size:15px;font-weight:780;display:flex;align-items:center;gap:8px}
+.pn h2 small{margin-left:auto;font:600 11px var(--mono);color:var(--dim)}
+.pn h3{margin:14px 0 6px;font-size:13px;color:var(--muted);font-weight:700}
+.pn p{margin:0 0 8px;font-size:13.5px;color:var(--text)}
+.mut{color:var(--muted)}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;font-size:13.5px;margin:0}
+.kv dt{color:var(--muted)}.kv dd{margin:0;text-align:right;font-family:var(--mono);font-variant-numeric:tabular-nums;word-break:break-word}
+.kv dd.t{font-family:var(--sans)}
+
+/* ladder */
+.lad{display:flex;flex-direction:column;gap:6px}
+.ld{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:10px;background:var(--panel2);font-size:13.5px}
+.ld i{width:8px;height:8px;border-radius:50%;flex:none}
+.ld span{flex:1;min-width:0;color:var(--muted)}
+.ld b{font:700 13.5px var(--mono)}
+.ld small{width:64px;text-align:right;font:600 12px var(--mono);color:var(--dim)}
+.ld.cur{background:color-mix(in srgb,var(--text) 10%,var(--panel2));outline:1px solid color-mix(in srgb,var(--text) 25%,transparent)}
+.ld.cur span{color:var(--text);font-weight:650}
+
+/* odds bars */
+.ob{display:grid;grid-template-columns:110px 1fr 46px;align-items:center;gap:8px;font-size:12.5px;margin:6px 0}
+.ob span{color:var(--muted)}
+.ob div{height:7px;border-radius:4px;background:var(--panel2);overflow:hidden}
+.ob div i{display:block;height:100%;border-radius:4px}
+.ob b{text-align:right;font:700 12.5px var(--mono)}
+
+/* gauge */
+.gauge{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:4px 0 8px}
+.gauge div{height:8px;border-radius:4px;opacity:.25}
+.gauge div.on{opacity:1;box-shadow:0 0 0 2px var(--panel),0 0 0 3px currentColor}
+.gl{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;font-size:10.5px;color:var(--dim);text-align:center}
+.gl .on{font-weight:800}
+.big{font:800 26px var(--mono);letter-spacing:-.02em}
+
+.spark{width:100%;height:auto;display:block;margin-top:8px}
+
+/* flow list */
+.fr{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--line);width:100%;text-align:left}
+.fr:first-of-type{border-top:0}
+.fr .t{width:94px;flex:none;font-weight:700;font-size:13.5px}
+.fr svg{flex:1;min-width:0;height:26px}
+.fr .tagw{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:3px}
+
+details{border-top:1px solid var(--line);padding:8px 0}
+details:first-of-type{border-top:0}
+summary{cursor:pointer;font-size:13.5px;font-weight:650;list-style:none;display:flex;justify-content:space-between;gap:10px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";color:var(--dim);font:600 15px var(--mono)}
+details[open] summary::after{content:"–"}
+details p,details li{font-size:13px;color:var(--muted)}
+ul.why{margin:8px 0 0;padding-left:18px}
+ul.why li{margin:0 0 6px;font-size:13px;color:var(--muted)}
+
+.bk{background:var(--panel2);border-radius:12px;padding:11px;margin-top:8px}
+.bk .hd{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.bk .hd b{font-size:14.5px}
+.bk .hd small{color:var(--muted);font-size:12px}
+.bk dl{margin:8px 0 0}
+
+.addr{display:flex;align-items:center;gap:8px;background:var(--panel2);border-radius:10px;padding:9px 10px;margin-top:6px}
+.addr code{flex:1;min-width:0;font:12px var(--mono);word-break:break-all;color:var(--muted)}
+.addr button{flex:none;padding:6px 10px;border-radius:8px;border:1px solid var(--line);font-size:12px;font-weight:700;background:var(--panel)}
+
+/* detail sheet */
+.sheet{position:fixed;inset:0;z-index:50;background:var(--bg);overflow-y:auto;-webkit-overflow-scrolling:touch;transform:translateX(100%);
+  transition:transform .22s cubic-bezier(.2,.8,.2,1);padding:0 0 calc(24px + var(--sb))}
+.sheet.open{transform:none}
+.sheet .top{background:color-mix(in srgb,var(--bg) 92%,transparent)}
+.back{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;border:1px solid var(--line);background:var(--panel);flex:none}
+.back svg{width:18px;height:18px}
+.sheet .inner{padding:12px calc(16px + var(--sr)) 0 calc(16px + var(--sl));max-width:720px;margin:0 auto}
+.hero{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.hero .lg{width:46px;height:46px;font-size:14px}
+.hero .px b{font-size:20px}
+
+.skel{height:92px;border-radius:14px;margin-bottom:8px;background:linear-gradient(90deg,var(--panel) 0%,var(--panel2) 50%,var(--panel) 100%);background-size:200% 100%;animation:sk 1.2s infinite}
+@keyframes sk{to{background-position:-200% 0}}
+.empty{text-align:center;color:var(--muted);padding:32px 12px;font-size:14px}
+.foot{font-size:12px;color:var(--dim);margin:16px 2px 0}
+.lnk{color:var(--blue);text-decoration:none;font-weight:650}
+.toast{position:fixed;left:50%;bottom:calc(90px + var(--sb));transform:translateX(-50%) translateY(20px);opacity:0;z-index:60;background:var(--text);color:var(--bg);
+  padding:8px 14px;border-radius:10px;font-size:13px;font-weight:650;transition:.2s;pointer-events:none}
+.toast.on{opacity:1;transform:translateX(-50%)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+@media (min-width:560px){.sum{grid-template-columns:repeat(4,1fr)}}
+</style>
+</head>
+<body>
+<header class="top">
+  <span class="mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17l5-6 4 4 7-9"/></svg></span>
+  <div class="ttl"><b id="h-title">Robinhood Signal</b><small id="h-sub">Đang tải dữ liệu…</small></div>
+  <button class="rf" id="rf" type="button" aria-label="Làm mới dữ liệu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 5v6h-6"/></svg></button>
+</header>
+
+<main>
+  <div id="banner"></div>
+  <section class="view" id="v-radar" aria-label="Radar"></section>
+  <section class="view" id="v-market" aria-label="Thị trường" hidden></section>
+  <section class="view" id="v-system" aria-label="Hệ thống" hidden></section>
+</main>
+
+<nav class="tabs" role="tablist" aria-label="Màn hình">
+  <button class="tab" role="tab" data-v="radar" aria-selected="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><path d="M12 12l6-6"/></svg>Radar</button>
+  <button class="tab" role="tab" data-v="market" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/></svg>Thị trường</button>
+  <button class="tab" role="tab" data-v="system" aria-selected="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>Hệ thống</button>
+</nav>
+
+<div class="sheet" id="sheet" aria-hidden="true" role="dialog" aria-label="Chi tiết tín hiệu"></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(function () {
+'use strict';
+var APP_VERSION = '1.0.0';
+var DATA_URL = '../data.json';            // same file GitHub Pages serves at /data.json
+var FULL_PAGE = '../ro-signals.html';
+var REFRESH_MIN_GAP = 60 * 1000;          // reopen / tab-return refresh at most once a minute
+var REFRESH_EVERY = 10 * 60 * 1000;       // while the app stays open and visible
+var CACHE_KEY = 'ro-miniapp-feed-v1';
+
+/* ---------- Telegram ---------- */
+var tg = null, inTg = false, tgNote = '';
+try {
+  tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+  inTg = !!(tg && tg.platform && tg.platform !== 'unknown');
+  if (window.__TG_SDK_FAILED) tgNote = 'Không tải được Telegram SDK (telegram.org). Ứng dụng chạy ở chế độ trình duyệt.';
+  else if (!tg) tgNote = 'Telegram SDK không khả dụng. Ứng dụng chạy ở chế độ trình duyệt.';
+  else if (!inTg) tgNote = 'Đang mở ngoài Telegram. Mọi chức năng đọc dữ liệu vẫn hoạt động.';
+} catch (e) { tg = null; inTg = false; tgNote = 'Telegram SDK lỗi: ' + e.message; }
+var atLeast = function (v) { try { return !!(tg && tg.isVersionAtLeast && tg.isVersionAtLeast(v)); } catch (e) { return false; } };
+var haptic = function (k) { try { if (inTg && atLeast('6.1')) tg.HapticFeedback.selectionChanged(); } catch (e) {} };
+
+function applyTheme() {
+  var root = document.documentElement, scheme = 'dark';
+  if (inTg && tg.colorScheme) scheme = tg.colorScheme;
+  else { try { if (matchMedia('(prefers-color-scheme: light)').matches) scheme = 'light'; } catch (e) {} }
+  root.setAttribute('data-theme', scheme);
+  if (inTg && tg.themeParams) {
+    var p = tg.themeParams;
+    // take Telegram's surfaces so the app blends with the chat; keep our own signal colours
+    if (p.bg_color) root.style.setProperty('--bg', p.bg_color);
+    if (p.secondary_bg_color) { root.style.setProperty('--panel', p.secondary_bg_color); }
+    if (p.section_bg_color) root.style.setProperty('--panel', p.section_bg_color);
+    if (p.text_color) root.style.setProperty('--text', p.text_color);
+    if (p.hint_color) root.style.setProperty('--muted', p.hint_color);
+    if (p.link_color) root.style.setProperty('--blue', p.link_color);
+  }
+  try {
+    if (inTg && atLeast('6.1')) {
+      var bg = getComputedStyle(root).getPropertyValue('--bg').trim();
+      tg.setHeaderColor(bg); tg.setBackgroundColor(bg);
+      if (atLeast('7.10') && tg.setBottomBarColor) tg.setBottomBarColor(bg);
+    }
+  } catch (e) {}
+}
+if (inTg) {
+  try { tg.ready(); } catch (e) {}
+  try { tg.expand(); } catch (e) {}
+  try { if (atLeast('7.7') && tg.disableVerticalSwipes) tg.disableVerticalSwipes(); } catch (e) {}
+  try { tg.onEvent('themeChanged', applyTheme); } catch (e) {}
+  try { tg.onEvent('activated', function () { maybeRefresh(); }); } catch (e) {}
+}
+applyTheme();
+
+/* ---------- helpers ---------- */
+var $ = function (id) { return document.getElementById(id); };
+var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]; }); };
+var isNum = function (v) { return typeof v === 'number' && isFinite(v); };
+var fp = function (v) { return isNum(v) ? String(Number(v.toPrecision(4))) : '—'; };
+var usd = function (v) { return isNum(v) ? '$' + Math.round(v).toLocaleString('en-US') : '—'; };
+var money = function (v) { if (!isNum(v)) return '—'; var a = Math.abs(v); return a >= 1e6 ? '$' + (a / 1e6).toFixed(2) + 'M' : a >= 1e3 ? '$' + (a / 1e3).toFixed(1) + 'k' : '$' + Math.round(a); };
+var sp = function (v, d) { if (!isNum(v)) return '—'; d = d == null ? 1 : d; return (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(d) + '%'; };
+var pc = function (p) { return !isNum(p) ? '—' : p === 0 ? '0%' : p < 0.01 ? '<1%' : (p * 100).toFixed(p < 0.1 ? 1 : 0) + '%'; };
+var cls = function (v) { return !isNum(v) ? 'fl' : v > 0 ? 'up' : v < 0 ? 'dn' : 'fl'; };
+var GC = { gy: 'var(--violet)', dm: 'var(--mint)', td: 'var(--blue)' };
+var BTC_COL = ['var(--green)', 'var(--blue)', 'var(--amber)', 'var(--red)'];
+function toast(t) { var el = $('toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast._t); toast._t = setTimeout(function () { el.classList.remove('on'); }, 1600); }
+function copy(text) {
+  var done = function () { toast('Đã sao chép'); haptic(); };
+  try { if (navigator.clipboard && window.isSecureContext) { navigator.clipboard.writeText(text).then(done, fallback); return; } } catch (e) {}
+  fallback();
+  function fallback() { var ta = document.createElement('textarea'); ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); done(); } catch (e) { toast('Không sao chép được'); } document.body.removeChild(ta); }
+}
+function logo(s, size) {
+  var ini = esc(String(s.ticker || '?').slice(0, 2).toUpperCase());
+  if (!s.logo) return '<span class="lg">' + ini + '</span>';
+  return '<span class="lg"><img src="' + esc(s.logo) + '" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentNode.textContent=\'' + ini + '\'"></span>';
+}
+function spark(vals, opt) {
+  opt = opt || {};
+  var v = (vals || []).map(function (x) { return isNum(x) ? x : null; });
+  var pts = v.filter(function (x) { return x != null; });
+  if (pts.length < 2) return '<div class="mut" style="font-size:12px">Không có chuỗi giá</div>';
+  var W = opt.w || 300, H = opt.h || 60, log = opt.log !== false && Math.min.apply(null, pts) > 0;
+  var f = function (x) { return log ? Math.log(x) : x; };
+  var extra = (opt.lines || []).map(function (l) { return l.v; }).filter(isNum);
+  var all = pts.concat(opt.fit ? extra : []);
+  var lo = Math.min.apply(null, all.map(f)), hi = Math.max.apply(null, all.map(f)); if (hi === lo) { hi += 1; lo -= 1; }
+  var X = function (i) { return 2 + i * (W - 4) / (v.length - 1); }, Y = function (x) { return 3 + (hi - f(x)) / (hi - lo) * (H - 6); };
+  var d = '', pen = false;
+  v.forEach(function (x, i) { if (x == null) { pen = false; return; } d += (pen ? 'L' : 'M') + X(i).toFixed(1) + ',' + Y(x).toFixed(1); pen = true; });
+  var last = pts[pts.length - 1], first = pts[0], col = opt.col || (last >= first ? 'var(--green)' : 'var(--red)');
+  var lines = (opt.lines || []).filter(function (l) { return isNum(l.v) && f(l.v) >= lo && f(l.v) <= hi; }).map(function (l) {
+    return '<line x1="0" x2="' + W + '" y1="' + Y(l.v).toFixed(1) + '" y2="' + Y(l.v).toFixed(1) + '" stroke="' + l.c + '" stroke-dasharray="3 3" stroke-width="1" opacity=".8"/>'; }).join('');
+  return '<svg class="' + (opt.cls || 'spark') + '" viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" role="img" aria-label="' + esc(opt.label || 'Biểu đồ giá') + '">' + lines +
+    '<path d="' + d + '" fill="none" stroke="' + col + '" stroke-width="' + (opt.sw || 1.8) + '" vector-effect="non-scaling-stroke" stroke-linejoin="round" stroke-linecap="round"/></svg>';
+}
+
+/* ---------- data ---------- */
+var D = null, state = { loading: false, error: null, fetchedAt: null, fromCache: false, httpStatus: null, bytes: null }, last = 0;
+var view = 'radar', filter = 'all', openId = null;
+
+function readCache() { try { var c = JSON.parse(localStorage.getItem(CACHE_KEY) || 'null'); return c && c.data && c.data.signals ? c : null; } catch (e) { return null; } }
+function writeCache(d) { try { localStorage.setItem(CACHE_KEY, JSON.stringify({ at: Date.now(), data: d })); } catch (e) {} }
+
+function validate(d) {
+  if (!d || typeof d !== 'object') throw new Error('data.json không phải JSON object');
+  if (!Array.isArray(d.signals)) throw new Error('data.json thiếu mảng "signals"');
+  if (!d.asof) throw new Error('data.json thiếu "asof"');
+  return d;
+}
+function load(manual) {
+  if (state.loading) return;
+  state.loading = true; last = Date.now();
+  $('rf').classList.add('spin'); renderHeader();
+  var ctl = typeof AbortController === 'function' ? new AbortController() : null;
+  var to = setTimeout(function () { if (ctl) ctl.abort(); }, 15000);
+  fetch(DATA_URL + '?t=' + Date.now(), { cache: 'no-store', signal: ctl ? ctl.signal : undefined })
+    .then(function (r) { state.httpStatus = r.status; if (!r.ok) throw new Error('HTTP ' + r.status + ' khi tải data.json'); return r.text(); })
+    .then(function (t) {
+      state.bytes = t.length;
+      var d = validate(JSON.parse(t));
+      var changed = !D || state.fromCache || state.error || JSON.stringify(D) !== JSON.stringify(d);
+      D = d; state.error = null; state.fromCache = false; state.fetchedAt = Date.now(); writeCache(d);
+      if (changed || manual) renderAll(); else { renderHeader(); renderSystem(); renderBanner(); }
+      if (manual) toast('Đã cập nhật · close ' + d.asof);
+    })
+    .catch(function (e) {
+      state.error = e && e.name === 'AbortError' ? 'Hết thời gian chờ khi tải data.json' : (e && e.message) || String(e);
+      if (!D) { var c = readCache(); if (c) { D = c.data; state.fromCache = true; state.fetchedAt = c.at; } }
+      renderAll();
+    })
+    .then(function () { clearTimeout(to); state.loading = false; $('rf').classList.remove('spin'); renderHeader(); });
+}
+function maybeRefresh() { if (Date.now() - last > REFRESH_MIN_GAP) load(false); }
+document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') maybeRefresh(); });
+setInterval(function () { if (document.visibilityState === 'visible') load(false); }, REFRESH_EVERY);
+
+/* ---------- render: header + banner ---------- */
+function renderHeader() {
+  var s = $('h-sub');
+  if (!D) { s.textContent = state.loading ? 'Đang tải dữ liệu…' : 'Chưa có dữ liệu'; return; }
+  s.textContent = 'Close ' + D.asof + (state.fromCache ? ' · bản lưu' : '') + (state.loading ? ' · đang làm mới…' : '');
+}
+function renderBanner() {
+  var b = $('banner'), h = '';
+  if (state.error && !D) h = '<div class="ban err"><b>Không tải được dữ liệu</b>' + esc(state.error) + '<br><button type="button" data-act="retry">Thử lại</button></div>';
+  else if (state.error) h = '<div class="ban warn"><b>Đang hiển thị dữ liệu đã lưu</b>Lần tải mới nhất lỗi: ' + esc(state.error) + '. Dữ liệu bên dưới là bản close ' + esc(D.asof) + '.<br><button type="button" data-act="retry">Thử lại</button></div>';
+  b.innerHTML = h;
+}
+
+/* ---------- render: radar ---------- */
+function levelBar(s) {
+  var lv = s.levels; if (!lv || !isNum(s.price)) return '';
+  var vals = [lv.kill, lv.add, lv.cost, lv.tp, s.price].filter(function (x) { return isNum(x) && x > 0; });
+  if (vals.length < 2) return '';
+  var lo = Math.log(Math.min.apply(null, vals) * 0.92), hi = Math.log(Math.max.apply(null, vals) * 1.08);
+  var P = function (x) { return ((Math.log(x) - lo) / (hi - lo) * 100).toFixed(1) + '%'; };
+  var m = '';
+  if (isNum(lv.kill)) m += '<i style="left:' + P(lv.kill) + ';background:var(--red)" title="Bán hết"></i>';
+  if (isNum(lv.add)) m += '<i class="add" style="left:' + P(lv.add) + '" title="Mua thêm"></i>';
+  if (isNum(lv.cost)) m += '<i class="cost" style="left:' + P(lv.cost) + '" title="Giá vốn"></i>';
+  if (isNum(lv.tp)) m += '<i style="left:' + P(lv.tp) + ';background:var(--green)" title="Chốt lời"></i>';
+  m += '<em style="left:' + P(s.price) + '"></em>';
+  return '<div class="bar" aria-hidden="true">' + m + '</div><div class="bl"><span>' + (isNum(lv.kill) ? 'bán hết ' + fp(lv.kill) : '') + '</span><span>' + (isNum(lv.tp) ? 'chốt ' + fp(lv.tp) : '') + '</span></div>';
+}
+function flowTag(v) { return v === 1 ? '<span class="tg f-b">◆ Dòng tiền XANH</span>' : v === -1 ? '<span class="tg f-r">Dòng tiền ĐỎ</span>' : ''; }
+function distTxt(s) {
+  if (s.now) return 'hôm nay';
+  if (s.waiting) return 'chờ ' + (s.waiting === true ? '' : s.waiting);
+  if (s.event_only || !isNum(s.dist_pct)) return 'chờ';
+  return sp(s.dist_pct, Math.abs(s.dist_pct) < 10 ? 1 : 0);
+}
+function card(s) {
+  var o = s.odds;
+  var tags = '<span class="tg g-' + esc(s.group) + '">' + esc(s.group_label) + '</span>' +
+    '<span class="tg ' + (s.now ? 'now' : 'act') + '">' + (s.now ? '⚡ ' : '') + esc(s.action_label) + '</span>' +
+    (o && o.verdict && o.verdict !== 'na' ? '<span class="tg v-' + esc(o.verdict) + '">' + esc(o.verdict_label) + '</span>' : '') +
+    flowTag(s.flow) +
+    (s.lmi && s.lmi.v !== 'NC' ? '<span class="tg l-' + esc(s.lmi.v) + '">LMI ' + esc(s.lmi.label) + '</span>' : '');
+  return '<button type="button" class="card" data-id="' + esc(s.id) + '" style="--gc:' + (GC[s.group] || 'var(--line)') + '">' +
+    '<div class="r1">' + logo(s) + '<div class="nm"><b>' + esc(s.ticker) + '</b><small>' + esc(s.sub || '') + '</small></div>' +
+    '<div class="px"><b class="num">' + fp(s.price) + '</b><small class="' + cls(s.change_pct) + '">' + sp(s.change_pct) + '</small></div></div>' +
+    '<div class="tags">' + tags + '</div>' +
+    '<div class="nx"><span>' + esc(s.action_text || s.action_label || '') + '</span><b class="' + (s.now || s.waiting ? '' : s.event_only ? 'fl' : cls(s.dist_pct)) + '">' + esc(distTxt(s)) + '</b></div>' +
+    levelBar(s) + '</button>';
+}
+function renderRadar() {
+  var el = $('v-radar');
+  if (!D) { el.innerHTML = state.error ? '<div class="empty">Chưa có dữ liệu để hiển thị.</div>' : '<div class="skel"></div><div class="skel"></div><div class="skel"></div><div class="skel"></div>'; return; }
+  var sig = D.signals || [], byId = {}; sig.forEach(function (s) { byId[s.id] = s; });
+  var ord = (D.order || []).map(function (id) { return byId[id]; }).filter(Boolean);
+  sig.forEach(function (s) { if (ord.indexOf(s) < 0) ord.push(s); });   // anything the order list misses still shows
+  var G = (D.labels && D.labels.groups) || {};
+  var cnt = function (g) { return sig.filter(function (s) { return s.group === g; }).length; };
+  var nowN = sig.filter(function (s) { return s.now; }).length;
+  var b = D.btc || {};
+  var h = '<div class="sum">' +
+    '<div><span>Hôm nay</span><b class="num"' + (nowN ? ' style="color:var(--amber)"' : '') + '>' + nowN + '</b></div>' +
+    '<div><span>' + esc(G.gy || 'gy') + '</span><b class="num" style="color:var(--violet)">' + cnt('gy') + '</b></div>' +
+    '<div><span>' + esc(G.dm || 'dm') + '</span><b class="num" style="color:var(--mint)">' + cnt('dm') + '</b></div>' +
+    '<button type="button" class="btcc" data-go="market"><span>BTC</span><b style="color:' + (BTC_COL[b.level] || 'var(--text)') + '">' + esc(b.level_label || '—') + '</b></button></div>';
+  var chips = [['all', 'Tất cả', null, sig.length]].concat(['gy', 'dm', 'td'].map(function (g) { return [g, G[g] || g, GC[g], cnt(g)]; }));
+  h += '<div class="chips" role="group" aria-label="Lọc nhóm">' + chips.map(function (c) {
+    return '<button type="button" class="chip" data-f="' + c[0] + '" aria-pressed="' + (filter === c[0]) + '">' + (c[2] ? '<i style="background:' + c[2] + '"></i>' : '') + esc(c[1]) + ' <span class="c">' + c[3] + '</span></button>'; }).join('') + '</div>';
+  var groups = filter === 'all' ? ['gy', 'dm', 'td'] : [filter];
+  groups.forEach(function (g) {
+    var list = ord.filter(function (s) { return s.group === g; });
+    if (!list.length) return;
+    h += '<div class="gh"><i style="background:' + GC[g] + '"></i>' + esc(G[g] || g) + '<span class="c">' + list.length + '</span></div>' + list.map(card).join('');
+  });
+  var other = ord.filter(function (s) { return ['gy', 'dm', 'td'].indexOf(s.group) < 0; });
+  if (filter === 'all' && other.length) h += '<div class="gh">Khác</div>' + other.map(card).join('');
+  if (!sig.length) h += '<div class="empty">data.json không có tín hiệu nào.</div>';
+  h += '<p class="foot">Sắp xếp: gần mức kích hoạt nhất trước, như trang gốc. Giá = close ' + esc(D.asof) + '. Không phải lời khuyên đầu tư.</p>';
+  el.innerHTML = h;
+}
+
+/* ---------- render: detail ---------- */
+function ladder(s) {
+  var lv = s.levels || {}, px = s.price, rows = [];
+  var add = function (k, lab, col) { if (isNum(lv[k])) rows.push({ v: lv[k], lab: lab, col: col }); };
+  add('tp', 'Chốt 50% (×2 giá vốn)', 'var(--green)');
+  add('cost', 'Giá vốn / giá vào', 'var(--text)');
+  add('add', 'Mua thêm', 'var(--blue)');
+  add('kill', 'Bán hết (2 close ≤)', 'var(--red)');
+  if (isNum(s.trigger) && !rows.some(function (r) { return Math.abs(r.v - s.trigger) / s.trigger < 1e-6; })) rows.push({ v: s.trigger, lab: 'Mức kích hoạt (' + (s.action_label || '') + ')', col: 'var(--amber)' });
+  if (isNum(px)) rows.push({ v: px, lab: 'Giá hiện tại', col: 'var(--text)', cur: true });
+  rows.sort(function (a, b) { return b.v - a.v; });
+  if (rows.length < 2) return '<p class="mut">Tín hiệu này chưa có mức giá (chỉ theo dõi).</p>';
+  return '<div class="lad">' + rows.map(function (r) {
+    var d = isNum(px) && !r.cur ? sp((r.v / px - 1) * 100, Math.abs(r.v / px - 1) < 0.1 ? 1 : 0) : '';
+    return '<div class="ld' + (r.cur ? ' cur' : '') + '"><i style="background:' + r.col + '"></i><span>' + esc(r.lab) + '</span><b>' + fp(r.v) + '</b><small>' + d + '</small></div>'; }).join('') + '</div>';
+}
+function oddsBlock(o) {
+  if (!o) return '<p class="mut">INSUFFICIENT DATA — engine xác suất chưa có ước lượng cho tín hiệu này.</p>';
+  var bar = function (lab, p, col) { return '<div class="ob"><span>' + lab + '</span><div><i style="width:' + (isNum(p) ? Math.max(1, p * 100) : 0) + '%;background:' + col + '"></i></div><b>' + pc(p) + '</b></div>'; };
+  var eng = D.odds_engine || {};
+  return '<div class="tags" style="margin:0 0 8px"><span class="tg v-' + esc(o.verdict) + '">' + esc(o.verdict_label) + '</span>' + (o.reliability ? '<span class="tg">' + esc(o.reliability) + '</span>' : '') + (o.cls ? '<span class="tg">' + esc(o.cls) + '</span>' : '') + '</div>' +
+    bar('Về giá vốn', o.be, 'var(--blue)') + bar('Chạm ×1.5', o.t0, 'var(--mint)') + bar('Chạm ×2 trước', o.tp, 'var(--green)') + bar('Chạm ×5', o.t5, 'var(--violet)') +
+    bar('Bán hết trước', o.kill, 'var(--red)') + (isNum(o.add) ? bar('Chạm mức mua thêm', o.add, 'var(--blue)') : '') +
+    (isNum(o.days_to_tp) ? '<p class="mut" style="font-size:12.5px;margin-top:8px">Trung vị số phiên tới ×2: ' + o.days_to_tp + '</p>' : '') +
+    (o.note ? '<p class="mut" style="font-size:12.5px">' + esc(o.note) + '</p>' : '') +
+    '<p class="mut" style="font-size:11.5px;margin:6px 0 0">Tần suất quan sát lịch sử, không phải dự báo. Engine chốt ở close ' + esc(eng.asof || '—') + ', cửa sổ ' + esc(eng.window || '—') + '.</p>';
+}
+function flowSeries(t) { var b = (D.flow && D.flow.basket) || []; for (var i = 0; i < b.length; i++) if (b[i].ticker === String(t).toUpperCase()) return b[i]; return null; }
+function renderDetail(id) {
+  var s = (D.signals || []).filter(function (x) { return x.id === id; })[0];
+  if (!s) return closeDetail();
+  var fs = flowSeries(s.ticker), lv = s.levels || {};
+  var h = '<header class="top"><button class="back" type="button" data-act="close" aria-label="Quay lại"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>' +
+    '<div class="ttl"><b>' + esc(s.ticker) + '</b><small>' + esc(s.group_label) + ' · close ' + esc(D.asof) + '</small></div></header><div class="inner">';
+  h += '<div class="hero">' + logo(s) + '<div class="nm"><b style="font-size:19px">' + esc(s.ticker) + '</b><small>' + esc(s.sub || '') + '</small></div><div class="px"><b class="num">' + fp(s.price) + '</b><small class="' + cls(s.change_pct) + '">' + sp(s.change_pct) + ' phiên</small></div></div>';
+  h += '<div class="tags" style="margin:0 0 12px"><span class="tg g-' + esc(s.group) + '">' + esc(s.group_label) + '</span><span class="tg ' + (s.now ? 'now' : 'act') + '">' + (s.now ? '⚡ ' : '') + esc(s.action_label) + '</span>' + flowTag(s.flow) + (s.lmi ? '<span class="tg l-' + esc(s.lmi.v) + '">LMI ' + esc(s.lmi.label) + '</span>' : '') + '</div>';
+  h += '<div class="pn"><h2>Hành động kế tiếp</h2><p style="font-size:15px;font-weight:650">' + esc(s.action_text || s.action_label || '—') + '</p>' +
+    '<dl class="kv"><dt>Khoảng cách tới mức kích hoạt</dt><dd>' + esc(distTxt(s)) + '</dd>' + (isNum(s.trigger) ? '<dt>Mức kích hoạt</dt><dd>' + fp(s.trigger) + '</dd>' : '') + (isNum(lv.cost) && isNum(s.price) ? '<dt>Hiện / giá vốn</dt><dd>×' + (s.price / lv.cost).toFixed(2) + '</dd>' : '') + '</dl></div>';
+  h += '<div class="pn"><h2>Các mức giá</h2>' + ladder(s) + '</div>';
+  if (s.status_text) h += '<div class="pn"><h2>Tình trạng tín hiệu</h2><p>' + esc(s.status_text) + '</p></div>';
+  if (fs) h += '<div class="pn"><h2>Giá ' + (fs.closes || []).length + ' phiên<small>' + esc((D.flow.first_day || '') + ' → ' + (D.flow.last_day || '')) + '</small></h2>' +
+    spark(fs.closes, { h: 90, w: 320, label: 'Giá ' + s.ticker, lines: [{ v: lv.cost, c: 'var(--muted)' }, { v: lv.kill, c: 'var(--red)' }, { v: lv.tp, c: 'var(--green)' }] }) +
+    '<p class="mut" style="font-size:11.5px;margin:6px 0 0">Thang log. Vạch đứt: giá vốn · bán hết · chốt lời (khi nằm trong khung).</p></div>';
+  h += '<div class="pn"><h2>Rủi ro & xác suất</h2>' + oddsBlock(s.odds) + '</div>';
+  if (s.lmi || s.flow != null || s.liquidity) {
+    h += '<div class="pn"><h2>Dòng tiền & thanh khoản</h2><dl class="kv">' +
+      (s.flow != null ? '<dt>Tín hiệu dòng tiền lớn</dt><dd class="t">' + esc(((D.labels || {}).flow || {})[String(s.flow)] || s.flow) + '</dd>' : '') +
+      (s.lmi ? '<dt>LMI 2.0</dt><dd class="t">' + esc(s.lmi.label) + (s.lmi.why ? ' · ' + esc(s.lmi.why) : '') + '</dd>' : '') +
+      (s.liquidity ? '<dt>Thanh khoản</dt><dd class="t">' + esc(s.liquidity.label) + '</dd><dt>Vốn hoá</dt><dd>' + money(s.liquidity.mcap) + '</dd><dt>Volume</dt><dd>' + money(s.liquidity.vol) + '</dd>' : '') + '</dl></div>';
+  }
+  var det = (s.details || []).filter(function (d) { return d && d.length >= 2; });
+  if (det.length || s.contract) {
+    h += '<div class="pn"><h2>Chi tiết & kiểm tra</h2>';
+    det.forEach(function (d) { h += '<h3>' + esc(d[0]) + '</h3><p class="mut" style="font-size:13px">' + esc(d[1]) + '</p>'; });
+    if (s.contract) h += '<h3>Contract</h3><div class="addr"><code>' + esc(s.contract) + '</code><button type="button" data-copy="' + esc(s.contract) + '">Sao chép</button></div><p class="mut" style="font-size:12px;margin-top:6px">So khớp toàn bộ địa chỉ trước khi giao dịch: có token giả trùng tên.</p>';
+    h += '</div>';
+  }
+  h += '<p class="foot">' + esc(D.disclaimer || '') + '</p></div>';
+  var sh = $('sheet'); sh.innerHTML = h; sh.scrollTop = 0;
+}
+function openDetail(id) {
+  if (!D) return; openId = id; renderDetail(id);
+  var sh = $('sheet'); sh.setAttribute('aria-hidden', 'false'); sh.classList.add('open'); haptic();
+  try { if (inTg && atLeast('6.1')) tg.BackButton.show(); } catch (e) {}
+  try { history.pushState({ d: id }, ''); } catch (e) {}
+}
+function closeDetail(fromPop) {
+  if (!openId) return; openId = null;
+  var sh = $('sheet'); sh.classList.remove('open'); sh.setAttribute('aria-hidden', 'true');
+  try { if (inTg && atLeast('6.1')) tg.BackButton.hide(); } catch (e) {}
+  if (!fromPop) { try { if (history.state && history.state.d) history.back(); } catch (e) {} }
+}
+window.addEventListener('popstate', function () { if (openId) closeDetail(true); });
+try { if (inTg && atLeast('6.1')) tg.BackButton.onClick(function () { closeDetail(); }); } catch (e) {}
+
+/* ---------- render: market ---------- */
+function renderMarket() {
+  var el = $('v-market');
+  if (!D) { el.innerHTML = state.error ? '<div class="empty">Chưa có dữ liệu để hiển thị.</div>' : '<div class="skel"></div><div class="skel"></div>'; return; }
+  var b = D.btc || {}, labs = (D.labels && D.labels.btc_levels) || [], h = '';
+  if (D.lead) h += '<div class="pn"><h2>Tóm tắt phiên<small>close ' + esc(D.asof) + '</small></h2><p>' + esc(D.lead) + '</p></div>';
+  // BTC context
+  h += '<div class="pn"><h2>BTC Context<small>' + esc((b.closes && b.closes.length ? b.closes[b.closes.length - 1][0] : '')) + '</small></h2>';
+  if (b.level != null) {
+    h += '<div style="display:flex;justify-content:space-between;align-items:flex-end;gap:12px"><div><div class="mut" style="font-size:12px">Mức ủng hộ của BTC</div><div style="font-size:22px;font-weight:850;color:' + (BTC_COL[b.level] || 'var(--text)') + '">' + esc(b.level_label) + '</div></div><div style="text-align:right"><div class="mut" style="font-size:12px">Giá close</div><div class="big">' + usd(b.price) + '</div></div></div>';
+    h += '<div class="gauge" style="margin-top:10px">' + [0, 1, 2, 3].map(function (i) { return '<div class="' + (i === b.level ? 'on' : '') + '" style="background:' + BTC_COL[i] + ';color:' + BTC_COL[i] + '"></div>'; }).join('') + '</div>';
+    h += '<div class="gl">' + [0, 1, 2, 3].map(function (i) { return '<span class="' + (i === b.level ? 'on' : '') + '" style="' + (i === b.level ? 'color:' + BTC_COL[i] : '') + '">' + esc(labs[i] || '') + '</span>'; }).join('') + '</div>';
+    var L = b.levels || {};
+    var cl = (b.closes || []).map(function (x) { return x[1]; });
+    h += spark(cl, { h: 110, w: 320, log: false, fit: false, col: 'var(--text)', label: 'Giá BTC ' + cl.length + ' phiên', lines: [{ v: L.support, c: BTC_COL[0] }, { v: L.neutral, c: BTC_COL[1] }, { v: L.alarm, c: BTC_COL[3] }] });
+    if (b.closes && b.closes.length) h += '<div class="bl" style="margin-top:2px"><span>' + esc(b.closes[0][0]) + '</span><span>' + esc(b.closes[b.closes.length - 1][0]) + '</span></div>';
+    h += '<dl class="kv" style="margin-top:10px">' +
+      (isNum(L.support) ? '<dt>Lấy lại “Ủng hộ”</dt><dd>' + usd(L.support) + ' <span class="mut">' + sp((L.support / b.price - 1) * 100) + '</span></dd>' : '') +
+      (isNum(L.neutral) ? '<dt>Lấy lại “Trung lập”</dt><dd>' + usd(L.neutral) + ' <span class="mut">' + sp((L.neutral / b.price - 1) * 100) + '</span></dd>' : '') +
+      (isNum(L.alarm) ? '<dt>Ngưỡng “Báo động”</dt><dd>' + usd(L.alarm) + ' <span class="mut">' + sp((L.alarm / b.price - 1) * 100) + '</span></dd>' : '') +
+      (b.counts ? '<dt>Đếm close lên / xuống</dt><dd>' + esc(b.counts.up) + ' · ' + esc(b.counts.down) + '</dd>' : '') +
+      (b.beta ? '<dt>Hệ số danh mục / BTC</dt><dd>×' + esc(b.beta) + '</dd>' : '') + '</dl>';
+    if (b.why && b.why.length) h += '<details style="margin-top:8px"><summary>Vì sao ở mức này (' + b.why.length + ')</summary><ul class="why">' + b.why.map(function (w) { return '<li>' + esc(w) + '</li>'; }).join('') + '</ul></details>';
+    if (b.source) h += '<p class="mut" style="font-size:11.5px;margin:8px 0 0">' + esc(b.source) + '</p>';
+  } else h += '<p class="mut">data.json không có phần BTC.</p>';
+  h += '</div>';
+  // money flow
+  var f = D.flow || {}, bk = f.basket || [];
+  if (bk.length) {
+    var bySig = {}; (D.signals || []).forEach(function (s) { var k = String(s.ticker).toUpperCase(); if (!bySig[k]) bySig[k] = s.id; });
+    var nB = bk.filter(function (x) { return x.flow === 1; }).length, nR = bk.filter(function (x) { return x.flow === -1; }).length;
+    h += '<div class="pn"><h2>Whale Flow · LMI 2.0<small>' + esc(f.first_day || '') + ' → ' + esc(f.last_day || '') + '</small></h2>' +
+      '<p class="mut" style="font-size:12.5px">Dòng tiền lệnh lớn ở close ' + esc(f.last_day || D.asof) + ': ' + nB + ' XANH · ' + nR + ' ĐỎ / ' + bk.length + ' token. Đây là mô tả dòng tiền, không phải lệnh mua.</p>';
+    bk.forEach(function (x) {
+      var cs = (x.closes || []).filter(isNum), chg = cs.length > 1 ? (cs[cs.length - 1] / cs[0] - 1) * 100 : null;
+      var tag = (x.flow === 1 ? '<span class="tg f-b">◆ XANH</span>' : x.flow === -1 ? '<span class="tg f-r">ĐỎ</span>' : '') + (x.lmi ? '<span class="tg l-' + esc(x.lmi.v) + '">' + esc(x.lmi.label) + '</span>' : '');
+      var sid = bySig[x.ticker];
+      h += '<' + (sid ? 'button type="button" data-id="' + esc(sid) + '"' : 'div') + ' class="fr"><span class="t">' + esc(x.ticker) + '<br><small class="' + cls(chg) + ' num" style="font-weight:600">' + sp(chg, 0) + '</small></span>' +
+        spark(x.closes, { cls: '', h: 26, w: 120, sw: 1.4, label: 'Giá ' + x.ticker }) + '<span class="tagw">' + tag + '</span></' + (sid ? 'button' : 'div') + '>';
+    });
+    h += '</div>';
+  }
+  // breakout
+  var br = D.breakout || {};
+  if (br.rows && br.rows.length) {
+    h += '<div class="pn"><h2>Breakout · BR-001<small>' + esc(br.asof || '') + '</small></h2>' + (br.intro ? '<p class="mut" style="font-size:12.5px">' + esc(br.intro) + '</p>' : '');
+    var cols = br.columns || [];
+    br.rows.forEach(function (r) {
+      h += '<div class="bk"><div class="hd"><b>' + esc(r.ticker) + '</b><small>' + esc([r.name, r.date, r.flags].filter(Boolean).join(' · ')) + '</small></div><dl class="kv">' +
+        (r.cells || []).map(function (c, i) { return '<dt>' + esc(cols[i + 1] || '') + '</dt><dd class="t">' + esc(c) + '</dd>'; }).join('') + '</dl>' +
+        (r.contract ? '<div class="addr"><code>' + esc(r.contract) + '</code><button type="button" data-copy="' + esc(r.contract) + '">Sao chép</button></div>' : '') + '</div>';
+    });
+    if (br.summary) h += '<p class="mut" style="font-size:12.5px;margin-top:10px">' + esc(br.summary) + '</p>';
+    h += '</div>';
+  }
+  // scan log
+  if (D.scan_log && D.scan_log.length) {
+    h += '<div class="pn"><h2>Nhật ký quét radar<small>' + D.scan_log.length + ' phiên</small></h2>' +
+      D.scan_log.map(function (a, i) { var m = String(a).match(/^Quét close (\d\d\/\d\d)/); return '<details' + (i === 0 ? ' open' : '') + '><summary>' + (m ? 'Close ' + esc(m[1]) : 'Mục ' + (i + 1)) + '</summary><p>' + esc(a) + '</p></details>'; }).join('') + '</div>';
+  }
+  el.innerHTML = h;
+}
+
+/* ---------- render: system ---------- */
+function renderSystem() {
+  var el = $('v-system');
+  var ok = D && !state.error, h = '';
+  var t = function (ms) { if (!ms) return '—'; var d = new Date(ms); return d.toLocaleString('vi-VN', { hour12: false }); };
+  h += '<div class="pn"><h2>Trạng thái dữ liệu</h2><dl class="kv">' +
+    '<dt>Kết nối data.json</dt><dd class="t" style="color:' + (ok ? 'var(--green)' : D ? 'var(--amber)' : 'var(--red)') + ';font-weight:700">' + (state.loading && !D ? 'Đang tải…' : ok ? 'OK' : D ? 'Lỗi · đang dùng bản lưu' : 'Lỗi') + '</dd>' +
+    '<dt>Dữ liệu đóng cửa</dt><dd>' + esc(D ? D.asof : '—') + '</dd>' +
+    '<dt>Tải lần cuối</dt><dd>' + esc(t(state.fetchedAt)) + (state.fromCache ? ' (bản lưu)' : '') + '</dd>' +
+    '<dt>HTTP</dt><dd>' + esc(state.httpStatus || '—') + (state.bytes ? ' · ' + (state.bytes / 1024).toFixed(0) + ' KB' : '') + '</dd>' +
+    '<dt>Tín hiệu</dt><dd>' + (D ? (D.signals || []).length : '—') + '</dd>' +
+    '<dt>Schema</dt><dd>' + esc(D && D.schema || '—') + '</dd>' +
+    '<dt>Nguồn</dt><dd class="t">' + esc(D && D.source || '—') + '</dd></dl>' +
+    (state.error ? '<div class="ban err" style="margin:10px 0 0"><b>Lỗi gần nhất</b>' + esc(state.error) + '</div>' : '') +
+    '<button type="button" class="chip" data-act="retry" style="margin-top:12px">Tải lại data.json</button></div>';
+  h += '<div class="pn"><h2>Ứng dụng</h2><dl class="kv"><dt>Phiên bản</dt><dd>' + APP_VERSION + '</dd>' +
+    '<dt>Môi trường</dt><dd class="t">' + (inTg ? 'Telegram · ' + esc(tg.platform) : 'Trình duyệt') + '</dd>' +
+    (tg ? '<dt>Telegram WebApp</dt><dd>' + esc(tg.version || '—') + '</dd>' : '') +
+    '<dt>Giao diện</dt><dd class="t">' + esc(document.documentElement.getAttribute('data-theme')) + '</dd>' +
+    '<dt>Làm mới</dt><dd class="t">khi mở lại · mỗi 10 phút khi đang mở</dd></dl>' +
+    (tgNote ? '<p class="mut" style="font-size:12.5px;margin:10px 0 0">' + esc(tgNote) + '</p>' : '') + '</div>';
+  h += '<div class="pn"><h2>Trang đầy đủ</h2><p class="mut" style="font-size:13px">Radar 3D, biểu đồ dòng tiền và bảng đầy đủ nằm trên trang web gốc.</p>' +
+    '<p><a class="lnk" href="' + FULL_PAGE + '" data-ext="1">Mở Robinhood Signal (web) →</a></p><p style="margin:0"><a class="lnk" href="../robinhood.html" data-ext="1">Mở danh mục Robinhood (web) →</a></p></div>';
+  if (D && D.disclaimer) h += '<div class="pn"><h2>Lưu ý</h2><p class="mut" style="font-size:13px">' + esc(D.disclaimer) + '</p>' + (D.lottery_note && D.lottery_note[1] ? '<p class="mut" style="font-size:13px">' + esc(D.lottery_note[1]) + '</p>' : '') + '</div>';
+  el.innerHTML = h;
+}
+
+function renderAll() { renderHeader(); renderBanner(); renderRadar(); renderMarket(); renderSystem(); if (openId) renderDetail(openId); }
+
+/* ---------- navigation & events ---------- */
+function show(v) {
+  view = v;
+  ['radar', 'market', 'system'].forEach(function (k) { $('v-' + k).hidden = k !== v; });
+  Array.prototype.forEach.call(document.querySelectorAll('.tab'), function (t) { t.setAttribute('aria-selected', String(t.getAttribute('data-v') === v)); });
+  window.scrollTo(0, 0); haptic();
+  try { localStorage.setItem('ro-miniapp-view', v); } catch (e) {}
+}
+document.addEventListener('click', function (ev) {
+  var t = ev.target.closest ? ev.target.closest('[data-v],[data-f],[data-id],[data-act],[data-copy],[data-go],a[data-ext]') : null;
+  if (!t) return;
+  if (t.hasAttribute('data-copy')) { ev.stopPropagation(); return copy(t.getAttribute('data-copy')); }
+  if (t.hasAttribute('data-v')) return show(t.getAttribute('data-v'));
+  if (t.hasAttribute('data-go')) return show(t.getAttribute('data-go'));
+  if (t.hasAttribute('data-f')) { filter = t.getAttribute('data-f'); haptic(); return renderRadar(); }
+  if (t.hasAttribute('data-id')) return openDetail(t.getAttribute('data-id'));
+  var a = t.getAttribute('data-act');
+  if (a === 'retry') return load(true);
+  if (a === 'close') return closeDetail();
+  if (t.hasAttribute('data-ext') && inTg) { ev.preventDefault(); try { tg.openLink(new URL(t.getAttribute('href'), location.href).href); } catch (e) { location.href = t.href; } }
+});
+$('rf').addEventListener('click', function () { load(true); });
+
+/* ---------- boot ---------- */
+try { var sv = localStorage.getItem('ro-miniapp-view'); if (sv === 'market' || sv === 'system') show(sv); } catch (e) {}
+var cached = readCache();
+if (cached) { D = cached.data; state.fromCache = true; state.fetchedAt = cached.at; }   // instant paint, then refresh
+renderAll();
+load(false);
+})();
+</script>
+</body>
+</html>

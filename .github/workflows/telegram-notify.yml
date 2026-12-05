@@ -1,0 +1,128 @@
+# Robinhood Signal -> Telegram.
+#
+# On every push to main that touches ro-signals.html (or data.json):
+#   1. rebuild data.json from ro-signals.html (tools/ro_data.js — selects fields, decides nothing)
+#   2. rebuild the same feed from the page as it was BEFORE the push (the baseline)
+#   3. diff the two and send ONE Telegram message with the changes that matter (tools/ro_notify.py)
+#   4. commit data.json (if it was stale) and .github/telegram-state.json (keys already sent)
+#
+# No infinite loop: the commit in step 4 is pushed with GITHUB_TOKEN, and GitHub never starts workflows
+# from GITHUB_TOKEN pushes; it also carries [skip ci] and the job skips the bot's own commits.
+# No duplicates: every change has a key; keys already in telegram-state.json are never sent again.
+#
+# Manual run (Actions tab -> "Telegram signal notify" -> Run workflow):
+#   test     send one connectivity message built from the current data.json
+#   dry-run  diff HEAD~1 -> HEAD and print the message in the log, send nothing
+#   notify   diff HEAD~1 -> HEAD and send (still de-duplicated)
+#
+# Secrets (Settings -> Secrets and variables -> Actions): TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID.
+# Optional variable: MINIAPP_URL (defaults to https://<owner>.github.io/<repo>/miniapp/).
+
+name: Telegram signal notify
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ro-signals.html
+      - data.json
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: test = connectivity message · dry-run = print only · notify = diff HEAD~1 and send
+        type: choice
+        options: [test, dry-run, notify]
+        default: test
+
+permissions:
+  contents: write   # commit data.json + the sent-keys state file
+  pages: write      # request a Pages rebuild after the bot's data.json commit
+
+concurrency:
+  group: telegram-notify
+  cancel-in-progress: false
+
+jobs:
+  notify:
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      FEED_DIR: ${{ runner.temp }}/feed
+      STATE: .github/telegram-state.json
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Build data.json from ro-signals.html
+        run: |
+          node --version
+          node tools/ro_data.js
+
+      - name: Build the baseline feed (before this push)
+        if: github.event_name == 'push' || inputs.mode != 'test'
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          mkdir -p "$FEED_DIR"
+          base=""
+          if [ "$GITHUB_EVENT_NAME" = "push" ] && [ -n "$BEFORE" ] && ! echo "$BEFORE" | grep -qE '^0+$' \
+             && git cat-file -e "${BEFORE}^{commit}" 2>/dev/null; then
+            base="$BEFORE"
+          elif git rev-parse -q --verify HEAD~1 >/dev/null; then
+            base="$(git rev-parse HEAD~1)"
+          fi
+          if [ -z "$base" ]; then echo "No previous commit — no baseline."; exit 0; fi
+          echo "Baseline commit: $base"
+          if git show "${base}:ro-signals.html" > "$FEED_DIR/old.html" 2>/dev/null \
+             && node tools/ro_data.js --in "$FEED_DIR/old.html" --out "$FEED_DIR/prev.json"; then
+            echo "Baseline built from ro-signals.html at $base"
+          elif git show "${base}:data.json" > "$FEED_DIR/prev.json" 2>/dev/null; then
+            echo "::warning::Old page could not be read; using data.json at $base as the baseline"
+          else
+            rm -f "$FEED_DIR/prev.json"
+            echo "::warning::No usable baseline at $base — nothing will be compared"
+          fi
+
+      - name: Compare and send
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          MINIAPP_URL: ${{ vars.MINIAPP_URL }}
+          MODE: ${{ inputs.mode }}
+        run: |
+          if [ -z "$MINIAPP_URL" ]; then
+            owner="${GITHUB_REPOSITORY%%/*}"; repo="${GITHUB_REPOSITORY#*/}"
+            export MINIAPP_URL="https://${owner,,}.github.io/${repo}/miniapp/"
+          fi
+          echo "Mini App URL: $MINIAPP_URL"
+          if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ] && [ "$MODE" = "test" ]; then
+            python3 tools/ro_notify.py --next data.json --test
+          elif [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ] && [ "$MODE" = "dry-run" ]; then
+            python3 tools/ro_notify.py --prev "$FEED_DIR/prev.json" --next data.json --state "$STATE" --dry-run
+          else
+            python3 tools/ro_notify.py --prev "$FEED_DIR/prev.json" --next data.json --state "$STATE"
+          fi
+
+      - name: Commit data.json and sent-keys state
+        if: ${{ !cancelled() }}
+        id: commit
+        run: |
+          git add data.json "$STATE" 2>/dev/null || git add data.json
+          if git diff --cached --quiet; then echo "Nothing to commit."; echo "data=0" >> "$GITHUB_OUTPUT"; exit 0; fi
+          if git diff --cached --name-only | grep -qx data.json; then echo "data=1" >> "$GITHUB_OUTPUT"; else echo "data=0" >> "$GITHUB_OUTPUT"; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Update Robinhood Signal feed (data.json / Telegram state) [skip ci]"
+          for i in 1 2 3; do
+            git pull --rebase --autostash origin "${GITHUB_REF_NAME}" && git push origin "HEAD:${GITHUB_REF_NAME}" && exit 0
+            sleep $((i * 5))
+          done
+          echo "::error::Could not push the feed commit"; exit 1
+
+      - name: Request a Pages rebuild for the new data.json
+        if: ${{ steps.commit.outputs.data == '1' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X POST "repos/${GITHUB_REPOSITORY}/pages/builds" --silent || echo "::warning::Pages rebuild request failed (the next push will rebuild)"
