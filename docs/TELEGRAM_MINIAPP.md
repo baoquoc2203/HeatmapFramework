@@ -42,7 +42,7 @@ ro-signals.html  ──(tools/ro_data.js: chạy script của trang, chỉ CHỌ
 | `signals[].flow`, `.lmi` | `window.MFSIG` (cờ dòng tiền trang công bố), `LMI.T[ticker]` |
 | `order` | `ORDER` (gần mức kích hoạt nhất trước, như danh sách trên trang) |
 | `btc` | `BTCV` + nhãn của `renderBTC()` |
-| `flow.basket[]` | `ORDER`/`PX`/`LMI`/`FL` của khối dòng tiền: 90 phiên giá + MFI; `money_k[ngày]` = [lệnh lớn mua, lệnh lớn bán, cá voi mua, cá voi bán] (nghìn $), `large_min_usd`, `whale_min_usd`, `partial_days`, `from_day` |
+| `flow.basket[]` | `ORDER`/`PX`/`LMI`/`FL` của khối dòng tiền: 90 phiên giá + MFI; `money_k[ngày]` = [lệnh lớn mua, lệnh lớn bán, cá voi mua, cá voi bán] (nghìn $), `large_min_usd`, `whale_min_usd`, `partial_days`, `from_day`; do trang tính: `flow_days` (cờ XANH 1 / ĐỎ −1 từng ngày), `whale_marks` (dấu cá voi theo khung 30/90); LMI 2.0: `lmi_days`, `lmi_metrics`, `whales_top`, `whales_bot`; `flow.lmi_asof` |
 | `breakout` | bảng HTML `#brk` |
 | `scan_log` | `AVOID` |
 | `odds_engine` | `ENG.asof`, `ENG.win` |
@@ -62,9 +62,11 @@ Một file HTML tự chứa (không build, không CDN ngoài SDK Telegram), mobi
 - **SIGNALS** — toàn bộ tín hiệu, lọc theo nhóm. Bấm → **chi tiết**: nhóm + hành động, giá, giá vào /
   giá vốn, bán hết, chốt 50%, mua thêm, dòng tiền lệnh lớn + LMI; còn lại (thang mức giá, tình trạng,
   xác suất lịch sử, giá 90 phiên, thanh khoản, kiểm tra & contract) trong mục mở rộng.
-- **DÒNG TIỀN** — giống mục "Dòng tiền lệnh lớn & cá voi" của trang gốc: chọn token, khung 30N/90N,
-  biểu đồ giá + cột lệnh lớn mua/bán + ròng + MFI 14N (chạm để xem từng ngày), cờ XANH/ĐỎ, LMI,
-  lệnh lớn ròng (khung và 7N), cá voi ròng, MFI; danh sách mọi token với lệnh lớn ròng 7N.
+- **DÒNG TIỀN** — như mục "Dòng tiền lệnh lớn & cá voi" của trang gốc, cho token đang chọn: cờ hôm
+  nay (Trung tính / XANH · cân nhắc mua lướt / ĐỎ · đang mua đuổi), LMI, XANH gần nhất và giá 3 phiên
+  sau; biểu đồ 30N/90N gồm giá, ◆ XANH, nền đỏ ngày ĐỎ, ▲▼ dấu cá voi, cột lệnh lớn mua/bán + ròng,
+  dải kết luận LMI từng ngày, MFI 14N (chạm để xem từng ngày); lệnh lớn ròng (khung, 7N), số ngày cá voi
+  mua/bán ròng + cá voi ròng, MFI; 4 trụ LMI 2.0; ví cá voi mua ròng / bán ròng nhiều nhất 30N.
 
 Header chỉ có chấm trạng thái + ngày close (xanh: mới; vàng: close cũ hơn 2 ngày hoặc lần tải gần nhất
 lỗi; đỏ: không có dữ liệu). Chạm chấm → bảng trạng thái dữ liệu (close, lần tải, lỗi gần nhất, phiên

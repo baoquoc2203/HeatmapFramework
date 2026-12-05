@@ -83,7 +83,11 @@ for (const need of ['const SIG=[', 'const BTCV=', 'const LEAD=', 'id="brk"']) {
   if (!html.includes(need)) throw new Error('ro-signals.html layout changed — missing ' + need + '; update tools/ro_data.js');
 }
 
-const { out: page, win } = evalPage(html, `({
+// expose the money-flow block's own computed series (daily XANH/ĐỎ flags, whale markers) to this script;
+// the block keeps them in local scope, so a hook is added next to where it already publishes MFSIG
+const HOOK = 'window.MFSIG={};';
+const pageSrc = html.includes(HOOK) ? html.replace(HOOK, 'window.__MFX={SIG,marks:(f,i0,r)=>{const o=rng;rng=r;try{return marks(f,i0)}finally{rng=o}}};' + HOOK) : html;
+const { out: page, win } = evalPage(pageSrc, `({
   DATE, LEAD, FOOT, LOT, AVOID, LOGO, G, SHORT, ACT, BTCV, ENG, SKEY, EK,
   ORDER: ORDER.map(s => s.id), SIG
 })`);
@@ -157,17 +161,30 @@ const breakout = {
   summary: strip(([...brk.matchAll(/<p[^>]*>([\s\S]*?)<\/p>/g)][1] || ['', ''])[1])
 };
 
+const MFX = win.__MFX || null;
+// the window a range shows, chosen exactly as the page's draw() chooses it
+const flowStart = (p, f, r) => Math.max(p.length - r, f.from || 0, p.findIndex(x => x), f.r.findIndex(x => x));
 const flowBasket = MF_ORDER.map(t => {
   const p = PX[t] || [];
   const lm = LMI.T && LMI.T[t];
   const f = FL[t];
+  const marks = {};
+  if (MFX && f && p.length) for (const r of [30, 90]) marks[r] = MFX.marks(f, flowStart(p, f, r), r).map(m => [m[0], r2(m[1])]);
+  const wallets = k => lm && lm[k] ? lm[k] : f && f[k] ? f[k].map(w => [w[0], w[1], w[2], w[3], w[4], w[6], 0]) : [];
   return { ticker: t, flow: t in MFSIG ? MFSIG[t] : null,
            lmi: lm ? { v: lm.v, label: VN[lm.v] || lm.v, why: lm.why || null } : null,
            closes: p.map(x => x && x[0] != null ? x[0] : null), mfi: p.map(x => x && x[1] != null ? x[1] : null),
            // the page's own money-flow series, as declared (additive fields; null = no data that day)
            large_min_usd: f ? f.th ?? null : null, whale_min_usd: f ? f.W ?? null : null,
            money_k: f && Array.isArray(f.r) ? f.r.map(r => Array.isArray(r) ? r.slice(0, 4) : null) : null,
-           partial_days: f && Array.isArray(f.partial) ? f.partial : [], from_day: f && f.from != null ? f.from : null };
+           partial_days: f && Array.isArray(f.partial) ? f.partial : [], from_day: f && f.from != null ? f.from : null,
+           // page-computed: daily XANH (1) / ĐỎ (-1) flags, whale markers per range [day, whale net $k]
+           flow_days: MFX && MFX.SIG[t] ? MFX.SIG[t].slice() : null, whale_marks: MFX ? marks : null,
+           // LMI 2.0 as the page holds it: daily verdicts (aligned to the last day), pillar metrics, wallets
+           // wallet row = [wallet, net $k, buy $k, sell $k, avg buy price, days, multi-token flag]
+           lmi_days: lm && Array.isArray(lm.d) ? lm.d.map(x => x[4]) : null,
+           lmi_metrics: lm && lm.m ? Object.assign({}, lm.m, { mm_wallets: lm.mmN ?? null, mm_share: lm.mmS ?? null, dup_share: lm.dup ?? null }) : null,
+           whales_top: wallets('top'), whales_bot: wallets('bot') };
 });
 
 const B = page.BTCV;
@@ -185,7 +202,7 @@ const data = {
   signals,
   btc: { level: B.level, level_label: BTC_LAB[B.level], price: B.price, levels: B.lv, counts: B.cnt, beta: B.beta,
          closes: B.closes, why: B.why, source: B.src },
-  flow: { days: flowBasket.length ? flowBasket[0].closes.length : 0, first_day: dayLabel(0),
+  flow: { lmi_asof: LMI.asof || null, days: flowBasket.length ? flowBasket[0].closes.length : 0, first_day: dayLabel(0),
           last_day: dayLabel((flowBasket[0] || { closes: [] }).closes.length - 1), basket: flowBasket },
   breakout,
   scan_log: page.AVOID

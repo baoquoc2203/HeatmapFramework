@@ -266,6 +266,21 @@ ul.why li{margin:0 0 6px}
 .fk b{font:700 15px var(--mono)}
 .fk small{display:block;font-size:10.5px;color:var(--dim)}
 
+.fs{font-size:12px;color:var(--muted);margin-top:6px}
+.tg.f-x{color:var(--blue);background:color-mix(in srgb,var(--blue) 14%,transparent)}
+.pl{display:grid;grid-template-columns:1fr;gap:8px;margin-top:10px}
+.pl>div{background:var(--panel2);border-radius:10px;padding:9px 11px}
+.pl>div>b{display:block;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.pl .kv{margin-top:6px;font-size:12.5px}
+.wl{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)}
+.wl:first-of-type{border-top:0}
+.wl div{flex:1;min-width:0}
+.wl code{font:600 12.5px var(--mono)}
+.wl small{display:block;font-size:11.5px;color:var(--muted)}
+.wl b{font:700 13px var(--mono);flex:none}
+.pn h3+.wl{margin-top:6px}
+@media (min-width:420px){.pl{grid-template-columns:1fr 1fr}}
+
 /* tab bar */
 .tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;display:grid;grid-template-columns:repeat(4,1fr);
   padding:6px calc(8px + var(--sr)) calc(6px + var(--sb)) calc(8px + var(--sl));
@@ -792,10 +807,14 @@ function renderMarket() {
   el.innerHTML = h;
 }
 
-/* ---------- DÒNG TIỀN view: the page's large-order + whale series, per token ---------- */
+/* ---------- DÒNG TIỀN view: the page's money-flow block (large orders, whales, XANH/ĐỎ, LMI 2.0) ---------- */
 var fTok = null, fRng = 90, fDay = null;
 var usdk = function (k) { if (!isNum(k)) return '—'; var a = Math.abs(k); return (k < 0 ? '−' : k > 0 ? '+' : '') + '$' + (a >= 1000 ? (a / 1000).toFixed(a >= 10000 ? 0 : 1) + 'M' : a >= 1 ? a.toFixed(a >= 100 ? 0 : 1) + 'k' : Math.round(a * 1000)); };
 var usdk0 = function (k) { return usdk(k).replace(/^\+/, ''); };
+var pct1 = function (v) { return !isNum(v) ? '—' : (v >= 0 ? '+' : '−') + Math.abs(v * 100).toFixed(1) + '%'; };
+var pct0 = function (v) { return !isNum(v) ? '—' : Math.round(v * 100) + '%'; };
+var LMI_COL = { GEN: 'var(--em)', ABS: 'var(--g-td)', DIS: 'var(--red)', TRAP: 'var(--amber)', NC: 'var(--line2)' };
+var FLAG_LAB = { '1': 'XANH · cân nhắc mua lướt', '-1': 'ĐỎ · đang mua đuổi', '0': 'Trung tính' };
 function basket() { return (D && D.flow && D.flow.basket) || []; }
 function fItem(t) { var b = basket(); for (var i = 0; i < b.length; i++) if (b[i].ticker === t) return b[i]; return null; }
 function fDayLabel(i) {
@@ -806,47 +825,82 @@ function fDayLabel(i) {
   var d = new Date(Date.UTC(y, +m[1] - 1, +m[0]) + i * 864e5);
   return ('0' + d.getUTCDate()).slice(-2) + '/' + ('0' + (d.getUTCMonth() + 1)).slice(-2);
 }
+/* the window a range shows, chosen as the page's draw() chooses it */
 function fRange(x) {
-  var n = (x.closes || []).length, mk = x.money_k || [], i0 = Math.max(0, n - fRng, x.from_day || 0);
-  while (i0 < n - 1 && (x.closes[i0] == null)) i0++;
-  return [i0, n];
+  var cl = x.closes || [], mk = x.money_k || [], n = cl.length;
+  var fi = function (a) { for (var i = 0; i < a.length; i++) if (a[i]) return i; return 0; };
+  return [Math.max(n - fRng, x.from_day || 0, fi(cl), fi(mk)), n];
 }
 function fSum(x, i0, n, f) { var s = 0, mk = x.money_k || []; for (var i = i0; i < n; i++) if (mk[i]) s += f(mk[i]); return s; }
+function lmiAt(x, i) { var L = x.lmi_days || [], n = (x.closes || []).length, j = i - (n - L.length); return j >= 0 && j < L.length ? L[j] : null; }
+function marksOf(x) { var m = x.whale_marks || {}; return m[String(fRng)] || []; }
 function flowChart(x) {
-  var rg = fRange(x), i0 = rg[0], n = rg[1], span = n - i0, mk = x.money_k || [], cl = x.closes || [], mfi = x.mfi || [];
-  var W = 340, t1 = 6, h1 = 104, g = 10, h2 = 64, g2 = 10, h3 = 34, H = t1 + h1 + g + h2 + g2 + h3 + 4, pl = 2, pr = 2;
+  var rg = fRange(x), i0 = rg[0], n = rg[1], span = n - i0, mk = x.money_k || [], cl = x.closes || [], mfi = x.mfi || [], S = x.flow_days || [];
+  var W = 340, t1 = 8, h1 = 110, g = 10, h2 = 64, hv = 7, g2 = 10, h3 = 34, yv = t1 + h1 + g + h2 + 5, ym0 = yv + hv + g2, H = ym0 + h3 + 4, pl = 6, pr = 6;
   var cw = (W - pl - pr) / span, xs = function (i) { return pl + (i - i0 + 0.5) * cw; }, bw = Math.max(1.2, cw * 0.7);
   var pv = cl.slice(i0, n).filter(function (v) { return isNum(v) && v > 0; });
   if (pv.length < 2) return '<div class="empty">Không có chuỗi giá.</div>';
   var lo = Math.log(Math.min.apply(null, pv)) - 0.05, hi = Math.log(Math.max.apply(null, pv)) + 0.05, yp = function (v) { return t1 + (hi - Math.log(v)) / (hi - lo) * h1; };
-  var mx = 1; for (var i = i0; i < n; i++) if (mk[i]) mx = Math.max(mx, mk[i][0], mk[i][1]);
-  var yb0 = t1 + h1 + g + h2 / 2, yb = function (v) { return yb0 - v / mx * (h2 / 2); };
-  var ym0 = t1 + h1 + g + h2 + g2, ym = function (v) { return ym0 + (100 - v) / 100 * h3; };
-  var s = '<svg id="fchart" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc(x.ticker) + ': giá, lệnh lớn mua bán và MFI ' + span + ' phiên">';
+  var mx = 1, i; for (i = i0; i < n; i++) if (mk[i]) mx = Math.max(mx, mk[i][0], mk[i][1]);
+  var yb0 = t1 + h1 + g + h2 / 2, yb = function (v) { return yb0 - v / mx * (h2 / 2); }, ym = function (v) { return ym0 + (100 - v) / 100 * h3; };
+  var s = '<svg id="fchart" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc(x.ticker) + ': giá, lệnh lớn, cá voi, LMI và MFI ' + span + ' phiên">';
+  for (i = i0; i < n; i++) if (S[i] === -1) s += '<rect x="' + (xs(i) - cw / 2).toFixed(1) + '" y="' + (t1 - 6) + '" width="' + cw.toFixed(1) + '" height="' + (h1 + 6) + '" fill="var(--red)" opacity=".1"/>';
   s += '<line x1="' + pl + '" x2="' + (W - pr) + '" y1="' + yb0 + '" y2="' + yb0 + '" stroke="var(--line2)" stroke-width=".6"/>';
   [20, 80].forEach(function (v) { s += '<line x1="' + pl + '" x2="' + (W - pr) + '" y1="' + ym(v).toFixed(1) + '" y2="' + ym(v).toFixed(1) + '" stroke="var(--line2)" stroke-width=".6" stroke-dasharray="2 3"/>'; });
   for (i = i0; i < n; i++) { var r = mk[i]; if (!r || !(r[0] + r[1])) continue;
     var op = (x.partial_days || []).indexOf(i) >= 0 ? 0.15 : 0.32, xx = (xs(i) - bw / 2).toFixed(1), net = r[0] - r[1], nw = Math.max(1, bw * 0.45);
     s += '<rect x="' + xx + '" y="' + yb(r[0]).toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + Math.max(0, yb0 - yb(r[0])).toFixed(1) + '" fill="var(--em)" opacity="' + op + '"/>';
     s += '<rect x="' + xx + '" y="' + yb0 + '" width="' + bw.toFixed(1) + '" height="' + Math.max(0, yb0 - yb(r[1])).toFixed(1) + '" fill="var(--red)" opacity="' + op + '"/>';
-    s += '<rect x="' + (xs(i) - nw / 2).toFixed(1) + '" y="' + Math.min(yb0, yb(net)).toFixed(1) + '" width="' + nw.toFixed(1) + '" height="' + Math.max(0.6, Math.abs(yb(net) - yb0)).toFixed(1) + '" fill="var(--text)" opacity=".85"/>'; }
+    s += '<rect x="' + (xs(i) - nw / 2).toFixed(1) + '" y="' + Math.min(yb0, yb(net)).toFixed(1) + '" width="' + nw.toFixed(1) + '" height="' + Math.max(0.6, Math.abs(yb(net) - yb0)).toFixed(1) + '" fill="' + (net >= 0 ? 'var(--em)' : 'var(--red)') + '"/>'; }
+  for (i = i0; i < n; i++) { var lv = lmiAt(x, i); if (lv && LMI_COL[lv]) s += '<rect x="' + (xs(i) - cw / 2 + 0.3).toFixed(1) + '" y="' + yv + '" width="' + Math.max(0.6, cw - 0.6).toFixed(1) + '" height="' + hv + '" rx="1" fill="' + LMI_COL[lv] + '"/>'; }
   var d = '', pen = false;
-  for (i = i0; i < n; i++) { if (!isNum(cl[i]) || cl[i] <= 0) { pen = false; continue; } d += (pen ? 'L' : 'M') + xs(i).toFixed(1) + ',' + yp(cl[i]).toFixed(1); pen = true; }
-  s += '<path d="' + d + '" fill="none" stroke="var(--text)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>';
-  d = ''; pen = false;
   for (i = i0; i < n; i++) { if (!isNum(mfi[i])) { pen = false; continue; } d += (pen ? 'L' : 'M') + xs(i).toFixed(1) + ',' + ym(mfi[i]).toFixed(1); pen = true; }
   s += '<path d="' + d + '" fill="none" stroke="var(--gold)" stroke-width="1.3" stroke-linejoin="round"/>';
+  d = ''; pen = false;
+  for (i = i0; i < n; i++) { if (!isNum(cl[i]) || cl[i] <= 0) { pen = false; continue; } d += (pen ? 'L' : 'M') + xs(i).toFixed(1) + ',' + yp(cl[i]).toFixed(1); pen = true; }
+  s += '<path d="' + d + '" fill="none" stroke="var(--text)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>';
+  marksOf(x).forEach(function (m) { var k = m[0]; if (k < i0 || !isNum(cl[k])) return; var cx = xs(k), cy = yp(cl[k]), up = m[1] > 0, c = up ? 'var(--em)' : 'var(--red)';
+    s += '<circle cx="' + cx.toFixed(1) + '" cy="' + cy.toFixed(1) + '" r="5" fill="var(--panel)" stroke="' + c + '" stroke-width="1.4"/>' +
+      '<path d="' + (up ? 'M' + (cx - 2.6) + ',' + (cy + 1.6) + 'L' + cx + ',' + (cy - 2.4) + 'L' + (cx + 2.6) + ',' + (cy + 1.6) + 'Z' : 'M' + (cx - 2.6) + ',' + (cy - 1.6) + 'L' + cx + ',' + (cy + 2.4) + 'L' + (cx + 2.6) + ',' + (cy - 1.6) + 'Z') + '" fill="' + c + '"/>'; });
+  for (i = i0; i < n; i++) if (S[i] === 1 && isNum(cl[i])) { var bx = xs(i), by = yp(cl[i]) + 10;
+    s += '<path d="M' + bx + ',' + (by - 4.5) + 'L' + (bx + 4) + ',' + by + 'L' + bx + ',' + (by + 4.5) + 'L' + (bx - 4) + ',' + by + 'Z" fill="var(--blue)" stroke="var(--panel)" stroke-width="1"/>'; }
   var sel = fDay == null || fDay < i0 || fDay >= n ? n - 1 : fDay;
   s += '<line id="fx" x1="' + xs(sel).toFixed(1) + '" x2="' + xs(sel).toFixed(1) + '" y1="' + t1 + '" y2="' + (H - 4) + '" stroke="var(--text)" stroke-width=".6" opacity=".35"/>';
   s += '</svg><div class="fx"><span>' + esc(fDayLabel(i0)) + '</span><span>' + esc(fDayLabel(n - 1)) + '</span></div>';
-  s += '<div class="flg"><span><i style="background:var(--text);height:2px"></i>Giá</span><span><i style="background:var(--em);opacity:.5"></i>Lệnh lớn mua</span><span><i style="background:var(--red);opacity:.5"></i>Lệnh lớn bán</span><span><i style="background:var(--text)"></i>Ròng</span><span><i style="background:var(--gold);height:2px"></i>MFI 14N</span></div>';
+  s += '<div class="flg"><span><i style="background:var(--text);height:2px"></i>Giá</span><span><i style="background:var(--em);opacity:.5"></i>Lệnh lớn mua</span><span><i style="background:var(--red);opacity:.5"></i>Lệnh lớn bán</span>' +
+    '<span><i style="background:var(--gold);height:2px"></i>MFI</span><span><i style="background:var(--blue);transform:rotate(45deg);width:7px;height:7px"></i>XANH</span><span><i style="background:var(--red);opacity:.25"></i>ĐỎ</span>' +
+    '<span><b class="up">▲</b><b class="dn">▼</b>Cá voi</span><span><i style="background:linear-gradient(90deg,var(--em),var(--g-td),var(--amber),var(--red))"></i>LMI</span></div>';
   return s;
 }
 function flowReadout(x) {
-  var rg = fRange(x), n = rg[1], i = fDay == null || fDay < rg[0] || fDay >= n ? n - 1 : fDay, r = (x.money_k || [])[i];
-  return '<b>' + esc(fDayLabel(i)) + '</b> · close ' + fp((x.closes || [])[i]) +
-    (r ? ' · lệnh lớn <span class="up">' + usdk0(r[0]) + '</span> / <span class="dn">' + usdk0(r[1]) + '</span> · cá voi ' + usdk(r[2] - r[3]) : ' · không có dữ liệu dòng tiền') +
-    (isNum((x.mfi || [])[i]) ? ' · MFI ' + x.mfi[i] : '');
+  var rg = fRange(x), n = rg[1], i = fDay == null || fDay < rg[0] || fDay >= n ? n - 1 : fDay, r = (x.money_k || [])[i], S = x.flow_days || [], L = (D.labels && D.labels.lmi) || {}, lv = lmiAt(x, i);
+  var star = marksOf(x).some(function (m) { return m[0] === i; });
+  return '<b>' + esc(fDayLabel(i)) + '</b> · close ' + fp((x.closes || [])[i]) + (isNum((x.mfi || [])[i]) ? ' · MFI ' + x.mfi[i] : '') +
+    (r ? '<br>Lệnh lớn <span class="up">' + usdk0(r[0]) + '</span> / <span class="dn">' + usdk0(r[1]) + '</span> → ròng ' + usdk(r[0] - r[1]) + '<br>Cá voi ròng ' + usdk(r[2] - r[3]) + (star ? ' · ★' : '') : '<br>Không có dữ liệu dòng tiền') +
+    (lv ? '<br>LMI: ' + esc(L[lv] || lv) : '') + (S[i] === 1 ? '<br><span style="color:var(--blue)">◆ XANH</span>' : S[i] === -1 ? '<br><span class="dn">ĐỎ</span>' : '') +
+    ((x.partial_days || []).indexOf(i) >= 0 ? '<br>Thiếu một phần dữ liệu' : '');
+}
+function lmiBlock(x) {
+  var m = x.lmi_metrics, L = (D.labels && D.labels.lmi) || {};
+  if (!x.lmi || !m) return '';
+  var ck = function (c, t) { return '<dd class="' + (c == null ? '' : c ? 'up' : 'dn') + '">' + t + '</dd>'; };
+  var grp = function (t, body) { return '<div><b>' + t + '</b><dl class="kv">' + body + '</dl></div>'; };
+  var S = x.flow_days || [], s = S[S.length - 1], v = x.lmi.v;
+  var clash = (s === -1 && (v === 'GEN' || v === 'ABS')) || (s === 1 && (v === 'DIS' || v === 'TRAP'));
+  return '<div class="pn"><h3>LMI 2.0<small>3 phiên tới close ' + esc(D.flow.lmi_asof || D.flow.last_day || '') + '</small></h3>' +
+    '<div class="tags"><span class="tg l-' + esc(v) + '">' + esc(x.lmi.label) + '</span>' + (x.lmi.why ? '<span class="tg">' + esc(x.lmi.why) + '</span>' : '') + '</div>' +
+    (clash ? '<div class="note bad" style="margin:10px 0 0"><i></i><span>' + (s === 1 ? 'XANH' : 'ĐỎ') + ' và “' + esc(x.lmi.label) + '” bất đồng: chưa xác nhận.</span></div>' : '') +
+    '<div class="pl">' +
+    grp('① Lực mua', '<dt>Mua ròng 3 phiên</dt><dd>' + usdk(m.net) + '</dd><dt>Ròng / tổng</dt>' + ck(m.nr >= 0.2 ? true : m.nr <= -0.2 ? false : null, pct1(m.nr)) + '<dt>Tổng mua + bán</dt><dd>' + usdk0(m.gross) + '</dd><dt>Ví mua / bán ròng</dt><dd>' + esc(m.buyers) + ' / ' + esc(m.sellers) + '</dd>') +
+    grp('② Ví lớn', '<dt>Ví mua lặp, không bán</dt>' + ck(m.repeat >= 1, esc(m.repeat)) + '<dt>3 ví lớn / tổng mua</dt>' + ck(m.top3 == null ? null : m.top3 <= 0.6, pct0(m.top3)) + '<dt>Ví hai chiều bị loại</dt><dd>' + esc(m.mm_wallets) + ' ví · ' + pct0(m.mm_share) + ' KL</dd><dt>Lệnh vòng bị loại</dt><dd>' + pct0(m.dup_share) + '</dd>') +
+    grp('③ Phản ứng giá', '<dt>Sau 1 giờ</dt><dd>' + pct1(m.r1) + '</dd><dt>Sau 4 giờ</dt><dd>' + pct1(m.r4) + '</dd><dt>Sau 24 giờ</dt>' + ck(m.r24 == null ? null : m.r24 >= 0, pct1(m.r24)) + '<dt>USD còn trên giá mua 24h</dt>' + ck(m.hold == null ? null : m.hold >= 0.6, pct0(m.hold)) + '') +
+    grp('④ Phân loại', '<dt>Giá 3 phiên</dt><dd>' + pct1(m.dp) + '</dd><dt>Lệnh lớn đủ đo</dt>' + ck(m.n >= 3, esc(m.n) + ' lệnh') + '<dt>USD đã đủ 24h</dt><dd>' + pct0(m.cov) + '</dd>') +
+    '</div></div>';
+}
+function whaleList(rows, title) {
+  return '<div class="pn"><h3>' + title + '<small>30N</small></h3>' + (rows && rows.length ? rows.map(function (w) {
+    return '<div class="wl"><div><code>' + esc(w[0]) + '</code><small>mua ' + usdk0(w[2]) + ' · bán ' + usdk0(w[3]) + (w[4] ? ' · giá TB ' + fp(w[4]) : '') + ' · ' + esc(w[5]) + ' ngày' + (w[6] ? ' · đa token' : '') + '</small></div><b class="' + cls(w[1]) + '">' + usdk(w[1]) + '</b></div>'; }).join('')
+    : '<p class="mut">Không có ví nào vượt ngưỡng.</p>') + '</div>';
 }
 function renderFlow() {
   var el = $('v-flow');
@@ -854,39 +908,43 @@ function renderFlow() {
   var bk = basket(), f = D.flow || {};
   if (!bk.length) { el.innerHTML = '<div class="empty">Chưa có dữ liệu dòng tiền.</div>'; return; }
   if (!fTok || !fItem(fTok)) fTok = bk[0].ticker;
-  var x = fItem(fTok), FL = (D.labels && D.labels.flow) || {}, sigOf = {};
+  var x = fItem(fTok), sigOf = {};
   (D.signals || []).forEach(function (s) { var k = String(s.ticker).toUpperCase(); if (!sigOf[k]) sigOf[k] = s.id; });
-  var fc = function (v) { return v === 1 ? 'var(--em)' : v === -1 ? 'var(--red)' : 'var(--dim)'; };
+  var fc = function (v) { return v === 1 ? 'var(--blue)' : v === -1 ? 'var(--red)' : 'var(--dim)'; };
   var blue = bk.filter(function (t) { return t.flow === 1; }).length, red = bk.filter(function (t) { return t.flow === -1; }).length;
-  var h = '<div class="sec" style="margin-top:6px"><h2>Dòng tiền</h2><small>close ' + esc(f.last_day || D.asof) + ' · <span class="up">' + blue + ' XANH</span> · <span class="dn">' + red + ' ĐỎ</span></small></div>';
+  var h = '<div class="sec" style="margin-top:6px"><h2>Dòng tiền</h2><small>close ' + esc(f.last_day || D.asof) + ' · <span style="color:var(--blue)">' + blue + ' XANH</span> · <span class="dn">' + red + ' ĐỎ</span></small></div>';
   h += '<div class="chips" role="group" aria-label="Chọn token">' + bk.map(function (t) {
     return '<button type="button" class="chip" data-ft="' + esc(t.ticker) + '" aria-pressed="' + (t.ticker === fTok) + '"><i style="background:' + fc(t.flow) + '"></i>' + esc(t.ticker) + '</button>'; }).join('') + '</div>';
+  // signal of the day + last XANH
+  var S = x.flow_days || [], cl = x.closes || [], v = x.flow, lastB = S.lastIndexOf(1), rg = fRange(x), i0 = rg[0], n = rg[1], span = n - i0;
+  var lastTxt = '';
+  if (lastB >= 0) { var j = Math.min(n - 1, lastB + 3); lastTxt = 'XANH gần nhất ' + fDayLabel(lastB) + ' · close ' + fp(cl[lastB]) + (lastB < n - 1 && isNum(cl[j]) && isNum(cl[lastB]) ? ' · sau ' + (j - lastB) + ' phiên ' + sp(cl[j] / cl[lastB] * 100 - 100) : ''); }
+  else lastTxt = 'Chưa có XANH trong ' + span + ' phiên có dữ liệu';
   h += '<div class="pn">';
-  h += '<div class="fh"><div><b>' + esc(x.ticker) + '</b><div class="tags" style="margin-top:6px">' +
-    (x.flow != null && FL[String(x.flow)] ? '<span class="tg ' + (x.flow === 1 ? 'f-b' : x.flow === -1 ? 'f-r' : '') + '">' + esc(FL[String(x.flow)]) + '</span>' : '') +
-    (x.lmi ? '<span class="tg l-' + esc(x.lmi.v) + '">' + esc(x.lmi.label) + (x.lmi.why ? ' · ' + esc(x.lmi.why) : '') + '</span>' : '') + '</div></div>' +
+  h += '<div class="fh"><div><b>' + esc(x.ticker) + '</b><div class="tags" style="margin-top:6px"><span class="tg ' + (v === 1 ? 'f-x' : v === -1 ? 'f-r' : '') + '">' + esc(FLAG_LAB[String(v)] || '—') + '</span>' +
+    (x.lmi ? '<span class="tg l-' + esc(x.lmi.v) + '">' + esc(x.lmi.label) + '</span>' : '') + '</div><div class="fs">' + esc(lastTxt) + '</div></div>' +
     '<div class="seg" role="group" aria-label="Khung thời gian">' + [30, 90].map(function (r) { return '<button type="button" data-fr="' + r + '" aria-pressed="' + (fRng === r) + '">' + r + 'N</button>'; }).join('') + '</div></div>';
   h += '<div class="fwrap">' + flowChart(x) + '</div><p class="fro" id="fro">' + flowReadout(x) + '</p>';
-  var rg = fRange(x), i0 = rg[0], n = rg[1], span = n - i0, mfiNow = (x.mfi || [])[n - 1];
-  var k = function (lab, v, sub) { return '<div><span>' + lab + '</span><b class="' + cls(v) + '">' + usdk(v) + '</b>' + (sub ? '<small>' + sub + '</small>' : '') + '</div>'; };
-  h += '<div class="fk">' + k('Lệnh lớn ròng ' + span + 'N', fSum(x, i0, n, function (r) { return r[0] - r[1]; })) +
-    k('Lệnh lớn ròng 7N', fSum(x, Math.max(i0, n - 7), n, function (r) { return r[0] - r[1]; })) +
-    k('Cá voi ròng ' + span + 'N', fSum(x, i0, n, function (r) { return r[2] - r[3]; }), isNum(x.whale_min_usd) ? 'ví ≥ ' + usdk0(x.whale_min_usd / 1000) : '') +
-    '<div><span>MFI 14N</span><b>' + (isNum(mfiNow) ? mfiNow : '—') + '</b></div></div>';
+  var Wk = isNum(x.whale_min_usd) ? x.whale_min_usd / 1000 : 0, mfiNow = (x.mfi || [])[n - 1], mk = x.money_k || [];
+  var wb = 0, ws = 0; for (var i = i0; i < n; i++) { var r = mk[i]; if (!r) continue; if (r[2] - r[3] >= Wk) wb++; if (r[3] - r[2] >= Wk) ws++; }
+  var ln = fSum(x, i0, n, function (r) { return r[0] - r[1]; }), ln7 = fSum(x, Math.max(0, n - 7), n, function (r) { return r[0] - r[1]; }), lw = fSum(x, i0, n, function (r) { return r[2] - r[3]; });
+  h += '<div class="fk">' +
+    '<div><span>Lệnh lớn ròng ' + span + 'N</span><b class="' + cls(ln) + '">' + usdk(ln) + '</b>' + (isNum(x.large_min_usd) ? '<small>lệnh ≥ ' + usdk0(x.large_min_usd / 1000) + '</small>' : '') + '</div>' +
+    '<div><span>Lệnh lớn ròng 7N</span><b class="' + cls(ln7) + '">' + usdk(ln7) + '</b><small>' + esc(fDayLabel(n - 7)) + ' → ' + esc(fDayLabel(n - 1)) + '</small></div>' +
+    '<div><span>Ngày cá voi mua / bán</span><b><span class="up">' + wb + '</span> / <span class="dn">' + ws + '</span></b><small>cá voi ròng ' + usdk(lw) + (Wk ? ' · ví ≥ ' + usdk0(Wk) : '') + '</small></div>' +
+    '<div><span>MFI 14N</span><b class="' + (mfiNow >= 80 ? 'dn' : mfiNow <= 20 ? 'up' : '') + '">' + (isNum(mfiNow) ? mfiNow : '—') + '</b><small>' + (mfiNow >= 80 ? 'quá mua' : mfiNow <= 20 ? 'quá bán' : 'trung tính') + '</small></div></div>';
   if (sigOf[x.ticker]) h += '<button type="button" class="btn" data-id="' + esc(sigOf[x.ticker]) + '" style="width:100%">Xem tín hiệu ' + esc(x.ticker) + '</button>';
   h += '</div>';
-  h += '<div class="sec"><h2>Tất cả token</h2><small>ròng 7N</small></div><div class="list">' + bk.map(function (t) {
-    var nn = (t.closes || []).length, v7 = fSum(t, Math.max(0, nn - 7), nn, function (r) { return r[0] - r[1]; });
-    return '<button type="button" class="it" data-ft="' + esc(t.ticker) + '"><i class="dot" style="background:' + fc(t.flow) + '"></i><div class="nm"><b>' + esc(t.ticker) + '</b><div class="meta">' +
-      esc(FL[String(t.flow)] || '') + (t.lmi ? ' · ' + esc(t.lmi.label) : '') + '</div></div><div class="px"><b class="' + cls(v7) + '">' + usdk(v7) + '</b></div></button>'; }).join('') + '</div>';
+  h += lmiBlock(x);
+  h += whaleList(x.whales_top, 'Cá voi mua ròng') + whaleList(x.whales_bot, 'Cá voi bán ròng');
   el.innerHTML = h;
   var svg = $('fchart');
   if (svg) {
     var pick = function (ev) {
-      var b = svg.getBoundingClientRect(), r2 = fRange(x), cw = (340 - 4) / (r2[1] - r2[0]);
-      var i = Math.max(r2[0], Math.min(r2[1] - 1, Math.floor(((ev.clientX - b.left) / b.width * 340 - 2) / cw) + r2[0]));
-      if (i === fDay) return; fDay = i;
-      var xx = (2 + (i - r2[0] + 0.5) * cw).toFixed(1), ln = $('fx'); ln.setAttribute('x1', xx); ln.setAttribute('x2', xx);
+      var b = svg.getBoundingClientRect(), r2 = fRange(x), cw = (340 - 12) / (r2[1] - r2[0]);
+      var k = Math.max(r2[0], Math.min(r2[1] - 1, Math.floor(((ev.clientX - b.left) / b.width * 340 - 6) / cw) + r2[0]));
+      if (k === fDay) return; fDay = k;
+      var xx = (6 + (k - r2[0] + 0.5) * cw).toFixed(1), ln2 = $('fx'); ln2.setAttribute('x1', xx); ln2.setAttribute('x2', xx);
       $('fro').innerHTML = flowReadout(x);
     };
     svg.addEventListener('pointerdown', pick); svg.addEventListener('pointermove', function (ev) { if (ev.buttons || ev.pointerType === 'mouse') pick(ev); });
