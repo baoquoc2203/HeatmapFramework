@@ -25,12 +25,13 @@ Duplicate guard: each event has a key (close date + type + id + from + to). Keys
 the state file and never sent again, so re-running the workflow on the same commit is silent.
 
 Secrets come from the environment only: TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID. Optional: MINIAPP_URL
-(adds an "Open Robinhood" button). The token is never printed.
+(adds a "Robinhood Radar" button that opens the Mini App). The token is never printed.
 """
 import argparse, hashlib, json, os, sys, urllib.error, urllib.request
 from html import escape
 
 MAX_KEYS = 600
+BUTTON_TEXT = 'Robinhood Radar'
 TG_LIMIT = 3900  # Telegram caps a message at 4096 chars; keep a margin for the footer
 
 
@@ -186,7 +187,12 @@ def send(text, miniapp_url=None):
         return False
     body = {'chat_id': chat, 'text': text, 'parse_mode': 'HTML', 'disable_web_page_preview': True}
     if miniapp_url:
-        body['reply_markup'] = {'inline_keyboard': [[{'text': 'Open Robinhood', 'url': miniapp_url}]]}
+        # Private chats (positive id) get a web_app button: it opens the Mini App inside Telegram,
+        # with no "open this link?" prompt and no URL shown. Groups/channels do not allow web_app
+        # buttons, so they keep a plain link.
+        private = chat.lstrip('-').isdigit() and not chat.startswith('-')
+        btn = {'text': BUTTON_TEXT, 'web_app': {'url': miniapp_url}} if private else {'text': BUTTON_TEXT, 'url': miniapp_url}
+        body['reply_markup'] = {'inline_keyboard': [[btn]]}
     req = urllib.request.Request(f'https://api.telegram.org/bot{token}/sendMessage',
                                  data=json.dumps(body).encode(), headers={'Content-Type': 'application/json'})
     try:

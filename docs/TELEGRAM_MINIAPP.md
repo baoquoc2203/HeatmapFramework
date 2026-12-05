@@ -15,7 +15,7 @@ Tài liệu vận hành cho phiên bản 1.0 (MVP). Mini App chỉ **đọc** d�
 ro-signals.html  ──(tools/ro_data.js: chạy script của trang, chỉ CHỌN field)──▶  data.json
    (nguồn duy nhất,                                                              │
     không bị sửa)                                                                 ├──▶ miniapp/index.html  (GitHub Pages, HTTPS)
-                                                                                  │        ▲ nút Menu "Open Robinhood" của bot
+                                                                                  │        ▲ nút Menu "Robinhood Radar" của bot
                                                                                   └──▶ tools/ro_notify.py ──▶ Telegram Bot API
                                                                                         (GitHub Actions, so trước/sau mỗi push)
 ```
@@ -109,22 +109,22 @@ Tuỳ chọn, tab **Variables**: `MINIAPP_URL` nếu muốn URL khác URL mặc 
 3. Nếu `result` rỗng: gửi thêm một tin cho bot rồi chạy lại. Nếu bot đang dùng webhook, `getUpdates`
    không trả gì — dùng bot khác (ví dụ @userinfobot) để xem ID, hoặc tạm `deleteWebhook`.
 
-### 4.3 Nút Menu "Open Robinhood"
+### 4.3 Nút Menu "Robinhood Radar"
 
 **Cách A — bằng workflow (khuyên dùng, không phải gõ token):** sau khi thêm secret,
 **Actions → Telegram bot setup → Run workflow** (giữ mặc định). Log in ra `@BotUsername` và nút mới.
 
 **Cách B — BotFather:** `/mybots` → chọn bot → **Bot Settings → Menu Button → Configure menu button**
 (hoặc lệnh `/setmenubutton`) → gửi URL `https://baoquoc2203.github.io/HeatmapFramework/miniapp/`
-→ gửi tên nút `Open Robinhood`.
+→ gửi tên nút `Robinhood Radar`.
 
 **Cách C — Bot API từ terminal:**
 
 ```bash
-read -s TOKEN && curl -s -X POST "https://api.telegram.org/bot$TOKEN/setChatMenuButton" -H 'Content-Type: application/json' -d '{"menu_button":{"type":"web_app","text":"Open Robinhood","web_app":{"url":"https://baoquoc2203.github.io/HeatmapFramework/miniapp/"}}}'
+read -s TOKEN && curl -s -X POST "https://api.telegram.org/bot$TOKEN/setChatMenuButton" -H 'Content-Type: application/json' -d '{"menu_button":{"type":"web_app","text":"Robinhood Radar","web_app":{"url":"https://baoquoc2203.github.io/HeatmapFramework/miniapp/"}}}'
 ```
 
-Mở Mini App: vào chat với bot → nút **Open Robinhood** cạnh ô nhập tin. Nếu chưa thấy, đóng và mở lại
+Mở Mini App: vào chat với bot → nút **Robinhood Radar** cạnh ô nhập tin. Nếu chưa thấy, đóng và mở lại
 chat (Telegram cache nút Menu). Tuỳ chọn: BotFather `/newapp` để có link `t.me/<bot>/<app>` mở thẳng app.
 
 ## 5. Thông báo tự động (`.github/workflows/telegram-notify.yml`)

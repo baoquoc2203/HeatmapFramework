@@ -12,7 +12,7 @@ on:
     inputs:
       button_text:
         description: Menu button label
-        default: Open Robinhood
+        default: Robinhood Radar
       url:
         description: Mini App URL (HTTPS). Empty = https://<owner>.github.io/<repo>/miniapp/
         default: ''
