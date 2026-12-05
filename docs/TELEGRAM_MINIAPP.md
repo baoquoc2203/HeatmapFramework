@@ -129,12 +129,12 @@ chat (Telegram cache nút Menu). Tuỳ chọn: BotFather `/newapp` để có lin
 
 ## 5. Thông báo tự động (`.github/workflows/telegram-notify.yml`)
 
-Chạy khi push lên `main` có thay đổi `ro-signals.html` hoặc `data.json`:
+Chạy khi push lên `main` có thay đổi `ro-signals.html`, `data.json`, `tools/ro_data.js`, `tools/ro_notify.py` hoặc chính workflow:
 
 1. Dựng `data.json` mới từ `ro-signals.html`.
-2. Dựng feed **trước push** từ `ro-signals.html` của commit `before` (fallback: `data.json` cũ).
+2. Dựng feed **mốc so sánh** từ `ro-signals.html` tại commit của **lần chạy thành công gần nhất** (tên run `notify: push` hoặc `notify: notify`); nếu chưa có thì dùng commit `before` của push. Vì vậy một lần gửi lỗi (hoặc bị huỷ) không làm mất tín hiệu: lần push sau hoặc chạy lại vẫn gửi phần còn treo.
 3. `tools/ro_notify.py` so sánh theo `id` tín hiệu và gửi **một** tin tổng hợp.
-4. Commit `data.json` (nếu đã cũ) và `.github/telegram-state.json` (khoá các sự kiện đã gửi).
+4. **Chỉ khi mọi bước trên thành công** (và không phải `test`/`dry-run`): commit `data.json` (nếu đã cũ) và `.github/telegram-state.json` (khoá các sự kiện đã gửi).
 
 | Sự kiện | Điều kiện |
 | --- | --- |
@@ -169,10 +169,10 @@ push của token này), có `[skip ci]`, và job bỏ qua actor `github-actions[
 
 **Chạy tay:** Actions → *Telegram signal notify* → Run workflow:
 - `test` — gửi một tin kiểm tra kết nối (số liệu từ `data.json` hiện tại). **Chạy cái này đầu tiên.**
-- `dry-run` — so HEAD~1 → HEAD, in tin ra log, không gửi.
-- `notify` — so HEAD~1 → HEAD và gửi (vẫn chống trùng).
+- `dry-run` — in đúng nội dung tin cho phần đang treo kể từ lần thành công gần nhất (không có gì treo → xem HEAD~1 → HEAD), kèm danh sách NEW/SKIP. Không gửi, không ghi state, không commit.
+- `notify` — gửi phần đang treo kể từ lần thành công gần nhất (vẫn chống trùng), rồi commit state. Dùng sau khi sửa secret để gửi lại tin bị lỗi.
 
-Lỗi: tin gửi hỏng → bước đỏ, log ghi mã HTTP và lý do của Telegram (không bao giờ in token); thiếu secret → cảnh báo, không gửi.
+Lỗi: tin gửi hỏng hoặc thiếu secret khi có thay đổi → run đỏ, log ghi mã HTTP / lý do của Telegram / tên secret thiếu (không bao giờ in token), **không commit gì**, state giữ nguyên, thay đổi vẫn treo để gửi lần sau. Thiếu secret khi không có gì để gửi → run xanh kèm cảnh báo.
 
 ## 6. Bảo mật
 
@@ -182,6 +182,12 @@ Lỗi: tin gửi hỏng → bước đỏ, log ghi mã HTTP và lý do của Tel
 - Chat ID không in ra log (repo công khai).
 
 ## 7. Kiểm thử cục bộ
+
+```bash
+python3 -m unittest discover -s tests -v
+```
+
+`tests/test_ro_notify.py` (phát hiện thay đổi, dry-run, chống trùng, lỗi Telegram / thiếu secret, nút Mini App) và `tests/test_feed_contract.py` (schema data.json ↔ Mini App, data.json khớp extractor, URL dữ liệu, SDK Telegram). Không gửi gì tới Telegram.
 
 ```bash
 osascript -l JavaScript tools/ro_data.js --out /tmp/data.json

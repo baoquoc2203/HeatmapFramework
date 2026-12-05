@@ -254,6 +254,11 @@ def main():
     print(f'{len(events)} change(s) found, {len(events) - len(fresh)} already sent, {len(fresh)} to send.')
     for e in events:
         print(('  SKIP ' if e['key'] in sent else '  NEW  ') + e['key'])
+    if not a.dry_run:
+        missing = [n for n in ('TELEGRAM_BOT_TOKEN', 'TELEGRAM_CHAT_ID') if not os.environ.get(n, '').strip()]
+        if missing:  # visible even when nothing is pending, so a broken setup cannot stay hidden
+            print('::warning::Not set for this workflow: ' + ', '.join(missing)
+                  + (' — the changes above stay pending and the run fails.' if fresh else ' — nothing pending this time.'))
     if not fresh:
         return 0
 

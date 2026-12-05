@@ -34,12 +34,24 @@ jobs:
           set -euo pipefail
           if [ -z "${TOKEN:-}" ]; then echo "::error::Secret TELEGRAM_BOT_TOKEN is not set"; exit 1; fi
           URL="${URL_IN:-}"
-          if [ -z "$URL" ]; then owner="${GITHUB_REPOSITORY%%/*}"; repo="${GITHUB_REPOSITORY#*/}"; URL="https://${owner,,}.github.io/${repo}/miniapp/"; fi
+          if [ -z "$URL" ]; then
+            owner="$(printf '%s' "${GITHUB_REPOSITORY%%/*}" | tr '[:upper:]' '[:lower:]')"; repo="${GITHUB_REPOSITORY#*/}"
+            URL="https://${owner}.github.io/${repo}/miniapp/"
+          fi
           case "$URL" in https://*) ;; *) echo "::error::Mini App URL must be HTTPS"; exit 1;; esac
-          api() { curl -sS --fail-with-body -X POST "https://api.telegram.org/bot${TOKEN}/$1" -H 'Content-Type: application/json' -d "$2"; }
-          me=$(api getMe '{}') || { echo "::error::getMe failed — check the token"; exit 1; }
-          echo "Bot: @$(echo "$me" | python3 -c 'import sys,json;print(json.load(sys.stdin)["result"]["username"])')"
+          # the token only ever appears inside this curl URL; responses go to variables, never echoed raw
+          api() { curl -sS --fail-with-body -X POST "https://api.telegram.org/bot${TOKEN}/$1" -H 'Content-Type: application/json' -d "$2" 2>/dev/null; }
+          desc() { python3 -c 'import sys,json
+          try: print(json.loads(sys.stdin.read()).get("description","no description"))
+          except Exception: print("unreadable response")'; }
+          me=$(api getMe '{}') || { echo "::error::getMe failed: $(printf '%s' "$me" | desc) — check TELEGRAM_BOT_TOKEN"; exit 1; }
+          echo "Bot: @$(printf '%s' "$me" | python3 -c 'import sys,json;print(json.load(sys.stdin)["result"]["username"])')"
           body=$(TEXT="$TEXT" URL="$URL" python3 -c 'import json,os;print(json.dumps({"menu_button":{"type":"web_app","text":os.environ["TEXT"],"web_app":{"url":os.environ["URL"]}}}))')
-          api setChatMenuButton "$body" >/dev/null || { echo "::error::setChatMenuButton failed"; exit 1; }
-          echo "Menu button now:"
-          api getChatMenuButton '{}' | python3 -c 'import sys,json;print(json.dumps(json.load(sys.stdin)["result"],ensure_ascii=False))'
+          set_r=$(api setChatMenuButton "$body") || { echo "::error::setChatMenuButton failed: $(printf '%s' "$set_r" | desc)"; exit 1; }
+          get_r=$(api getChatMenuButton '{}') || { echo "::error::getChatMenuButton failed: $(printf '%s' "$get_r" | desc)"; exit 1; }
+          # verify: the button Telegram now reports must be exactly the one requested
+          printf '%s' "$get_r" | TEXT="$TEXT" URL="$URL" python3 -c 'import sys,json,os
+          b=json.load(sys.stdin)["result"]; print("Menu button now: "+json.dumps(b,ensure_ascii=False))
+          ok=b.get("type")=="web_app" and b.get("text")==os.environ["TEXT"] and (b.get("web_app") or {}).get("url")==os.environ["URL"]
+          print("Verified: matches the requested button." if ok else "::error::Menu button does not match what was requested")
+          sys.exit(0 if ok else 1)'

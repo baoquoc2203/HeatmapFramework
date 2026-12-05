@@ -2,24 +2,30 @@
 #
 # On every push to main that touches ro-signals.html (or data.json):
 #   1. rebuild data.json from ro-signals.html (tools/ro_data.js — selects fields, decides nothing)
-#   2. rebuild the same feed from the page as it was BEFORE the push (the baseline)
+#   2. rebuild the feed as it was at the BASELINE commit: the commit of the last SUCCESSFUL push / notify
+#      run of this workflow (fallback: the push's "before" commit). A failed or cancelled run therefore
+#      leaves its changes pending, and the next push or a re-run still sends them.
 #   3. diff the two and send ONE Telegram message with the changes that matter (tools/ro_notify.py)
-#   4. commit data.json (if it was stale) and .github/telegram-state.json (keys already sent)
+#   4. only if every step above succeeded: commit data.json (if it was stale) and
+#      .github/telegram-state.json (keys already sent)
 #
 # No infinite loop: the commit in step 4 is pushed with GITHUB_TOKEN, and GitHub never starts workflows
 # from GITHUB_TOKEN pushes; it also carries [skip ci] and the job skips the bot's own commits.
 # No duplicates: every change has a key; keys already in telegram-state.json are never sent again.
 #
 # Manual run (Actions tab -> "Telegram signal notify" -> Run workflow):
-#   test     send one connectivity message built from the current data.json
-#   dry-run  diff HEAD~1 -> HEAD and print the message in the log, send nothing
-#   notify   diff HEAD~1 -> HEAD and send (still de-duplicated)
+#   test     send one connectivity message built from the current data.json. Commits nothing.
+#   dry-run  print the exact message for what is pending (or HEAD~1 -> HEAD if nothing is pending).
+#            Sends nothing, writes no state, commits nothing.
+#   notify   send what is pending since the last successful run (de-duplicated), then commit the state.
 #
 # Secrets (Settings -> Secrets and variables -> Actions -> Repository secrets): TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID
 # (the chat ID may also be a repository Variable of the same name).
 # Optional variable: MINIAPP_URL (defaults to https://<owner>.github.io/<repo>/miniapp/).
 
 name: Telegram signal notify
+# The run title marks the mode; step 2 uses it to find the last run that really notified.
+run-name: "${{ format('notify: {0}', github.event_name == 'workflow_dispatch' && inputs.mode || 'push') }}"
 
 on:
   push:
@@ -33,7 +39,7 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: test = connectivity message · dry-run = print only · notify = diff HEAD~1 and send
+        description: test = connectivity message · dry-run = preview only · notify = send what is pending
         type: choice
         options: [test, dry-run, notify]
         default: test
@@ -41,6 +47,7 @@ on:
 permissions:
   contents: write   # commit data.json + the sent-keys state file
   pages: write      # request a Pages rebuild after the bot's data.json commit
+  actions: read     # find the last successful run (the baseline)
 
 concurrency:
   group: telegram-notify
@@ -63,21 +70,34 @@ jobs:
           node --version
           node tools/ro_data.js
 
-      - name: Build the baseline feed (before this push)
+      - name: Build the baseline feed
         if: github.event_name == 'push' || inputs.mode != 'test'
         env:
           BEFORE: ${{ github.event.before }}
+          MODE: ${{ inputs.mode }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           mkdir -p "$RUNNER_TEMP/feed"
-          base=""
-          if [ "$GITHUB_EVENT_NAME" = "push" ] && [ -n "$BEFORE" ] && ! echo "$BEFORE" | grep -qE '^0+$' \
-             && git cat-file -e "${BEFORE}^{commit}" 2>/dev/null; then
-            base="$BEFORE"
+          head="$(git rev-parse HEAD)"
+          base=""; why=""
+          # last run that really notified: title "notify: push" or "notify: notify", concluded success
+          last="$(gh api "repos/${GITHUB_REPOSITORY}/actions/workflows/telegram-notify.yml/runs?branch=${GITHUB_REF_NAME}&status=success&per_page=50" \
+                   --jq '[.workflow_runs[] | select(.display_title == "notify: push" or .display_title == "notify: notify") | .head_sha][0] // ""' 2>/dev/null)" \
+            || { echo "::warning::Could not list earlier runs; falling back to the push's before commit"; last=""; }
+          if [ -n "$last" ] && git cat-file -e "${last}^{commit}" 2>/dev/null && git merge-base --is-ancestor "$last" HEAD; then
+            base="$last"; why="last successful notification run"
+          elif [ "$GITHUB_EVENT_NAME" = "push" ] && [ -n "$BEFORE" ] && ! echo "$BEFORE" | grep -qE '^0+$' \
+               && git cat-file -e "${BEFORE}^{commit}" 2>/dev/null; then
+            base="$BEFORE"; why="push before-commit (no earlier successful run found)"
           elif git rev-parse -q --verify HEAD~1 >/dev/null; then
-            base="$(git rev-parse HEAD~1)"
+            base="$(git rev-parse HEAD~1)"; why="HEAD~1 (no earlier successful run found)"
           fi
-          if [ -z "$base" ]; then echo "No previous commit — no baseline."; exit 0; fi
-          echo "Baseline commit: $base"
+          if [ "$MODE" = "dry-run" ] && [ "$base" = "$head" ] && git rev-parse -q --verify HEAD~1 >/dev/null; then
+            echo "Nothing pending since the last successful run ($head); previewing HEAD~1 -> HEAD instead."
+            base="$(git rev-parse HEAD~1)"; why="HEAD~1 (preview only)"
+          fi
+          if [ -z "$base" ]; then echo "No baseline commit — nothing will be compared."; exit 0; fi
+          echo "Baseline: $base — $why"
           if git show "${base}:ro-signals.html" > "$RUNNER_TEMP/feed/old.html" 2>/dev/null \
              && node tools/ro_data.js --in "$RUNNER_TEMP/feed/old.html" --out "$RUNNER_TEMP/feed/prev.json"; then
             echo "Baseline built from ro-signals.html at $base"
@@ -96,8 +116,8 @@ jobs:
           MODE: ${{ inputs.mode }}
         run: |
           if [ -z "$MINIAPP_URL" ]; then
-            owner="${GITHUB_REPOSITORY%%/*}"; repo="${GITHUB_REPOSITORY#*/}"
-            export MINIAPP_URL="https://${owner,,}.github.io/${repo}/miniapp/"
+            owner="$(printf '%s' "${GITHUB_REPOSITORY%%/*}" | tr '[:upper:]' '[:lower:]')"; repo="${GITHUB_REPOSITORY#*/}"
+            export MINIAPP_URL="https://${owner}.github.io/${repo}/miniapp/"
           fi
           echo "Mini App URL: $MINIAPP_URL"
           if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ] && [ "$MODE" = "test" ]; then
@@ -109,10 +129,12 @@ jobs:
           fi
 
       - name: Commit data.json and sent-keys state
-        if: ${{ !cancelled() }}
+        # only after every step above succeeded, and never for a manual test or dry-run
+        if: ${{ success() && (github.event_name != 'workflow_dispatch' || inputs.mode == 'notify') }}
         id: commit
         run: |
-          git add data.json "$STATE" 2>/dev/null || git add data.json
+          git add data.json
+          [ -f "$STATE" ] && git add "$STATE"
           if git diff --cached --quiet; then echo "Nothing to commit."; echo "data=0" >> "$GITHUB_OUTPUT"; exit 0; fi
           if git diff --cached --name-only | grep -qx data.json; then echo "data=1" >> "$GITHUB_OUTPUT"; else echo "data=0" >> "$GITHUB_OUTPUT"; fi
           git config user.name "github-actions[bot]"
@@ -125,7 +147,7 @@ jobs:
           echo "::error::Could not push the feed commit"; exit 1
 
       - name: Request a Pages rebuild for the new data.json
-        if: ${{ steps.commit.outputs.data == '1' }}
+        if: ${{ success() && steps.commit.outputs.data == '1' }}
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh api -X POST "repos/${GITHUB_REPOSITORY}/pages/builds" --silent || echo "::warning::Pages rebuild request failed (the next push will rebuild)"
