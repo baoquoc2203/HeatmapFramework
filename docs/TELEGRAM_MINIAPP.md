@@ -49,23 +49,34 @@ ro-signals.html  ──(tools/ro_data.js: chạy script của trang, chỉ CHỌ
 
 ## 2. Mini App (`miniapp/index.html`)
 
-Một file HTML tự chứa (không build, không CDN ngoài SDK Telegram), mobile-first, dark/light.
+Một file HTML tự chứa (không build, không CDN ngoài SDK Telegram), mobile-first, dark/light. Bản 3.0 (Intelligence Radar).
 
-- **Radar** — thẻ token: ticker, giá close, % phiên, nhóm, hành động, kết luận xác suất, dòng tiền,
-  LMI, câu hành động kế tiếp, khoảng cách tới mức kích hoạt, thanh mức giá (bán hết → giá vốn → chốt).
-  Lọc theo nhóm. Bấm thẻ → **chi tiết**: hành động kế tiếp, thang mức giá, tình trạng, giá 90 phiên,
-  rủi ro & xác suất, dòng tiền & thanh khoản, chi tiết kiểm tra, contract (sao chép).
-- **Thị trường** — tóm tắt phiên, BTC Context, Whale Flow/LMI 2.0 (21 token), Breakout BR-001, nhật ký quét radar.
-- **Hệ thống** — trạng thái kết nối `data.json`, close mới nhất, thời điểm tải, HTTP, phiên bản app,
-  môi trường (Telegram/trình duyệt), lỗi gần nhất.
+- **RADAR** — radar tròn SVG dựng từ dữ liệu thật, theo đúng hình học của trang `ro-signals.html`:
+  góc = nhóm (Có thể mua / Đang nắm / Theo dõi), khoảng cách tới tâm = % giá còn phải đi tới mức hành
+  động (thang log, vòng 5 · 20 · 60%). Tín hiệu "hôm nay" ở tâm (vàng), tín hiệu chỉ chờ sự kiện là
+  vòng rỗng ở mép. Gần tâm **không** có nghĩa là cơ hội tốt hơn. Tia quét chỉ để trang trí (tắt khi
+  bật giảm chuyển động). Chạm một điểm → khung tóm tắt; chạm lại hoặc BackButton → bỏ chọn. Ô đếm
+  theo nhóm/hôm nay vừa là số liệu vừa là bộ lọc. Bên dưới: bối cảnh BTC và 5 tín hiệu gần hành động
+  nhất (thứ tự `order` của trang gốc).
+- **MARKET** — BTC Context, Large Money Flow (lệnh lớn XANH/ĐỎ), Whale Flow (LMI 2.0), Breakout; chi
+  tiết nằm trong mục mở rộng.
+- **SIGNALS** — toàn bộ tín hiệu, lọc theo nhóm. Bấm → **chi tiết**: nhóm + hành động, giá, giá vào /
+  giá vốn, bán hết, chốt 50%, mua thêm, dòng tiền lệnh lớn + LMI; còn lại (thang mức giá, tình trạng,
+  xác suất lịch sử, giá 90 phiên, thanh khoản, kiểm tra & contract) trong mục mở rộng.
+- **MORE** — trạng thái dữ liệu, nút tải lại, chẩn đoán (HTTP, schema, nguồn, lỗi gần nhất, phiên bản,
+  môi trường Telegram), nhật ký phiên + nhật ký quét, liên kết trang đầy đủ, lưu ý.
+
+Màn chính chỉ hiện một chấm trạng thái + ngày close ở header (xanh: mới; vàng: close cũ hơn 2 ngày
+hoặc lần tải gần nhất lỗi; đỏ: không có dữ liệu) và một dòng cảnh báo ngắn khi dữ liệu cũ, đang dùng
+bản lưu, hoặc không tải được. Chi tiết kỹ thuật chỉ nằm ở MORE.
 
 Hành vi dữ liệu: `fetch('../data.json?t=…', {cache:'no-store'})`; bản tải tốt gần nhất lưu
 `localStorage` để mở tức thì và để hiện khi mạng lỗi (có cảnh báo "bản lưu"); làm mới khi mở lại
-app/tab (tối đa 1 lần/phút), mỗi 10 phút khi đang mở, hoặc nút ⟳.
+app/tab (tối đa 1 lần/phút), mỗi 10 phút khi đang mở, hoặc nút tải lại ở MORE.
 
-Telegram: `ready()`, `expand()`, theme params + `themeChanged`, safe area, `BackButton` cho màn chi
-tiết, haptic, `disableVerticalSwipes` (7.7+). Ngoài Telegram hoặc khi SDK không tải được, app vẫn chạy
-như trang web bình thường và ghi chú ở tab Hệ thống. App **không dùng** `initData`/`initDataUnsafe`:
+Telegram: `ready()`, `expand()`, sáng/tối theo `colorScheme` + `themeChanged`, safe area, `BackButton`
+(đóng chi tiết trước, rồi bỏ chọn trên radar), haptic, `disableVerticalSwipes` (7.7+). Ngoài Telegram
+hoặc khi SDK không tải được, app vẫn chạy như trang web bình thường và ghi chú ở MORE. App **không dùng** `initData`/`initDataUnsafe`:
 không có chức năng nào cần danh tính. Khi sau này thêm chức năng riêng tư, phải xác minh `initData`
 ở backend (HMAC với bot token), không tin `initDataUnsafe`.
 

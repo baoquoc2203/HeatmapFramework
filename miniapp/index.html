@@ -4,230 +4,286 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
 <meta name="color-scheme" content="dark light">
-<meta name="theme-color" content="#0b0f14">
+<meta name="theme-color" content="#090c0b">
 <meta name="robots" content="noindex">
 <title>Robinhood Radar</title>
 <!-- Telegram Mini Apps SDK. The app also runs without it (plain browser). -->
 <script src="https://telegram.org/js/telegram-web-app.js?59" onerror="window.__TG_SDK_FAILED=true"></script>
 <style>
 :root{
-  --bg:#0b0f14;--panel:#121820;--panel2:#18202a;--line:#243040;--text:#e8edf2;--muted:#93a1b0;--dim:#5d6b7a;
-  --mint:#45e0c1;--violet:#a78bfa;--blue:#6da9ff;--green:#63d9aa;--red:#f0717b;--amber:#e0a43a;
+  --bg:#090c0b;--bg2:#0d1210;--panel:#111715;--panel2:#161e1b;--line:#1f2a26;--line2:#2a3833;
+  --text:#e7ede9;--muted:#8e9c95;--dim:#5b6964;
+  --em:#3ddc97;--em2:#1f8a5e;--gold:#d9b45f;--red:#ef6b6b;--amber:#e5a54b;--blue:#7fa6f0;
+  --g-gy:#3ddc97;--g-dm:#58c6d6;--g-td:#8f9ff2;--now:#e9bd5c;
+  --grid:rgba(160,190,175,.16);--grid2:rgba(160,190,175,.28);
   --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,monospace;
   --sans:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
-  --st:max(env(safe-area-inset-top,0px),var(--tg-content-safe-area-inset-top,0px) + var(--tg-safe-area-inset-top,0px));
+  --st:max(env(safe-area-inset-top,0px),calc(var(--tg-content-safe-area-inset-top,0px) + var(--tg-safe-area-inset-top,0px)));
   --sb:max(env(safe-area-inset-bottom,0px),var(--tg-safe-area-inset-bottom,0px));
   --sl:max(env(safe-area-inset-left,0px),var(--tg-safe-area-inset-left,0px));
   --sr:max(env(safe-area-inset-right,0px),var(--tg-safe-area-inset-right,0px));
 }
 :root[data-theme="light"]{
-  --bg:#f3f5f8;--panel:#ffffff;--panel2:#eef1f5;--line:#dde3ea;--text:#121820;--muted:#5b6876;--dim:#8794a2;
-  --mint:#0f9e83;--violet:#7356d8;--blue:#2f6fd0;--green:#1c9a68;--red:#d2424f;--amber:#b77a0c;
+  --bg:#f3f5f4;--bg2:#eaefec;--panel:#ffffff;--panel2:#eef2f0;--line:#dfe5e2;--line2:#cbd5d0;
+  --text:#0f1714;--muted:#56645d;--dim:#8a9690;
+  --em:#0f9d63;--em2:#0b7a4c;--gold:#a57a14;--red:#d0434d;--amber:#b7740d;--blue:#3c66c9;
+  --g-gy:#0f9d63;--g-dm:#0d8b9e;--g-td:#5264cf;--now:#b98510;
+  --grid:rgba(30,60,45,.14);--grid2:rgba(30,60,45,.26);
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 var(--sans);-webkit-text-size-adjust:100%}
-body{min-height:100vh;min-height:100dvh;overscroll-behavior-y:none}
+body{min-height:100vh;min-height:100dvh;overscroll-behavior-y:none;overflow-x:hidden;
+  background:radial-gradient(120% 60% at 50% -10%,color-mix(in srgb,var(--em) 7%,transparent),transparent 60%),var(--bg)}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
 .num{font-family:var(--mono);font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.mut{color:var(--muted)}
+p,li,dd,.note span{overflow-wrap:anywhere}
+.up{color:var(--em)}.dn{color:var(--red)}.fl{color:var(--muted)}
 
-/* header */
+/* header: identity + one status indicator */
 .top{position:sticky;top:0;z-index:20;padding:calc(var(--st) + 10px) calc(16px + var(--sr)) 10px calc(16px + var(--sl));
-  background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:saturate(1.4) blur(14px);-webkit-backdrop-filter:saturate(1.4) blur(14px);
-  border-bottom:1px solid color-mix(in srgb,var(--line) 70%,transparent);display:flex;align-items:center;gap:10px}
-.mark{width:30px;height:30px;border-radius:9px;background:var(--mint);color:var(--bg);display:grid;place-items:center;flex:none}
-.mark svg{width:17px;height:17px}
+  background:color-mix(in srgb,var(--bg) 86%,transparent);backdrop-filter:saturate(1.3) blur(14px);-webkit-backdrop-filter:saturate(1.3) blur(14px);
+  display:flex;align-items:center;gap:10px}
+.mark{width:28px;height:28px;flex:none;color:var(--em)}
 .ttl{min-width:0;flex:1}
-.ttl b{display:block;font-size:15px;font-weight:750;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ttl small{display:block;font-size:11.5px;color:var(--muted)}
-.rf{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;color:var(--muted);border:1px solid var(--line);background:var(--panel)}
-.rf svg{width:17px;height:17px}
-.rf.spin svg{animation:sp 0.9s linear infinite}
-@keyframes sp{to{transform:rotate(360deg)}}
+.ttl b{display:block;font-size:13px;font-weight:800;letter-spacing:.2em;line-height:1.2}
+.ttl small{display:block;font-size:11px;color:var(--muted);letter-spacing:.04em}
+.stat{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;font:600 11.5px var(--mono);color:var(--muted);
+  background:color-mix(in srgb,var(--panel) 80%,transparent);border:1px solid var(--line);white-space:nowrap}
+.stat i{width:7px;height:7px;border-radius:50%;background:var(--dim)}
+.stat.ok i{background:var(--em);box-shadow:0 0 0 3px color-mix(in srgb,var(--em) 20%,transparent)}
+.stat.old i{background:var(--amber)}
+.stat.bad i{background:var(--red)}
+.stat.busy i{animation:bl 1s ease-in-out infinite}
+@keyframes bl{50%{opacity:.25}}
 
-main{padding:12px calc(16px + var(--sr)) calc(84px + var(--sb)) calc(16px + var(--sl));max-width:720px;margin:0 auto}
+main{padding:4px calc(16px + var(--sr)) calc(88px + var(--sb)) calc(16px + var(--sl));max-width:560px;margin:0 auto}
 .view[hidden]{display:none}
+.note{display:flex;gap:8px;align-items:flex-start;font-size:12.5px;color:var(--muted);padding:8px 11px;border-radius:10px;margin:2px 0 8px;
+  background:color-mix(in srgb,var(--amber) 8%,transparent);border:1px solid color-mix(in srgb,var(--amber) 28%,transparent)}
+.note i{flex:none;width:6px;height:6px;border-radius:50%;background:var(--amber);margin-top:6px}
+.note.bad{background:color-mix(in srgb,var(--red) 8%,transparent);border-color:color-mix(in srgb,var(--red) 30%,transparent)}
+.note.bad i{background:var(--red)}
+.note button{margin-left:auto;flex:none;font-weight:700;color:var(--text);font-size:12.5px;text-decoration:underline;text-underline-offset:2px}
 
-/* tab bar */
-.tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;display:grid;grid-template-columns:repeat(3,1fr);
-  padding:6px calc(8px + var(--sr)) calc(6px + var(--sb)) calc(8px + var(--sl));
-  background:color-mix(in srgb,var(--panel) 92%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line)}
-.tab{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0;font-size:11px;font-weight:600;color:var(--dim);border-radius:10px}
-.tab svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.tab[aria-selected="true"]{color:var(--mint)}
+/* radar */
+.rwrap{position:relative;width:min(320px,100%);margin:4px auto 0}
+.rwrap svg{display:block;width:100%;height:auto;overflow:visible;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.ring{fill:none;stroke:var(--grid);stroke-width:.6}
+.ring.o{stroke:var(--grid2);stroke-dasharray:1.5 2.5}
+.spoke{stroke:var(--grid);stroke-width:.6}
+.rl{font:600 5.2px var(--mono);fill:var(--dim)}
+.sl{font:700 5px var(--sans);letter-spacing:.14em;text-transform:uppercase}
+.arc{fill:none;stroke-width:2.2;stroke-linecap:round;opacity:.75}
+.hub{fill:var(--gold);opacity:.08}
+.hubd{fill:var(--gold)}
+.sweep{animation:sw 9s linear infinite;pointer-events:none}
+@keyframes sw{to{transform:rotate(360deg)}}
+.nd{cursor:pointer;outline:none;transition:opacity .2s}
+.nd .h{fill:transparent}
+.nd .c{stroke:var(--bg);stroke-width:1}
+.nd.ev .c{fill:var(--bg)!important;stroke-width:1.3}
+.nd.now .c{filter:url(#glow)}
+.nd.off{opacity:.13;pointer-events:none}
+.nd.sel .c{stroke:var(--text);stroke-width:1.2}
+.nd:focus-visible .c{stroke:var(--text);stroke-width:1.4}
+.halo{fill:none;stroke:var(--gold);stroke-width:.9;opacity:.9}
+.halo.p{animation:pu 1.8s ease-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes pu{0%{opacity:.9;transform:scale(1)}100%{opacity:0;transform:scale(2.2)}}
+.tie{stroke:var(--gold);stroke-width:.7;stroke-dasharray:1.5 1.8;opacity:.8}
+.lb{font:650 5.6px var(--sans);fill:var(--text);paint-order:stroke;stroke:var(--bg);stroke-width:2px;stroke-linejoin:round;pointer-events:none}
+.lb.s{font-weight:800;font-size:6.4px}
+.legend{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 12px;margin:6px 0 0;font-size:11px;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.legend i{width:7px;height:7px;border-radius:50%}
+.legend i.h{background:transparent!important;border:1.3px solid var(--muted)}
+.rcap{text-align:center;font-size:11px;color:var(--dim);margin:4px 8px 0;line-height:1.4}
 
-/* banners */
-.ban{border-radius:12px;padding:10px 12px;margin:0 0 12px;font-size:13px;border:1px solid var(--line);background:var(--panel)}
-.ban.err{border-color:color-mix(in srgb,var(--red) 45%,var(--line));background:color-mix(in srgb,var(--red) 10%,var(--panel))}
-.ban.warn{border-color:color-mix(in srgb,var(--amber) 45%,var(--line));background:color-mix(in srgb,var(--amber) 9%,var(--panel))}
-.ban b{display:block;margin-bottom:2px}
-.ban button{margin-top:8px;padding:7px 12px;border-radius:9px;background:var(--text);color:var(--bg);font-weight:700;font-size:13px}
+/* selected-node panel */
+.pick{margin:12px 0 0;min-height:64px}
+.hint{text-align:center;font-size:12.5px;color:var(--dim);padding:20px 0 8px}
+.pc{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px;position:relative;overflow:hidden}
+.pc::before{content:"";position:absolute;left:0;top:0;bottom:0;width:2px;background:var(--gc,var(--line))}
+.pc .x{position:absolute;right:6px;top:6px;width:30px;height:30px;border-radius:8px;display:grid;place-items:center;color:var(--dim)}
+.pc .row{display:flex;gap:16px;margin-top:10px;font-size:12.5px}
+.pc .row div{min-width:0}
+.pc .row span{display:block;color:var(--muted);font-size:11px}
+.pc .row b{font:700 13.5px var(--mono)}
+.pc .go{margin-top:11px;width:100%;padding:9px;border-radius:10px;font-weight:700;font-size:13.5px;color:var(--bg);background:var(--em)}
 
-/* summary strip */
-.sum{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
-.sum div,.sum button{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:9px 8px;text-align:left;min-width:0}
-.sum span{display:block;font-size:10.5px;line-height:1.25;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.sum b{display:block;font-size:19px;font-weight:800;margin-top:1px}
-.sum .btcc b{font-size:12.5px;line-height:1.25;margin-top:5px;white-space:normal}
-
-/* chips */
-.chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -16px 10px;padding:0 16px}
-.chips::-webkit-scrollbar{display:none}
-.chip{flex:none;display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:999px;border:1px solid var(--line);background:var(--panel);
-  font-size:13px;font-weight:600;color:var(--muted)}
-.chip i{width:8px;height:8px;border-radius:50%}
-.chip[aria-pressed="true"]{color:var(--text);border-color:color-mix(in srgb,var(--mint) 55%,var(--line));background:color-mix(in srgb,var(--mint) 12%,var(--panel))}
-.chip .c{font:600 11px var(--mono);color:var(--dim)}
-
-.gh{display:flex;align-items:center;gap:8px;margin:16px 2px 8px;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
-.gh i{width:8px;height:8px;border-radius:50%}
-.gh .c{margin-left:auto;font:600 11px var(--mono);color:var(--dim)}
-
-/* token card */
-.card{display:block;width:100%;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:8px;
-  position:relative;overflow:hidden;transition:transform .12s}
-.card:active{transform:scale(.985)}
-.card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--gc,var(--line))}
-.r1{display:flex;align-items:center;gap:10px}
-.lg{width:34px;height:34px;border-radius:50%;flex:none;background:var(--panel2);display:grid;place-items:center;overflow:hidden;
-  font:700 12px var(--mono);color:var(--muted);border:1px solid var(--line)}
+/* identity rows */
+.r1{display:flex;align-items:center;gap:10px;min-width:0}
+.lg{width:32px;height:32px;border-radius:50%;flex:none;background:var(--panel2);display:grid;place-items:center;overflow:hidden;
+  font:700 11px var(--mono);color:var(--muted);border:1px solid var(--line)}
 .lg img{width:100%;height:100%;object-fit:cover}
 .nm{min-width:0;flex:1}
-.nm b{display:block;font-size:15.5px;font-weight:750;letter-spacing:-.01em}
+.nm b{display:block;font-size:15px;font-weight:750;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .nm small{display:block;font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .px{text-align:right;flex:none}
-.px b{display:block;font-size:14.5px;font-weight:700}
-.px small{display:block;font:600 12px var(--mono)}
-.up{color:var(--green)}.dn{color:var(--red)}.fl{color:var(--muted)}
-.tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:9px}
-.tg{display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:7px;font-size:11.5px;font-weight:650;background:var(--panel2);color:var(--muted);white-space:nowrap}
-.tg.act{color:var(--text);background:color-mix(in srgb,var(--text) 9%,var(--panel2))}
-.tg.now{color:#1a1204;background:var(--amber)}
-.tg.g-gy{color:var(--violet);background:color-mix(in srgb,var(--violet) 14%,transparent)}
-.tg.g-dm{color:var(--mint);background:color-mix(in srgb,var(--mint) 13%,transparent)}
-.tg.g-td{color:var(--blue);background:color-mix(in srgb,var(--blue) 14%,transparent)}
-.tg.v-crit,.tg.f-r{color:var(--red);background:color-mix(in srgb,var(--red) 13%,transparent)}
-.tg.v-unfav{color:var(--amber);background:color-mix(in srgb,var(--amber) 14%,transparent)}
-.tg.v-neut,.tg.f-b{color:var(--blue);background:color-mix(in srgb,var(--blue) 14%,transparent)}
-.tg.l-GEN{color:var(--green);background:color-mix(in srgb,var(--green) 14%,transparent)}
-.tg.l-DIS,.tg.l-TRAP{color:var(--red);background:color-mix(in srgb,var(--red) 12%,transparent)}
-.tg.l-ABS{color:var(--blue);background:color-mix(in srgb,var(--blue) 13%,transparent)}
-.nx{display:flex;justify-content:space-between;gap:10px;align-items:baseline;margin-top:9px;font-size:13px}
-.nx span{color:var(--muted);min-width:0}
-.nx b{flex:none;font:700 13px var(--mono)}
-.bar{position:relative;height:6px;border-radius:4px;margin:12px 2px 4px;background:linear-gradient(90deg,color-mix(in srgb,var(--red) 55%,transparent),color-mix(in srgb,var(--panel2) 100%,transparent) 45%,color-mix(in srgb,var(--green) 55%,transparent))}
-.bar i{position:absolute;top:-4px;width:2px;height:14px;border-radius:1px;background:var(--muted);transform:translateX(-1px)}
-.bar i.cost{background:var(--text);opacity:.55}
-.bar i.add{background:var(--blue)}
-.bar em{position:absolute;top:-5px;width:16px;height:16px;border-radius:50%;background:var(--text);border:3px solid var(--panel);transform:translateX(-8px)}
-.bl{display:flex;justify-content:space-between;font:600 10.5px var(--mono);color:var(--dim)}
+.px b{display:block;font:700 14px var(--mono)}
+.px small{display:block;font:600 11.5px var(--mono)}
+.px small.dist{color:var(--muted)}
 
-/* panels */
-.pn{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
-.pn h2{margin:0 0 10px;font-size:15px;font-weight:780;display:flex;align-items:center;gap:8px}
-.pn h2 small{margin-left:auto;font:600 11px var(--mono);color:var(--dim)}
-.pn h3{margin:14px 0 6px;font-size:13px;color:var(--muted);font-weight:700}
-.pn p{margin:0 0 8px;font-size:13.5px;color:var(--text)}
-.mut{color:var(--muted)}
-.kv{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;font-size:13.5px;margin:0}
-.kv dt{color:var(--muted)}.kv dd{margin:0;text-align:right;font-family:var(--mono);font-variant-numeric:tabular-nums;word-break:break-word}
-.kv dd.t{font-family:var(--sans)}
+/* count tiles = filters */
+.cnt{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:14px 0 0}
+.cnt button{text-align:left;padding:8px 9px;border-radius:11px;border:1px solid var(--line);background:color-mix(in srgb,var(--panel) 70%,transparent);min-width:0}
+.cnt span{display:block;font-size:10.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cnt b{display:flex;align-items:center;gap:6px;font:750 18px var(--mono);margin-top:1px}
+.cnt b i{width:6px;height:6px;border-radius:50%;flex:none}
+.cnt button[aria-pressed="true"]{border-color:var(--fc,var(--em));background:color-mix(in srgb,var(--fc,var(--em)) 10%,var(--panel))}
+.chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:4px 0 10px;padding:2px 0}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border-radius:999px;border:1px solid var(--line);background:var(--panel);font-size:12.5px;font-weight:600;color:var(--muted)}
+.chip i{width:7px;height:7px;border-radius:50%}
+.chip .c{font:600 11px var(--mono);color:var(--dim)}
+.chip[aria-pressed="true"]{color:var(--text);border-color:var(--fc,var(--em));background:color-mix(in srgb,var(--fc,var(--em)) 10%,var(--panel))}
 
-/* ladder */
-.lad{display:flex;flex-direction:column;gap:6px}
-.ld{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:10px;background:var(--panel2);font-size:13.5px}
-.ld i{width:8px;height:8px;border-radius:50%;flex:none}
-.ld span{flex:1;min-width:0;color:var(--muted)}
-.ld b{font:700 13.5px var(--mono)}
-.ld small{width:64px;text-align:right;font:600 12px var(--mono);color:var(--dim)}
-.ld.cur{background:color-mix(in srgb,var(--text) 10%,var(--panel2));outline:1px solid color-mix(in srgb,var(--text) 25%,transparent)}
-.ld.cur span{color:var(--text);font-weight:650}
+/* sections + list rows */
+.sec{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:22px 2px 8px}
+.sec h2{margin:0;font-size:11px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+.sec button,.sec small{font-size:12.5px;font-weight:650;color:var(--em)}
+.sec small{color:var(--dim);font:600 11px var(--mono)}
+.list{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.it{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:11px 12px;border-top:1px solid var(--line)}
+.it:first-child{border-top:0}
+.it:active{background:var(--panel2)}
+.it .dot{width:7px;height:7px;border-radius:50%;flex:none}
+.it .dot.h{background:transparent!important;border:1.3px solid var(--muted)}
+.meta{display:flex;gap:6px;align-items:center;margin-top:1px;font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden}
+.tg{display:inline-flex;align-items:center;gap:4px;padding:2px 7px;border-radius:6px;font-size:11px;font-weight:650;background:var(--panel2);color:var(--muted);white-space:nowrap}
+.tg.now{color:#1a1204;background:var(--now)}
+.tg.g{color:var(--gc);background:color-mix(in srgb,var(--gc) 13%,transparent)}
+.tg.v-crit,.tg.f-r,.tg.l-DIS,.tg.l-TRAP{color:var(--red);background:color-mix(in srgb,var(--red) 12%,transparent)}
+.tg.v-unfav{color:var(--amber);background:color-mix(in srgb,var(--amber) 13%,transparent)}
+.tg.f-b,.tg.l-GEN{color:var(--em);background:color-mix(in srgb,var(--em) 12%,transparent)}
+.tg.l-ABS,.tg.v-neut{color:var(--blue);background:color-mix(in srgb,var(--blue) 13%,transparent)}
+.ctx{display:flex;align-items:center;gap:10px;width:100%;text-align:left;margin-top:12px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:color-mix(in srgb,var(--panel) 70%,transparent);font-size:13px}
+.ctx span{color:var(--muted);flex:1}
+.ctx b{font-weight:750}
+.ctx em{font-style:normal;color:var(--dim)}
 
-/* odds bars */
-.ob{display:grid;grid-template-columns:110px 1fr 46px;align-items:center;gap:8px;font-size:12.5px;margin:6px 0}
-.ob span{color:var(--muted)}
-.ob div{height:7px;border-radius:4px;background:var(--panel2);overflow:hidden}
-.ob div i{display:block;height:100%;border-radius:4px}
-.ob b{text-align:right;font:700 12.5px var(--mono)}
-
-/* gauge */
-.gauge{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:4px 0 8px}
-.gauge div{height:8px;border-radius:4px;opacity:.25}
-.gauge div.on{opacity:1;box-shadow:0 0 0 2px var(--panel),0 0 0 3px currentColor}
+/* cards / market */
+.pn{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:10px}
+.pn h3{margin:0;font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);display:flex;gap:8px;align-items:baseline}
+.pn h3 small{margin-left:auto;font:600 11px var(--mono);letter-spacing:0;text-transform:none;color:var(--dim)}
+.pn p{margin:6px 0 0;font-size:13.5px}
+.hl{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin-top:8px}
+.hl .v{font-size:22px;font-weight:800;letter-spacing:-.01em}
+.hl .s{font-size:12px;color:var(--muted)}
+.big{font:800 22px var(--mono);letter-spacing:-.02em}
+.gauge{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:10px 0 4px}
+.gauge div{height:5px;border-radius:3px;opacity:.22}
+.gauge div.on{opacity:1}
 .gl{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;font-size:10.5px;color:var(--dim);text-align:center}
 .gl .on{font-weight:800}
-.big{font:800 26px var(--mono);letter-spacing:-.02em}
-
-.spark{width:100%;height:auto;display:block;margin-top:8px}
-
-/* flow list */
-.fr{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--line);width:100%;text-align:left}
-.fr:first-of-type{border-top:0}
-.fr .t{width:94px;flex:none;font-weight:700;font-size:13.5px}
-.fr svg{flex:1;min-width:0;height:26px}
-.fr .tagw{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:3px}
-
-details{border-top:1px solid var(--line);padding:8px 0}
-details:first-of-type{border-top:0}
-summary{cursor:pointer;font-size:13.5px;font-weight:650;list-style:none;display:flex;justify-content:space-between;gap:10px}
+.spark{width:100%;height:auto;display:block;margin-top:10px}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;font-size:13px;margin:10px 0 0}
+.kv dt{color:var(--muted)}.kv dd{margin:0;text-align:right;font-family:var(--mono);font-variant-numeric:tabular-nums;word-break:break-word}
+.kv dd.t{font-family:var(--sans)}
+details{border-top:1px solid var(--line);margin-top:10px;padding-top:9px}
+.pn>details:first-child{border-top:0;margin-top:0}
+summary{cursor:pointer;font-size:13px;font-weight:650;list-style:none;display:flex;justify-content:space-between;gap:10px;color:var(--muted)}
 summary::-webkit-details-marker{display:none}
-summary::after{content:"+";color:var(--dim);font:600 15px var(--mono)}
+summary::after{content:"+";color:var(--dim);font:600 15px var(--mono);line-height:1}
 details[open] summary::after{content:"–"}
+details[open] summary{color:var(--text)}
 details p,details li{font-size:13px;color:var(--muted)}
 ul.why{margin:8px 0 0;padding-left:18px}
-ul.why li{margin:0 0 6px;font-size:13px;color:var(--muted)}
+ul.why li{margin:0 0 6px}
+.pills{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:9px;background:var(--panel2);font-size:12.5px;font-weight:650}
+.pill small{font-weight:600;color:var(--muted);font-size:11.5px}
+.fr{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line);width:100%;text-align:left}
+.fr:first-child{border-top:0}
+.fr .t{width:88px;flex:none;font-weight:700;font-size:13px}
+.fr svg{flex:1;min-width:0;height:24px}
+.fr .tw{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:3px}
+.bk{background:var(--panel2);border-radius:11px;padding:10px 11px;margin-top:8px}
+.bk summary{color:var(--text)}
+.bk details{border:0;margin:0;padding:0}
+.addr{display:flex;align-items:center;gap:8px;background:var(--panel2);border-radius:10px;padding:8px 10px;margin-top:8px}
+.addr code{flex:1;min-width:0;font:11.5px var(--mono);word-break:break-all;color:var(--muted)}
+.addr button{flex:none;padding:5px 10px;border-radius:8px;border:1px solid var(--line2);font-size:12px;font-weight:700;background:var(--panel)}
+.lnk{color:var(--em);text-decoration:none;font-weight:650}
+.btn{display:inline-block;margin-top:12px;padding:8px 14px;border-radius:10px;border:1px solid var(--line2);background:var(--panel2);font-weight:700;font-size:13px}
 
-.bk{background:var(--panel2);border-radius:12px;padding:11px;margin-top:8px}
-.bk .hd{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
-.bk .hd b{font-size:14.5px}
-.bk .hd small{color:var(--muted);font-size:12px}
-.bk dl{margin:8px 0 0}
-
-.addr{display:flex;align-items:center;gap:8px;background:var(--panel2);border-radius:10px;padding:9px 10px;margin-top:6px}
-.addr code{flex:1;min-width:0;font:12px var(--mono);word-break:break-all;color:var(--muted)}
-.addr button{flex:none;padding:6px 10px;border-radius:8px;border:1px solid var(--line);font-size:12px;font-weight:700;background:var(--panel)}
-
-/* detail sheet */
-.sheet{position:fixed;inset:0;z-index:50;background:var(--bg);overflow-y:auto;-webkit-overflow-scrolling:touch;transform:translateX(100%);
-  transition:transform .22s cubic-bezier(.2,.8,.2,1);padding:0 0 calc(24px + var(--sb))}
-.sheet.open{transform:none}
-.sheet .top{background:color-mix(in srgb,var(--bg) 92%,transparent)}
-.back{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;border:1px solid var(--line);background:var(--panel);flex:none}
+/* token detail sheet */
+.sheet{position:fixed;inset:0;z-index:50;background:var(--bg);overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;transform:translateX(100%);visibility:hidden;
+  transition:transform .24s cubic-bezier(.2,.8,.2,1),visibility 0s linear .24s;padding:0 0 calc(24px + var(--sb))}
+.sheet.open{transform:none;visibility:visible;transition:transform .24s cubic-bezier(.2,.8,.2,1)}
+.back{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;border:1px solid var(--line);background:var(--panel);flex:none}
 .back svg{width:18px;height:18px}
-.sheet .inner{padding:12px calc(16px + var(--sr)) 0 calc(16px + var(--sl));max-width:720px;margin:0 auto}
-.hero{display:flex;align-items:center;gap:12px;margin-bottom:10px}
-.hero .lg{width:46px;height:46px;font-size:14px}
-.hero .px b{font-size:20px}
+.sheet .inner{padding:6px calc(16px + var(--sr)) 0 calc(16px + var(--sl));max-width:560px;margin:0 auto}
+.hero{display:flex;align-items:center;gap:12px}
+.hero .lg{width:44px;height:44px;font-size:13px}
+.hero .nm b{font-size:20px}
+.hero .px b{font-size:19px}
+.tags{display:flex;flex-wrap:wrap;gap:5px;margin:12px 0 0}
+.act{margin-top:12px;padding:12px;border-radius:12px;background:color-mix(in srgb,var(--gc) 8%,var(--panel));border:1px solid color-mix(in srgb,var(--gc) 25%,var(--line))}
+.act b{display:block;font-size:15px;font-weight:700}
+.act span{display:block;font-size:12.5px;color:var(--muted);margin-top:3px}
+.lv{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin-top:10px}
+.lv div{background:var(--panel);border:1px solid var(--line);border-radius:11px;padding:9px 10px;min-width:0}
+.lv span{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--muted)}
+.lv span i{width:6px;height:6px;border-radius:50%}
+.lv b{display:block;font:700 15px var(--mono);margin-top:2px}
+.lv small{font:600 11px var(--mono);color:var(--dim)}
+.conf{display:grid;gap:6px;margin-top:10px}
+.conf div{display:flex;justify-content:space-between;gap:10px;font-size:13px;padding:9px 11px;border-radius:11px;background:var(--panel);border:1px solid var(--line)}
+.conf span{color:var(--muted)}
+.conf b{font-weight:650;text-align:right}
+.lad{display:flex;flex-direction:column;gap:5px;margin-top:8px}
+.ld{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:9px;background:var(--panel2);font-size:13px}
+.ld i{width:7px;height:7px;border-radius:50%;flex:none}
+.ld span{flex:1;min-width:0;color:var(--muted)}
+.ld b{font:700 13px var(--mono)}
+.ld small{width:58px;text-align:right;font:600 11.5px var(--mono);color:var(--dim)}
+.ld.cur{outline:1px solid var(--line2);background:var(--panel)}
+.ld.cur span{color:var(--text);font-weight:650}
+.ob{display:grid;grid-template-columns:104px 1fr 42px;align-items:center;gap:8px;font-size:12.5px;margin:6px 0}
+.ob span{color:var(--muted)}
+.ob div{height:6px;border-radius:3px;background:var(--panel2);overflow:hidden}
+.ob div i{display:block;height:100%;border-radius:3px}
+.ob b{text-align:right;font:700 12.5px var(--mono)}
+.foot{font-size:11.5px;color:var(--dim);margin:16px 2px 0}
 
-.skel{height:92px;border-radius:14px;margin-bottom:8px;background:linear-gradient(90deg,var(--panel) 0%,var(--panel2) 50%,var(--panel) 100%);background-size:200% 100%;animation:sk 1.2s infinite}
-@keyframes sk{to{background-position:-200% 0}}
-.empty{text-align:center;color:var(--muted);padding:32px 12px;font-size:14px}
-.foot{font-size:12px;color:var(--dim);margin:16px 2px 0}
-.lnk{color:var(--blue);text-decoration:none;font-weight:650}
-.toast{position:fixed;left:50%;bottom:calc(90px + var(--sb));transform:translateX(-50%) translateY(20px);opacity:0;z-index:60;background:var(--text);color:var(--bg);
+/* tab bar */
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;display:grid;grid-template-columns:repeat(4,1fr);
+  padding:6px calc(8px + var(--sr)) calc(6px + var(--sb)) calc(8px + var(--sl));
+  background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line)}
+.tab{display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 0;font-size:10px;font-weight:750;letter-spacing:.12em;color:var(--dim)}
+.tab svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.tab[aria-selected="true"]{color:var(--em)}
+
+.skel{border-radius:50%;width:min(280px,80%);aspect-ratio:1;margin:20px auto;border:1px dashed var(--line2);animation:bl 1.4s ease-in-out infinite}
+.empty{text-align:center;color:var(--muted);padding:28px 12px;font-size:14px}
+.toast{position:fixed;left:50%;bottom:calc(86px + var(--sb));transform:translateX(-50%) translateY(16px);opacity:0;z-index:60;background:var(--text);color:var(--bg);
   padding:8px 14px;border-radius:10px;font-size:13px;font-weight:650;transition:.2s;pointer-events:none}
 .toast.on{opacity:1;transform:translateX(-50%)}
-@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
-@media (min-width:560px){.sum{grid-template-columns:repeat(4,1fr)}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}.sweep{display:none}}
+@media (max-width:350px){.cnt b{font-size:16px}.cnt span{font-size:9.5px;letter-spacing:-.01em}.cnt button{padding:7px 6px}.tab{letter-spacing:.06em}.pc .row{gap:12px}}
 </style>
 </head>
 <body>
 <header class="top">
-  <span class="mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17l5-6 4 4 7-9"/></svg></span>
-  <div class="ttl"><b id="h-title">Robinhood Radar</b><small id="h-sub">Đang tải dữ liệu…</small></div>
-  <button class="rf" id="rf" type="button" aria-label="Làm mới dữ liệu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 5v6h-6"/></svg></button>
+  <svg class="mark" viewBox="0 0 28 28" fill="none" aria-hidden="true"><circle cx="14" cy="14" r="12.5" stroke="currentColor" stroke-opacity=".35"/><circle cx="14" cy="14" r="7.5" stroke="currentColor" stroke-opacity=".55"/><path d="M14 14L22.8 5.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="14" cy="14" r="2.2" fill="currentColor"/></svg>
+  <div class="ttl"><b>ROBINHOOD</b><small>Intelligence Radar</small></div>
+  <button class="stat" id="stat" type="button" data-v="more" aria-label="Trạng thái dữ liệu"><i></i><span id="stat-t">…</span></button>
 </header>
 
 <main>
-  <div id="banner"></div>
+  <div id="notice"></div>
   <section class="view" id="v-radar" aria-label="Radar"></section>
-  <section class="view" id="v-market" aria-label="Thị trường" hidden></section>
-  <section class="view" id="v-system" aria-label="Hệ thống" hidden></section>
+  <section class="view" id="v-market" aria-label="Market" hidden></section>
+  <section class="view" id="v-signals" aria-label="Signals" hidden></section>
+  <section class="view" id="v-more" aria-label="More" hidden></section>
 </main>
 
 <nav class="tabs" role="tablist" aria-label="Màn hình">
-  <button class="tab" role="tab" data-v="radar" aria-selected="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><path d="M12 12l6-6"/></svg>Radar</button>
-  <button class="tab" role="tab" data-v="market" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/></svg>Thị trường</button>
-  <button class="tab" role="tab" data-v="system" aria-selected="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>Hệ thống</button>
+  <button class="tab" role="tab" data-v="radar" aria-selected="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><path d="M12 12l6-6"/></svg>RADAR</button>
+  <button class="tab" role="tab" data-v="market" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M3 17l5-5 4 3 8-8"/><path d="M15 7h5v5"/></svg>MARKET</button>
+  <button class="tab" role="tab" data-v="signals" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4" cy="6" r=".6"/><circle cx="4" cy="12" r=".6"/><circle cx="4" cy="18" r=".6"/></svg>SIGNALS</button>
+  <button class="tab" role="tab" data-v="more" aria-selected="false"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg>MORE</button>
 </nav>
 
 <div class="sheet" id="sheet" aria-hidden="true" role="dialog" aria-label="Chi tiết tín hiệu"></div>
@@ -236,12 +292,13 @@ ul.why li{margin:0 0 6px;font-size:13px;color:var(--muted)}
 <script>
 (function () {
 'use strict';
-var APP_VERSION = '1.0.0';
+var APP_VERSION = '3.0.0';
 var DATA_URL = '../data.json';            // same file GitHub Pages serves at /data.json
 var FULL_PAGE = '../ro-signals.html';
 var REFRESH_MIN_GAP = 60 * 1000;          // reopen / tab-return refresh at most once a minute
 var REFRESH_EVERY = 10 * 60 * 1000;       // while the app stays open and visible
 var CACHE_KEY = 'ro-miniapp-feed-v1';
+var STALE_DAYS = 2;                       // a daily close older than this gets a small warning
 
 /* ---------- Telegram ---------- */
 var tg = null, inTg = false, tgNote = '';
@@ -253,23 +310,14 @@ try {
   else if (!inTg) tgNote = 'Đang mở ngoài Telegram. Mọi chức năng đọc dữ liệu vẫn hoạt động.';
 } catch (e) { tg = null; inTg = false; tgNote = 'Telegram SDK lỗi: ' + e.message; }
 var atLeast = function (v) { try { return !!(tg && tg.isVersionAtLeast && tg.isVersionAtLeast(v)); } catch (e) { return false; } };
-var haptic = function (k) { try { if (inTg && atLeast('6.1')) tg.HapticFeedback.selectionChanged(); } catch (e) {} };
+var haptic = function () { try { if (inTg && atLeast('6.1')) tg.HapticFeedback.selectionChanged(); } catch (e) {} };
 
 function applyTheme() {
+  // light/dark follows Telegram (or the OS outside Telegram); the palette is the app's own
   var root = document.documentElement, scheme = 'dark';
   if (inTg && tg.colorScheme) scheme = tg.colorScheme;
   else { try { if (matchMedia('(prefers-color-scheme: light)').matches) scheme = 'light'; } catch (e) {} }
   root.setAttribute('data-theme', scheme);
-  if (inTg && tg.themeParams) {
-    var p = tg.themeParams;
-    // take Telegram's surfaces so the app blends with the chat; keep our own signal colours
-    if (p.bg_color) root.style.setProperty('--bg', p.bg_color);
-    if (p.secondary_bg_color) { root.style.setProperty('--panel', p.secondary_bg_color); }
-    if (p.section_bg_color) root.style.setProperty('--panel', p.section_bg_color);
-    if (p.text_color) root.style.setProperty('--text', p.text_color);
-    if (p.hint_color) root.style.setProperty('--muted', p.hint_color);
-    if (p.link_color) root.style.setProperty('--blue', p.link_color);
-  }
   try {
     if (inTg && atLeast('6.1')) {
       var bg = getComputedStyle(root).getPropertyValue('--bg').trim();
@@ -284,6 +332,8 @@ if (inTg) {
   try { if (atLeast('7.7') && tg.disableVerticalSwipes) tg.disableVerticalSwipes(); } catch (e) {}
   try { tg.onEvent('themeChanged', applyTheme); } catch (e) {}
   try { tg.onEvent('activated', function () { maybeRefresh(); }); } catch (e) {}
+} else {
+  try { matchMedia('(prefers-color-scheme: light)').addEventListener('change', applyTheme); } catch (e) {}
 }
 applyTheme();
 
@@ -297,8 +347,10 @@ var money = function (v) { if (!isNum(v)) return '—'; var a = Math.abs(v); ret
 var sp = function (v, d) { if (!isNum(v)) return '—'; d = d == null ? 1 : d; return (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(d) + '%'; };
 var pc = function (p) { return !isNum(p) ? '—' : p === 0 ? '0%' : p < 0.01 ? '<1%' : (p * 100).toFixed(p < 0.1 ? 1 : 0) + '%'; };
 var cls = function (v) { return !isNum(v) ? 'fl' : v > 0 ? 'up' : v < 0 ? 'dn' : 'fl'; };
-var GC = { gy: 'var(--violet)', dm: 'var(--mint)', td: 'var(--blue)' };
-var BTC_COL = ['var(--green)', 'var(--blue)', 'var(--amber)', 'var(--red)'];
+var GROUPS = ['gy', 'dm', 'td'];
+var GC = { gy: 'var(--g-gy)', dm: 'var(--g-dm)', td: 'var(--g-td)' };
+var gc = function (s) { return s.now ? 'var(--now)' : (GC[s.group] || 'var(--muted)'); };
+var BTC_COL = ['var(--em)', 'var(--blue)', 'var(--amber)', 'var(--red)'];
 function toast(t) { var el = $('toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast._t); toast._t = setTimeout(function () { el.classList.remove('on'); }, 1600); }
 function copy(text) {
   var done = function () { toast('Đã sao chép'); haptic(); };
@@ -307,7 +359,7 @@ function copy(text) {
   function fallback() { var ta = document.createElement('textarea'); ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
     document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); done(); } catch (e) { toast('Không sao chép được'); } document.body.removeChild(ta); }
 }
-function logo(s, size) {
+function logo(s) {
   var ini = esc(String(s.ticker || '?').slice(0, 2).toUpperCase());
   if (!s.logo) return '<span class="lg">' + ini + '</span>';
   return '<span class="lg"><img src="' + esc(s.logo) + '" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentNode.textContent=\'' + ini + '\'"></span>';
@@ -319,26 +371,34 @@ function spark(vals, opt) {
   if (pts.length < 2) return '<div class="mut" style="font-size:12px">Không có chuỗi giá</div>';
   var W = opt.w || 300, H = opt.h || 60, log = opt.log !== false && Math.min.apply(null, pts) > 0;
   var f = function (x) { return log ? Math.log(x) : x; };
-  var extra = (opt.lines || []).map(function (l) { return l.v; }).filter(isNum);
-  var all = pts.concat(opt.fit ? extra : []);
-  var lo = Math.min.apply(null, all.map(f)), hi = Math.max.apply(null, all.map(f)); if (hi === lo) { hi += 1; lo -= 1; }
+  var lo = Math.min.apply(null, pts.map(f)), hi = Math.max.apply(null, pts.map(f)); if (hi === lo) { hi += 1; lo -= 1; }
   var X = function (i) { return 2 + i * (W - 4) / (v.length - 1); }, Y = function (x) { return 3 + (hi - f(x)) / (hi - lo) * (H - 6); };
   var d = '', pen = false;
   v.forEach(function (x, i) { if (x == null) { pen = false; return; } d += (pen ? 'L' : 'M') + X(i).toFixed(1) + ',' + Y(x).toFixed(1); pen = true; });
-  var last = pts[pts.length - 1], first = pts[0], col = opt.col || (last >= first ? 'var(--green)' : 'var(--red)');
+  var col = opt.col || (pts[pts.length - 1] >= pts[0] ? 'var(--em)' : 'var(--red)');
   var lines = (opt.lines || []).filter(function (l) { return isNum(l.v) && f(l.v) >= lo && f(l.v) <= hi; }).map(function (l) {
-    return '<line x1="0" x2="' + W + '" y1="' + Y(l.v).toFixed(1) + '" y2="' + Y(l.v).toFixed(1) + '" stroke="' + l.c + '" stroke-dasharray="3 3" stroke-width="1" opacity=".8"/>'; }).join('');
-  return '<svg class="' + (opt.cls || 'spark') + '" viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" role="img" aria-label="' + esc(opt.label || 'Biểu đồ giá') + '">' + lines +
-    '<path d="' + d + '" fill="none" stroke="' + col + '" stroke-width="' + (opt.sw || 1.8) + '" vector-effect="non-scaling-stroke" stroke-linejoin="round" stroke-linecap="round"/></svg>';
+    return '<line x1="0" x2="' + W + '" y1="' + Y(l.v).toFixed(1) + '" y2="' + Y(l.v).toFixed(1) + '" stroke="' + l.c + '" stroke-dasharray="3 3" stroke-width="1" vector-effect="non-scaling-stroke" opacity=".8"/>'; }).join('');
+  return '<svg class="' + (opt.cls == null ? 'spark' : opt.cls) + '" viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" role="img" aria-label="' + esc(opt.label || 'Biểu đồ giá') + '">' + lines +
+    '<path d="' + d + '" fill="none" stroke="' + col + '" stroke-width="' + (opt.sw || 1.6) + '" vector-effect="non-scaling-stroke" stroke-linejoin="round" stroke-linecap="round"/></svg>';
 }
+/* distance to the action trigger, exactly as the feed states it */
+function distTxt(s) {
+  if (s.now) return 'Hôm nay';
+  if (s.waiting) return 'Đã tới mức · chờ' + (s.waiting === true ? '' : ' ' + s.waiting);
+  if (s.event_only || !isNum(s.dist_pct)) return 'Chờ sự kiện';
+  return 'cần ' + sp(s.dist_pct, Math.abs(s.dist_pct) < 10 ? 1 : 0);
+}
+function gTag(s) { return '<span class="tg g" style="--gc:' + (GC[s.group] || 'var(--muted)') + '">' + esc(s.group_label || s.group) + '</span>'; }
+function aTag(s) { return '<span class="tg' + (s.now ? ' now' : '') + '">' + (s.now ? '⚡ ' : '') + esc(s.action_label || s.action) + '</span>'; }
+function vTag(o) { return o && o.verdict && o.verdict !== 'na' && o.verdict_label ? '<span class="tg v-' + esc(o.verdict) + '">' + esc(o.verdict_label) + '</span>' : ''; }
+function flowLabel(v) { var L = (D && D.labels && D.labels.flow) || {}; return L[String(v)] || ''; }
 
 /* ---------- data ---------- */
 var D = null, state = { loading: false, error: null, fetchedAt: null, fromCache: false, httpStatus: null, bytes: null }, last = 0;
-var view = 'radar', filter = 'all', openId = null;
+var view = 'radar', filter = 'all', sel = null, openId = null, geo = null;
 
 function readCache() { try { var c = JSON.parse(localStorage.getItem(CACHE_KEY) || 'null'); return c && c.data && c.data.signals ? c : null; } catch (e) { return null; } }
 function writeCache(d) { try { localStorage.setItem(CACHE_KEY, JSON.stringify({ at: Date.now(), data: d })); } catch (e) {} }
-
 function validate(d) {
   if (!d || typeof d !== 'object') throw new Error('data.json không phải JSON object');
   if (!Array.isArray(d.signals)) throw new Error('data.json thiếu mảng "signals"');
@@ -347,8 +407,7 @@ function validate(d) {
 }
 function load(manual) {
   if (state.loading) return;
-  state.loading = true; last = Date.now();
-  $('rf').classList.add('spin'); renderHeader();
+  state.loading = true; last = Date.now(); renderStatus();
   var ctl = typeof AbortController === 'function' ? new AbortController() : null;
   var to = setTimeout(function () { if (ctl) ctl.abort(); }, 15000);
   fetch(DATA_URL + '?t=' + Date.now(), { cache: 'no-store', signal: ctl ? ctl.signal : undefined })
@@ -358,109 +417,241 @@ function load(manual) {
       var d = validate(JSON.parse(t));
       var changed = !D || state.fromCache || state.error || JSON.stringify(D) !== JSON.stringify(d);
       D = d; state.error = null; state.fromCache = false; state.fetchedAt = Date.now(); writeCache(d);
-      if (changed || manual) renderAll(); else { renderHeader(); renderSystem(); renderBanner(); }
+      if (changed) { geo = null; renderAll(); } else { renderStatus(); renderMore(); }
       if (manual) toast('Đã cập nhật · close ' + d.asof);
     })
     .catch(function (e) {
       state.error = e && e.name === 'AbortError' ? 'Hết thời gian chờ khi tải data.json' : (e && e.message) || String(e);
-      if (!D) { var c = readCache(); if (c) { D = c.data; state.fromCache = true; state.fetchedAt = c.at; } }
+      if (!D) { var c = readCache(); if (c) { D = c.data; state.fromCache = true; state.fetchedAt = c.at; geo = null; } }
       renderAll();
+      if (manual) toast('Không tải được bản mới');
     })
-    .then(function () { clearTimeout(to); state.loading = false; $('rf').classList.remove('spin'); renderHeader(); });
+    .then(function () { clearTimeout(to); state.loading = false; renderStatus(); renderMore(); });
 }
 function maybeRefresh() { if (Date.now() - last > REFRESH_MIN_GAP) load(false); }
 document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') maybeRefresh(); });
 setInterval(function () { if (document.visibilityState === 'visible') load(false); }, REFRESH_EVERY);
 
-/* ---------- render: header + banner ---------- */
-function renderHeader() {
-  var s = $('h-sub');
-  if (!D) { s.textContent = state.loading ? 'Đang tải dữ liệu…' : 'Chưa có dữ liệu'; return; }
-  s.textContent = 'Close ' + D.asof + (state.fromCache ? ' · bản lưu' : '') + (state.loading ? ' · đang làm mới…' : '');
+function byId(id) { var s = (D && D.signals) || []; for (var i = 0; i < s.length; i++) if (s[i].id === id) return s[i]; return null; }
+function ordered() {
+  var sig = D.signals || [], m = {}; sig.forEach(function (s) { m[s.id] = s; });
+  var o = (D.order || []).map(function (id) { return m[id]; }).filter(Boolean);
+  sig.forEach(function (s) { if (o.indexOf(s) < 0) o.push(s); });   // anything the order list misses still shows
+  return o;
 }
-function renderBanner() {
-  var b = $('banner'), h = '';
-  if (state.error && !D) h = '<div class="ban err"><b>Không tải được dữ liệu</b>' + esc(state.error) + '<br><button type="button" data-act="retry">Thử lại</button></div>';
-  else if (state.error) h = '<div class="ban warn"><b>Đang hiển thị dữ liệu đã lưu</b>Lần tải mới nhất lỗi: ' + esc(state.error) + '. Dữ liệu bên dưới là bản close ' + esc(D.asof) + '.<br><button type="button" data-act="retry">Thử lại</button></div>';
-  b.innerHTML = h;
+var match = function (s) { return filter === 'all' || (filter === 'now' ? !!s.now : s.group === filter); };
+/* days between the feed's close and today (local calendar days) */
+function ageDays() {
+  if (!D || !D.asof_iso) return null;
+  var p = String(D.asof_iso).split('-').map(Number); if (p.length !== 3) return null;
+  var t = new Date(), a = Date.UTC(p[0], p[1] - 1, p[2]), b = Date.UTC(t.getFullYear(), t.getMonth(), t.getDate());
+  return Math.round((b - a) / 864e5);
 }
 
-/* ---------- render: radar ---------- */
-function levelBar(s) {
-  var lv = s.levels; if (!lv || !isNum(s.price)) return '';
-  var vals = [lv.kill, lv.add, lv.cost, lv.tp, s.price].filter(function (x) { return isNum(x) && x > 0; });
-  if (vals.length < 2) return '';
-  var lo = Math.log(Math.min.apply(null, vals) * 0.92), hi = Math.log(Math.max.apply(null, vals) * 1.08);
-  var P = function (x) { return ((Math.log(x) - lo) / (hi - lo) * 100).toFixed(1) + '%'; };
-  var m = '';
-  if (isNum(lv.kill)) m += '<i style="left:' + P(lv.kill) + ';background:var(--red)" title="Bán hết"></i>';
-  if (isNum(lv.add)) m += '<i class="add" style="left:' + P(lv.add) + '" title="Mua thêm"></i>';
-  if (isNum(lv.cost)) m += '<i class="cost" style="left:' + P(lv.cost) + '" title="Giá vốn"></i>';
-  if (isNum(lv.tp)) m += '<i style="left:' + P(lv.tp) + ';background:var(--green)" title="Chốt lời"></i>';
-  m += '<em style="left:' + P(s.price) + '"></em>';
-  return '<div class="bar" aria-hidden="true">' + m + '</div><div class="bl"><span>' + (isNum(lv.kill) ? 'bán hết ' + fp(lv.kill) : '') + '</span><span>' + (isNum(lv.tp) ? 'chốt ' + fp(lv.tp) : '') + '</span></div>';
+/* ---------- status indicator + reliability notice ---------- */
+function renderStatus() {
+  var st = $('stat'), t = $('stat-t'), age = ageDays(), k = 'ok';
+  if (!D) { k = state.loading ? '' : 'bad'; t.textContent = state.loading ? 'Đang tải' : 'Mất kết nối'; }
+  else {
+    t.textContent = 'Close ' + String(D.asof).slice(0, 5);
+    if (state.error) k = 'old';
+    else if (age != null && age > STALE_DAYS) k = 'old';
+  }
+  st.className = 'stat ' + k + (state.loading ? ' busy' : '');
+  var n = '';
+  if (!D && state.error) n = '<div class="note bad"><i></i><span>Không tải được dữ liệu tín hiệu.</span><button type="button" data-act="retry">Thử lại</button></div>';
+  else if (D && (state.fromCache && state.error)) n = '<div class="note"><i></i><span>Đang xem bản lưu close ' + esc(D.asof) + ' — chưa tải được bản mới.</span><button type="button" data-act="retry">Thử lại</button></div>';
+  else if (D && age != null && age > STALE_DAYS) n = '<div class="note"><i></i><span>Dữ liệu close ' + esc(D.asof) + ' · đã ' + age + ' ngày chưa có phiên mới.</span></div>';
+  $('notice').innerHTML = n;
 }
-function flowTag(v) { return v === 1 ? '<span class="tg f-b">◆ Dòng tiền XANH</span>' : v === -1 ? '<span class="tg f-r">Dòng tiền ĐỎ</span>' : ''; }
-function distTxt(s) {
-  if (s.now) return 'hôm nay';
-  if (s.waiting) return 'chờ ' + (s.waiting === true ? '' : s.waiting);
-  if (s.event_only || !isNum(s.dist_pct)) return 'chờ';
-  return sp(s.dist_pct, Math.abs(s.dist_pct) < 10 ? 1 : 0);
+
+/* ---------- radar geometry: the legacy page's own rules (ro-signals.html) ----------
+   angle sector = group · radial distance = % to the action trigger (log) ·
+   "today" signals at the hub, waiting signals at 1%, event-only signals on the outer edge (hollow) */
+var R = 6, MAXD = 150, K = 15;  // K: legacy units -> SVG units
+var rad = function (d) { return d == null ? R * 1.02 : Math.max(1.15, Math.min(R * 0.93, Math.log(1 + Math.abs(d) / 2) / Math.log(1 + MAXD / 2) * R)); };
+var SECT = { gy: [-150, -30], dm: [-30, 90], td: [90, 210] };
+function layout() {
+  var P = [];
+  Object.keys(SECT).forEach(function (g) {
+    var it = (D.signals || []).filter(function (s) { return s.group === g; }).map(function (s) {
+      return { s: s, r: s.now ? 0.75 : s.waiting ? rad(1) : rad(s.event_only || !isNum(s.dist_pct) ? null : s.dist_pct) };
+    }).sort(function (a, b) { return a.r - b.r; });
+    var a = SECT[g][0], b = SECT[g][1], n = it.length, ord = [];
+    for (var i = 0, j = n - 1; i <= j; i++, j--) { ord.push(i); if (i !== j) ord.push(j); }
+    it.forEach(function (p, k) { p.ang = a + 12 + (b - a - 24) * (ord.indexOf(k) + 0.5) / n; p.lo = a + 8; p.hi = b - 8; P.push(p); });
+  });
+  var xz = function (p) { return [p.r * Math.cos(p.ang * Math.PI / 180), p.r * Math.sin(p.ang * Math.PI / 180)]; };
+  for (var it2 = 0; it2 < 150; it2++) for (var i2 = 0; i2 < P.length; i2++) for (var j2 = i2 + 1; j2 < P.length; j2++) {
+    var A = P[i2], B = P[j2]; if (A.s.now || B.s.now) continue;
+    var p1 = xz(A), p2 = xz(B);
+    if (Math.hypot(p1[0] - p2[0], p1[1] - p2[1]) < 1.05) { var sg = A.ang <= B.ang ? 1 : -1;
+      if (A.s.group === B.s.group) { A.ang = Math.max(A.lo, Math.min(A.hi, A.ang - 1.2 * sg)); B.ang = Math.max(B.lo, Math.min(B.hi, B.ang + 1.2 * sg)); } }
+  }
+  var out = {};
+  P.forEach(function (p) {
+    var q = xz(p), s = p.s;
+    out[s.id] = { x: q[0] * K, y: q[1] * K, size: (s.now ? 0.34 : s.odds && s.odds.verdict === 'neut' ? 0.27 : s.odds && s.odds.verdict === 'crit' ? 0.2 : 0.23) * K };
+  });
+  // anything outside the three known groups: outer edge, evenly spaced, still shown
+  var other = (D.signals || []).filter(function (s) { return !out[s.id]; });
+  other.forEach(function (s, i) { var a = (i + 0.5) / other.length * 2 * Math.PI; out[s.id] = { x: Math.cos(a) * R * K, y: Math.sin(a) * R * K, size: 0.23 * K }; });
+  return out;
 }
-function card(s) {
-  var o = s.odds;
-  var tags = '<span class="tg g-' + esc(s.group) + '">' + esc(s.group_label) + '</span>' +
-    '<span class="tg ' + (s.now ? 'now' : 'act') + '">' + (s.now ? '⚡ ' : '') + esc(s.action_label) + '</span>' +
-    (o && o.verdict && o.verdict !== 'na' ? '<span class="tg v-' + esc(o.verdict) + '">' + esc(o.verdict_label) + '</span>' : '') +
-    flowTag(s.flow) +
-    (s.lmi && s.lmi.v !== 'NC' ? '<span class="tg l-' + esc(s.lmi.v) + '">LMI ' + esc(s.lmi.label) + '</span>' : '');
-  return '<button type="button" class="card" data-id="' + esc(s.id) + '" style="--gc:' + (GC[s.group] || 'var(--line)') + '">' +
-    '<div class="r1">' + logo(s) + '<div class="nm"><b>' + esc(s.ticker) + '</b><small>' + esc(s.sub || '') + '</small></div>' +
-    '<div class="px"><b class="num">' + fp(s.price) + '</b><small class="' + cls(s.change_pct) + '">' + sp(s.change_pct) + '</small></div></div>' +
-    '<div class="tags">' + tags + '</div>' +
-    '<div class="nx"><span>' + esc(s.action_text || s.action_label || '') + '</span><b class="' + (s.now || s.waiting ? '' : s.event_only ? 'fl' : cls(s.dist_pct)) + '">' + esc(distTxt(s)) + '</b></div>' +
-    levelBar(s) + '</button>';
+var pt = function (r, deg) { return [(r * Math.cos(deg * Math.PI / 180)).toFixed(2), (r * Math.sin(deg * Math.PI / 180)).toFixed(2)]; };
+function arcPath(r, a, b) { var p = pt(r, a), q = pt(r, b); return 'M' + p[0] + ' ' + p[1] + 'A' + r + ' ' + r + ' 0 ' + (b - a > 180 ? 1 : 0) + ' 1 ' + q[0] + ' ' + q[1]; }
+function radarSvg() {
+  if (!geo) geo = layout();
+  var G = (D.labels && D.labels.groups) || {}, O = R * 1.05 * K, h = '';
+  h += '<svg id="radar" viewBox="-114 -114 228 228" role="group" aria-label="Radar tín hiệu: khoảng cách tới tâm là % giá còn phải đi tới mức hành động">' +
+    '<defs><radialGradient id="rg" r=".5"><stop offset="0" stop-color="var(--em)" stop-opacity=".09"/><stop offset="1" stop-color="var(--em)" stop-opacity="0"/></radialGradient>' +
+    '<linearGradient id="bm" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="var(--gold)" stop-opacity="0"/><stop offset="1" stop-color="var(--gold)" stop-opacity=".16"/></linearGradient>' +
+    '<filter id="glow" x="-1" y="-1" width="3" height="3"><feGaussianBlur stdDeviation="1.6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>';
+  h += '<circle r="' + O + '" fill="url(#rg)"/>';
+  [5, 20, 60].forEach(function (v) { h += '<circle class="ring" r="' + (rad(v) * K).toFixed(2) + '"/>'; });
+  h += '<circle class="ring o" r="' + O.toFixed(2) + '"/>';
+  GROUPS.forEach(function (g) { var p = pt(O, SECT[g][0]); h += '<line class="spoke" x1="0" y1="0" x2="' + p[0] + '" y2="' + p[1] + '"/>';
+    h += '<path class="arc" d="' + arcPath(O + 4, SECT[g][0] + 3, SECT[g][1] - 3) + '" stroke="' + GC[g] + '"/>'; });
+  // ring labels sit on the gy|dm spoke, where no node is placed
+  [5, 20, 60].forEach(function (v) { var p = pt(rad(v) * K, -30); h += '<text class="rl" x="' + (+p[0] + 2) + '" y="' + (+p[1] - 2) + '">' + v + '%</text>'; });
+  // decorative sweep (not data; hidden for reduced motion)
+  h += '<g class="sweep" aria-hidden="true"><path d="M0 0L' + pt(O, -28).join(' ') + 'A' + O + ' ' + O + ' 0 0 1 ' + O + ' 0Z" fill="url(#bm)"/><line x1="0" y1="0" x2="' + O + '" y2="0" stroke="var(--gold)" stroke-opacity=".35" stroke-width=".6"/></g>';
+  h += '<circle class="hub" r="' + (rad(5) * K * 0.62).toFixed(2) + '"/><circle class="hubd" r="1.6"/>';
+  // sector names
+  var SL = { gy: [0, -O - 9, 'middle'], dm: [O * 0.87 + 4, O * 0.5 + 10, 'start'], td: [-O * 0.87 - 4, O * 0.5 + 10, 'end'] };
+  GROUPS.forEach(function (g) { var q = SL[g]; h += '<text class="sl" x="' + q[0].toFixed(1) + '" y="' + q[1].toFixed(1) + '" text-anchor="' + q[2] + '" fill="' + GC[g] + '">' + esc(G[g] || g) + '</text>'; });
+  h += '<g id="r-sel"></g><g id="r-nodes">';
+  ordered().slice().reverse().forEach(function (s) {   // nearest-to-action drawn last = on top
+    var p = geo[s.id]; if (!p) return;
+    h += '<g class="nd' + (s.now ? ' now' : '') + (s.event_only ? ' ev' : '') + '" data-n="' + esc(s.id) + '" tabindex="0" role="button" aria-label="' + esc(s.ticker + ', ' + (s.group_label || '') + ', ' + (s.action_label || '') + ', ' + distTxt(s)) + '">' +
+      '<circle class="h" cx="' + p.x.toFixed(2) + '" cy="' + p.y.toFixed(2) + '" r="8"/>' +
+      '<circle class="c" cx="' + p.x.toFixed(2) + '" cy="' + p.y.toFixed(2) + '" r="' + p.size.toFixed(2) + '" fill="' + gc(s) + '"' + (s.event_only ? ' style="stroke:' + gc(s) + '"' : '') + '/></g>';
+  });
+  h += '</g><g id="r-lab"></g></svg>';
+  return h;
+}
+/* labels: greedy placement, priority = selected, today, then the page's own order; never overlap */
+function placeLabels() {
+  var g = $('r-lab'); if (!g || !geo) return;
+  var boxes = [], out = '', n = 0, B = 112;
+  var O = R * 1.05 * K;
+  boxes.push([-30, -O - 15, 30, -O - 5], [O * 0.87, O * 0.5 + 4, B, O * 0.5 + 12], [-B, O * 0.5 + 4, -O * 0.87, O * 0.5 + 12]); // sector names
+  var vis = ordered().filter(function (s) { return geo[s.id] && match(s); });
+  vis.forEach(function (s) { var p = geo[s.id], r = p.size + 0.6; boxes.push([p.x - r, p.y - r, p.x + r, p.y + r]); });
+  var hit = function (b) { if (b[0] < -B || b[2] > B || b[1] < -B || b[3] > B) return true;
+    for (var i = 0; i < boxes.length; i++) { var c = boxes[i]; if (b[0] < c[2] && b[2] > c[0] && b[1] < c[3] && b[3] > c[1]) return true; } return false; };
+  var pri = vis.slice().sort(function (a, b) { return (b.id === sel) - (a.id === sel) || (b.now ? 1 : 0) - (a.now ? 1 : 0); });
+  pri.forEach(function (s) {
+    if (n >= 9 && s.id !== sel) return;
+    var p = geo[s.id], big = s.id === sel, fs = big ? 6.4 : 5.6, w = String(s.ticker).length * fs * 0.62 + 1, hh = fs, gap = p.size + 2;
+    // own node box is not an obstacle for its own label
+    var right = p.x >= 0, cand = [
+      [right ? 'start' : 'end', right ? p.x + gap : p.x - gap, p.y + hh * 0.35],
+      [right ? 'end' : 'start', right ? p.x - gap : p.x + gap, p.y + hh * 0.35],
+      ['middle', p.x, p.y - gap - 1],
+      ['middle', p.x, p.y + gap + hh * 0.8]];
+    for (var i = 0; i < cand.length; i++) {
+      var c = cand[i], x0 = c[0] === 'start' ? c[1] : c[0] === 'end' ? c[1] - w : c[1] - w / 2, bb = [x0 - 0.5, c[2] - hh * 0.85, x0 + w + 0.5, c[2] + hh * 0.2];
+      var own = [p.x - p.size - 0.6, p.y - p.size - 0.6, p.x + p.size + 0.6, p.y + p.size + 0.6];
+      var saved = boxes; boxes = boxes.filter(function (q) { return !(q[0] === own[0] && q[1] === own[1]); });
+      var bad = hit(bb); boxes = saved;
+      if (!bad) { boxes.push(bb); n++; out += '<text class="lb' + (big ? ' s' : '') + '" x="' + c[1].toFixed(1) + '" y="' + c[2].toFixed(1) + '" text-anchor="' + c[0] + '">' + esc(s.ticker) + '</text>'; return; }
+    }
+  });
+  g.innerHTML = out;
+}
+function paintRadar() {
+  var svg = $('radar'); if (!svg) return;
+  Array.prototype.forEach.call(svg.querySelectorAll('.nd'), function (el) {
+    var s = byId(el.getAttribute('data-n'));
+    el.classList.toggle('off', !s || !match(s));
+    el.classList.toggle('sel', !!s && s.id === sel);
+  });
+  var g = $('r-sel'), h = '';
+  if (sel && geo[sel]) { var p = geo[sel];
+    h = '<line class="tie" x1="0" y1="0" x2="' + p.x.toFixed(2) + '" y2="' + p.y.toFixed(2) + '"/>' +
+      '<circle class="halo" cx="' + p.x.toFixed(2) + '" cy="' + p.y.toFixed(2) + '" r="' + (p.size + 3).toFixed(2) + '"/>' +
+      '<circle class="halo p" cx="' + p.x.toFixed(2) + '" cy="' + p.y.toFixed(2) + '" r="' + (p.size + 3).toFixed(2) + '"/>'; }
+  g.innerHTML = h;
+  placeLabels();
+  renderPick();
+}
+
+/* ---------- RADAR view ---------- */
+function countTiles() {
+  var sig = D.signals || [], G = (D.labels && D.labels.groups) || {};
+  var c = function (fn) { return sig.filter(fn).length; };
+  var t = GROUPS.map(function (g) { return [g, G[g] || g, GC[g], c(function (s) { return s.group === g; })]; });
+  t.push(['now', 'Hôm nay', 'var(--now)', c(function (s) { return s.now; })]);
+  return '<div class="cnt" role="group" aria-label="Lọc radar theo trạng thái">' + t.map(function (x) {
+    return '<button type="button" data-f="' + x[0] + '" aria-pressed="' + (filter === x[0]) + '" style="--fc:' + x[2] + '"><span>' + esc(x[1]) + '</span><b><i style="background:' + x[2] + '"></i>' + x[3] + '</b></button>'; }).join('') + '</div>';
+}
+function row(s) {
+  return '<button type="button" class="it" data-id="' + esc(s.id) + '"><i class="dot' + (s.event_only ? ' h' : '') + '" style="background:' + gc(s) + ';border-color:' + gc(s) + '"></i>' +
+    '<div class="nm"><b>' + esc(s.ticker) + '</b><div class="meta">' + esc(s.group_label || '') + ' · ' + (s.now ? '<span style="color:var(--now);font-weight:700">⚡ ' + esc(s.action_label) + '</span>' : esc(s.action_label || '')) + '</div></div>' +
+    '<div class="px"><b>' + fp(s.price) + '</b><small class="dist">' + esc(distTxt(s)) + '</small></div></button>';
 }
 function renderRadar() {
   var el = $('v-radar');
-  if (!D) { el.innerHTML = state.error ? '<div class="empty">Chưa có dữ liệu để hiển thị.</div>' : '<div class="skel"></div><div class="skel"></div><div class="skel"></div><div class="skel"></div>'; return; }
-  var sig = D.signals || [], byId = {}; sig.forEach(function (s) { byId[s.id] = s; });
-  var ord = (D.order || []).map(function (id) { return byId[id]; }).filter(Boolean);
-  sig.forEach(function (s) { if (ord.indexOf(s) < 0) ord.push(s); });   // anything the order list misses still shows
-  var G = (D.labels && D.labels.groups) || {};
-  var cnt = function (g) { return sig.filter(function (s) { return s.group === g; }).length; };
-  var nowN = sig.filter(function (s) { return s.now; }).length;
-  var b = D.btc || {};
-  var h = '<div class="sum">' +
-    '<div><span>Hôm nay</span><b class="num"' + (nowN ? ' style="color:var(--amber)"' : '') + '>' + nowN + '</b></div>' +
-    '<div><span>' + esc(G.gy || 'gy') + '</span><b class="num" style="color:var(--violet)">' + cnt('gy') + '</b></div>' +
-    '<div><span>' + esc(G.dm || 'dm') + '</span><b class="num" style="color:var(--mint)">' + cnt('dm') + '</b></div>' +
-    '<button type="button" class="btcc" data-go="market"><span>BTC</span><b style="color:' + (BTC_COL[b.level] || 'var(--text)') + '">' + esc(b.level_label || '—') + '</b></button></div>';
-  var chips = [['all', 'Tất cả', null, sig.length]].concat(['gy', 'dm', 'td'].map(function (g) { return [g, G[g] || g, GC[g], cnt(g)]; }));
+  if (!D) { el.innerHTML = state.error ? '<div class="empty">Chưa có dữ liệu để hiển thị.</div>' : '<div class="skel"></div>'; return; }
+  var G = (D.labels && D.labels.groups) || {}, b = D.btc || {}, sig = D.signals || [];
+  var h = '<div class="rwrap">' + radarSvg() + '</div>';
+  h += '<div class="legend">' + GROUPS.map(function (g) { return '<span><i style="background:' + GC[g] + '"></i>' + esc(G[g] || g) + '</span>'; }).join('') +
+    '<span><i style="background:var(--now)"></i>Hôm nay</span><span><i class="h"></i>Chờ sự kiện</span></div>';
+  h += '<p class="rcap">Gần tâm = giá còn ít % tới mức hành động (vòng 5 · 20 · 60%, thang log). Gần tâm không có nghĩa là cơ hội tốt hơn.</p>';
+  h += '<div class="pick" id="pick" aria-live="polite"></div>';
+  h += countTiles();
+  if (b.level_label) h += '<button type="button" class="ctx" data-v="market"><span>Bối cảnh BTC</span><b style="color:' + (BTC_COL[b.level] || 'var(--text)') + '">' + esc(b.level_label) + '</b><em>›</em></button>';
+  var top = ordered().filter(match).slice(0, 5);
+  h += '<div class="sec"><h2>Gần hành động nhất</h2><button type="button" data-v="signals">Xem tất cả ' + sig.length + ' ›</button></div>';
+  h += top.length ? '<div class="list">' + top.map(row).join('') + '</div>' : '<div class="empty">Không có tín hiệu trong bộ lọc này.</div>';
+  h += '<p class="foot">Giá = close ' + esc(D.asof) + '. Thứ tự: gần mức kích hoạt nhất trước, như trang gốc. Không phải lời khuyên đầu tư.</p>';
+  el.innerHTML = h;
+  paintRadar();
+}
+function renderPick() {
+  var el = $('pick'); if (!el) return;
+  var s = sel ? byId(sel) : null;
+  if (!s) { el.innerHTML = '<div class="hint">Chạm một điểm trên radar để xem tín hiệu</div>'; return; }
+  var lv = s.levels || {};
+  el.innerHTML = '<div class="pc" style="--gc:' + gc(s) + '"><button type="button" class="x" data-act="unsel" aria-label="Bỏ chọn">✕</button>' +
+    '<div class="r1" style="padding-right:30px">' + logo(s) + '<div class="nm"><b>' + esc(s.ticker) + '</b><small>' + esc(s.sub || '') + '</small></div>' +
+    '<div class="px"><b>' + fp(s.price) + '</b><small class="' + cls(s.change_pct) + '">' + sp(s.change_pct) + '</small></div></div>' +
+    '<div class="tags" style="margin-top:9px">' + gTag(s) + aTag(s) + vTag(s.odds) + '</div>' +
+    '<div class="row"><div><span>Khoảng cách</span><b>' + esc(distTxt(s)) + '</b></div>' +
+    (isNum(s.trigger) ? '<div><span>Kích hoạt</span><b>' + fp(s.trigger) + '</b></div>' : '') +
+    (isNum(lv.kill) ? '<div><span>Bán hết</span><b>' + fp(lv.kill) + '</b></div>' : '') + '</div>' +
+    '<button type="button" class="go" data-id="' + esc(s.id) + '">Xem chi tiết</button></div>';
+}
+function select(id) {
+  sel = sel === id ? null : id; haptic(); paintRadar(); syncBack();
+}
+
+/* ---------- SIGNALS view ---------- */
+function renderSignals() {
+  var el = $('v-signals');
+  if (!D) { el.innerHTML = '<div class="empty">' + (state.error ? 'Chưa có dữ liệu để hiển thị.' : 'Đang tải…') + '</div>'; return; }
+  var G = (D.labels && D.labels.groups) || {}, sig = D.signals || [], o = ordered();
+  var chips = [['all', 'Tất cả', null, sig.length]].concat(GROUPS.map(function (g) { return [g, G[g] || g, GC[g], sig.filter(function (s) { return s.group === g; }).length]; }));
+  var nowN = sig.filter(function (s) { return s.now; }).length; if (nowN || filter === 'now') chips.push(['now', 'Hôm nay', 'var(--now)', nowN]);
+  var h = '<div class="sec" style="margin-top:6px"><h2>Tín hiệu</h2><small>close ' + esc(D.asof) + '</small></div>';
   h += '<div class="chips" role="group" aria-label="Lọc nhóm">' + chips.map(function (c) {
-    return '<button type="button" class="chip" data-f="' + c[0] + '" aria-pressed="' + (filter === c[0]) + '">' + (c[2] ? '<i style="background:' + c[2] + '"></i>' : '') + esc(c[1]) + ' <span class="c">' + c[3] + '</span></button>'; }).join('') + '</div>';
-  var groups = filter === 'all' ? ['gy', 'dm', 'td'] : [filter];
-  groups.forEach(function (g) {
-    var list = ord.filter(function (s) { return s.group === g; });
-    if (!list.length) return;
-    h += '<div class="gh"><i style="background:' + GC[g] + '"></i>' + esc(G[g] || g) + '<span class="c">' + list.length + '</span></div>' + list.map(card).join('');
-  });
-  var other = ord.filter(function (s) { return ['gy', 'dm', 'td'].indexOf(s.group) < 0; });
-  if (filter === 'all' && other.length) h += '<div class="gh">Khác</div>' + other.map(card).join('');
-  if (!sig.length) h += '<div class="empty">data.json không có tín hiệu nào.</div>';
-  h += '<p class="foot">Sắp xếp: gần mức kích hoạt nhất trước, như trang gốc. Giá = close ' + esc(D.asof) + '. Không phải lời khuyên đầu tư.</p>';
+    return '<button type="button" class="chip" data-f="' + c[0] + '" aria-pressed="' + (filter === c[0]) + '"' + (c[2] ? ' style="--fc:' + c[2] + '"' : '') + '>' + (c[2] ? '<i style="background:' + c[2] + '"></i>' : '') + esc(c[1]) + ' <span class="c">' + c[3] + '</span></button>'; }).join('') + '</div>';
+  var list = o.filter(match);
+  h += list.length ? '<div class="list">' + list.map(row).join('') + '</div>' : '<div class="empty">Không có tín hiệu trong bộ lọc này.</div>';
+  h += '<p class="foot">Thứ tự: gần mức kích hoạt nhất trước. “cần +x%” là % giá còn phải đi tới mức hành động kế tiếp.</p>';
   el.innerHTML = h;
 }
 
-/* ---------- render: detail ---------- */
+/* ---------- token detail ---------- */
 function ladder(s) {
   var lv = s.levels || {}, px = s.price, rows = [];
   var add = function (k, lab, col) { if (isNum(lv[k])) rows.push({ v: lv[k], lab: lab, col: col }); };
-  add('tp', 'Chốt 50% (×2 giá vốn)', 'var(--green)');
+  add('tp', 'Chốt 50% (×2 giá vốn)', 'var(--em)');
   add('cost', 'Giá vốn / giá vào', 'var(--text)');
   add('add', 'Mua thêm', 'var(--blue)');
   add('kill', 'Bán hết (2 close ≤)', 'var(--red)');
-  if (isNum(s.trigger) && !rows.some(function (r) { return Math.abs(r.v - s.trigger) / s.trigger < 1e-6; })) rows.push({ v: s.trigger, lab: 'Mức kích hoạt (' + (s.action_label || '') + ')', col: 'var(--amber)' });
+  if (isNum(s.trigger) && !rows.some(function (r) { return Math.abs(r.v - s.trigger) / s.trigger < 1e-6; })) rows.push({ v: s.trigger, lab: 'Mức kích hoạt (' + (s.action_label || '') + ')', col: 'var(--now)' });
   if (isNum(px)) rows.push({ v: px, lab: 'Giá hiện tại', col: 'var(--text)', cur: true });
   rows.sort(function (a, b) { return b.v - a.v; });
   if (rows.length < 2) return '<p class="mut">Tín hiệu này chưa có mức giá (chỉ theo dõi).</p>';
@@ -472,178 +663,217 @@ function oddsBlock(o) {
   if (!o) return '<p class="mut">INSUFFICIENT DATA — engine xác suất chưa có ước lượng cho tín hiệu này.</p>';
   var bar = function (lab, p, col) { return '<div class="ob"><span>' + lab + '</span><div><i style="width:' + (isNum(p) ? Math.max(1, p * 100) : 0) + '%;background:' + col + '"></i></div><b>' + pc(p) + '</b></div>'; };
   var eng = D.odds_engine || {};
-  return '<div class="tags" style="margin:0 0 8px"><span class="tg v-' + esc(o.verdict) + '">' + esc(o.verdict_label) + '</span>' + (o.reliability ? '<span class="tg">' + esc(o.reliability) + '</span>' : '') + (o.cls ? '<span class="tg">' + esc(o.cls) + '</span>' : '') + '</div>' +
-    bar('Về giá vốn', o.be, 'var(--blue)') + bar('Chạm ×1.5', o.t0, 'var(--mint)') + bar('Chạm ×2 trước', o.tp, 'var(--green)') + bar('Chạm ×5', o.t5, 'var(--violet)') +
+  return '<div class="tags" style="margin:8px 0 6px">' + vTag(o) + (o.reliability ? '<span class="tg">' + esc(o.reliability) + '</span>' : '') + (o.cls ? '<span class="tg">' + esc(o.cls) + '</span>' : '') + '</div>' +
+    bar('Về giá vốn', o.be, 'var(--blue)') + bar('Chạm ×1.5', o.t0, 'var(--g-dm)') + bar('Chạm ×2 trước', o.tp, 'var(--em)') + bar('Chạm ×5', o.t5, 'var(--g-td)') +
     bar('Bán hết trước', o.kill, 'var(--red)') + (isNum(o.add) ? bar('Chạm mức mua thêm', o.add, 'var(--blue)') : '') +
-    (isNum(o.days_to_tp) ? '<p class="mut" style="font-size:12.5px;margin-top:8px">Trung vị số phiên tới ×2: ' + o.days_to_tp + '</p>' : '') +
+    (isNum(o.days_to_tp) ? '<p class="mut" style="font-size:12.5px">Trung vị số phiên tới ×2: ' + o.days_to_tp + '</p>' : '') +
     (o.note ? '<p class="mut" style="font-size:12.5px">' + esc(o.note) + '</p>' : '') +
-    '<p class="mut" style="font-size:11.5px;margin:6px 0 0">Tần suất quan sát lịch sử, không phải dự báo. Engine chốt ở close ' + esc(eng.asof || '—') + ', cửa sổ ' + esc(eng.window || '—') + '.</p>';
+    '<p class="mut" style="font-size:11.5px">Tần suất quan sát lịch sử, không phải dự báo. Engine chốt ở close ' + esc(eng.asof || '—') + ', cửa sổ ' + esc(eng.window || '—') + '.</p>';
 }
 function flowSeries(t) { var b = (D.flow && D.flow.basket) || []; for (var i = 0; i < b.length; i++) if (b[i].ticker === String(t).toUpperCase()) return b[i]; return null; }
+function lvTile(lab, col, v, px, note) {
+  if (!isNum(v)) return '';
+  return '<div><span><i style="background:' + col + '"></i>' + lab + '</span><b>' + fp(v) + '</b><small>' + (isNum(px) ? sp((v / px - 1) * 100, Math.abs(v / px - 1) < 0.1 ? 1 : 0) : '') + (note ? ' · ' + note : '') + '</small></div>';
+}
 function renderDetail(id) {
-  var s = (D.signals || []).filter(function (x) { return x.id === id; })[0];
+  var s = byId(id);
   if (!s) return closeDetail();
-  var fs = flowSeries(s.ticker), lv = s.levels || {};
+  var fs = flowSeries(s.ticker), lv = s.levels || {}, px = s.price;
   var h = '<header class="top"><button class="back" type="button" data-act="close" aria-label="Quay lại"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>' +
-    '<div class="ttl"><b>' + esc(s.ticker) + '</b><small>' + esc(s.group_label) + ' · close ' + esc(D.asof) + '</small></div></header><div class="inner">';
-  h += '<div class="hero">' + logo(s) + '<div class="nm"><b style="font-size:19px">' + esc(s.ticker) + '</b><small>' + esc(s.sub || '') + '</small></div><div class="px"><b class="num">' + fp(s.price) + '</b><small class="' + cls(s.change_pct) + '">' + sp(s.change_pct) + ' phiên</small></div></div>';
-  h += '<div class="tags" style="margin:0 0 12px"><span class="tg g-' + esc(s.group) + '">' + esc(s.group_label) + '</span><span class="tg ' + (s.now ? 'now' : 'act') + '">' + (s.now ? '⚡ ' : '') + esc(s.action_label) + '</span>' + flowTag(s.flow) + (s.lmi ? '<span class="tg l-' + esc(s.lmi.v) + '">LMI ' + esc(s.lmi.label) + '</span>' : '') + '</div>';
-  h += '<div class="pn"><h2>Hành động kế tiếp</h2><p style="font-size:15px;font-weight:650">' + esc(s.action_text || s.action_label || '—') + '</p>' +
-    '<dl class="kv"><dt>Khoảng cách tới mức kích hoạt</dt><dd>' + esc(distTxt(s)) + '</dd>' + (isNum(s.trigger) ? '<dt>Mức kích hoạt</dt><dd>' + fp(s.trigger) + '</dd>' : '') + (isNum(lv.cost) && isNum(s.price) ? '<dt>Hiện / giá vốn</dt><dd>×' + (s.price / lv.cost).toFixed(2) + '</dd>' : '') + '</dl></div>';
-  h += '<div class="pn"><h2>Các mức giá</h2>' + ladder(s) + '</div>';
-  if (s.status_text) h += '<div class="pn"><h2>Tình trạng tín hiệu</h2><p>' + esc(s.status_text) + '</p></div>';
-  if (fs) h += '<div class="pn"><h2>Giá ' + (fs.closes || []).length + ' phiên<small>' + esc((D.flow.first_day || '') + ' → ' + (D.flow.last_day || '')) + '</small></h2>' +
-    spark(fs.closes, { h: 90, w: 320, label: 'Giá ' + s.ticker, lines: [{ v: lv.cost, c: 'var(--muted)' }, { v: lv.kill, c: 'var(--red)' }, { v: lv.tp, c: 'var(--green)' }] }) +
-    '<p class="mut" style="font-size:11.5px;margin:6px 0 0">Thang log. Vạch đứt: giá vốn · bán hết · chốt lời (khi nằm trong khung).</p></div>';
-  h += '<div class="pn"><h2>Rủi ro & xác suất</h2>' + oddsBlock(s.odds) + '</div>';
-  if (s.lmi || s.flow != null || s.liquidity) {
-    h += '<div class="pn"><h2>Dòng tiền & thanh khoản</h2><dl class="kv">' +
-      (s.flow != null ? '<dt>Tín hiệu dòng tiền lớn</dt><dd class="t">' + esc(((D.labels || {}).flow || {})[String(s.flow)] || s.flow) + '</dd>' : '') +
-      (s.lmi ? '<dt>LMI 2.0</dt><dd class="t">' + esc(s.lmi.label) + (s.lmi.why ? ' · ' + esc(s.lmi.why) : '') + '</dd>' : '') +
-      (s.liquidity ? '<dt>Thanh khoản</dt><dd class="t">' + esc(s.liquidity.label) + '</dd><dt>Vốn hoá</dt><dd>' + money(s.liquidity.mcap) + '</dd><dt>Volume</dt><dd>' + money(s.liquidity.vol) + '</dd>' : '') + '</dl></div>';
-  }
+    '<div class="ttl"><b>' + esc(s.ticker) + '</b><small>close ' + esc(D.asof) + '</small></div></header><div class="inner">';
+  // identity + price
+  h += '<div class="hero">' + logo(s) + '<div class="nm"><b>' + esc(s.ticker) + '</b><small>' + esc(s.sub || '') + '</small></div><div class="px"><b>' + fp(px) + '</b><small class="' + cls(s.change_pct) + '">' + sp(s.change_pct) + ' phiên</small></div></div>';
+  h += '<div class="tags">' + gTag(s) + aTag(s) + vTag(s.odds) + '</div>';
+  // signal
+  h += '<div class="act" style="--gc:' + gc(s) + '"><b>' + esc(s.action_text || s.action_label || '—') + '</b><span>Tới mức hành động: ' + esc(distTxt(s)) + (isNum(s.trigger) ? ' · mức ' + fp(s.trigger) : '') + '</span></div>';
+  // entry zone / exit / take-profit, as the feed defines them
+  var tiles = lvTile('Giá vào / giá vốn', 'var(--text)', lv.cost, px) + lvTile('Bán hết', 'var(--red)', lv.kill, px, '2 close ≤') + lvTile('Chốt 50%', 'var(--em)', lv.tp, px) + lvTile('Mua thêm', 'var(--blue)', lv.add, px);
+  if (tiles) h += '<div class="lv">' + tiles + '</div>';
+  // two confirmation metrics
+  var conf = '';
+  if (s.flow != null && flowLabel(s.flow)) conf += '<div><span>Dòng tiền lệnh lớn</span><b class="' + (s.flow === 1 ? 'up' : s.flow === -1 ? 'dn' : '') + '">' + esc(flowLabel(s.flow)) + '</b></div>';
+  if (s.lmi) conf += '<div><span>Whale · LMI 2.0</span><b class="' + (s.lmi.v === 'GEN' ? 'up' : s.lmi.v === 'DIS' || s.lmi.v === 'TRAP' ? 'dn' : '') + '">' + esc(s.lmi.label) + '</b></div>';
+  if (conf) h += '<div class="conf">' + conf + '</div>';
+  // progressive disclosure
+  h += '<div class="pn" style="margin-top:12px;padding-top:4px">';
+  h += '<details><summary>Thang mức giá</summary>' + ladder(s) + '</details>';
+  if (s.status_text) h += '<details><summary>Tình trạng tín hiệu</summary><p>' + esc(s.status_text) + '</p></details>';
+  h += '<details><summary>Xác suất lịch sử</summary>' + oddsBlock(s.odds) + '</details>';
+  if (fs) h += '<details><summary>Giá ' + (fs.closes || []).length + ' phiên</summary>' +
+    spark(fs.closes, { h: 90, w: 320, label: 'Giá ' + s.ticker, lines: [{ v: lv.cost, c: 'var(--muted)' }, { v: lv.kill, c: 'var(--red)' }, { v: lv.tp, c: 'var(--em)' }] }) +
+    '<p class="mut" style="font-size:11.5px">' + esc((D.flow.first_day || '') + ' → ' + (D.flow.last_day || '')) + ' · thang log · vạch đứt: giá vốn, bán hết, chốt lời (khi nằm trong khung).</p></details>';
+  if (s.liquidity || (s.lmi && s.lmi.why)) h += '<details><summary>Dòng tiền & thanh khoản</summary><dl class="kv">' +
+    (s.lmi && s.lmi.why ? '<dt>LMI · lý do</dt><dd class="t">' + esc(s.lmi.why) + '</dd>' : '') +
+    (s.liquidity ? '<dt>Thanh khoản</dt><dd class="t">' + esc(s.liquidity.label) + '</dd><dt>Vốn hoá</dt><dd>' + money(s.liquidity.mcap) + '</dd><dt>Volume</dt><dd>' + money(s.liquidity.vol) + '</dd>' : '') + '</dl></details>';
   var det = (s.details || []).filter(function (d) { return d && d.length >= 2; });
   if (det.length || s.contract) {
-    h += '<div class="pn"><h2>Chi tiết & kiểm tra</h2>';
-    det.forEach(function (d) { h += '<h3>' + esc(d[0]) + '</h3><p class="mut" style="font-size:13px">' + esc(d[1]) + '</p>'; });
-    if (s.contract) h += '<h3>Contract</h3><div class="addr"><code>' + esc(s.contract) + '</code><button type="button" data-copy="' + esc(s.contract) + '">Sao chép</button></div><p class="mut" style="font-size:12px;margin-top:6px">So khớp toàn bộ địa chỉ trước khi giao dịch: có token giả trùng tên.</p>';
-    h += '</div>';
+    h += '<details><summary>Kiểm tra & contract</summary>';
+    det.forEach(function (d) { h += '<p><b style="color:var(--text)">' + esc(d[0]) + '</b><br>' + esc(d[1]) + '</p>'; });
+    if (s.contract) h += '<div class="addr"><code>' + esc(s.contract) + '</code><button type="button" data-copy="' + esc(s.contract) + '">Sao chép</button></div><p style="font-size:12px">So khớp toàn bộ địa chỉ trước khi giao dịch: có token giả trùng tên.</p>';
+    h += '</details>';
   }
-  h += '<p class="foot">' + esc(D.disclaimer || '') + '</p></div>';
+  h += '</div><p class="foot">' + esc(D.disclaimer || '') + '</p></div>';
   var sh = $('sheet'); sh.innerHTML = h; sh.scrollTop = 0;
 }
 function openDetail(id) {
-  if (!D) return; openId = id; renderDetail(id);
+  if (!D || !byId(id)) return; openId = id; renderDetail(id);
   var sh = $('sheet'); sh.setAttribute('aria-hidden', 'false'); sh.classList.add('open'); haptic();
-  try { if (inTg && atLeast('6.1')) tg.BackButton.show(); } catch (e) {}
   try { history.pushState({ d: id }, ''); } catch (e) {}
+  syncBack();
 }
 function closeDetail(fromPop) {
   if (!openId) return; openId = null;
   var sh = $('sheet'); sh.classList.remove('open'); sh.setAttribute('aria-hidden', 'true');
-  try { if (inTg && atLeast('6.1')) tg.BackButton.hide(); } catch (e) {}
   if (!fromPop) { try { if (history.state && history.state.d) history.back(); } catch (e) {} }
+  syncBack();
 }
+/* Telegram BackButton: closes the detail sheet first, then clears the radar selection */
+function syncBack() {
+  try { if (inTg && atLeast('6.1')) { if (openId || (sel && view === 'radar')) tg.BackButton.show(); else tg.BackButton.hide(); } } catch (e) {}
+}
+function goBack() { if (openId) return closeDetail(); if (sel) { sel = null; paintRadar(); syncBack(); } }
 window.addEventListener('popstate', function () { if (openId) closeDetail(true); });
-try { if (inTg && atLeast('6.1')) tg.BackButton.onClick(function () { closeDetail(); }); } catch (e) {}
+try { if (inTg && atLeast('6.1')) tg.BackButton.onClick(goBack); } catch (e) {}
 
-/* ---------- render: market ---------- */
+/* ---------- MARKET view ---------- */
 function renderMarket() {
   var el = $('v-market');
-  if (!D) { el.innerHTML = state.error ? '<div class="empty">Chưa có dữ liệu để hiển thị.</div>' : '<div class="skel"></div><div class="skel"></div>'; return; }
-  var b = D.btc || {}, labs = (D.labels && D.labels.btc_levels) || [], h = '';
-  if (D.lead) h += '<div class="pn"><h2>Tóm tắt phiên<small>close ' + esc(D.asof) + '</small></h2><p>' + esc(D.lead) + '</p></div>';
-  // BTC context
-  h += '<div class="pn"><h2>BTC Context<small>' + esc((b.closes && b.closes.length ? b.closes[b.closes.length - 1][0] : '')) + '</small></h2>';
+  if (!D) { el.innerHTML = '<div class="empty">' + (state.error ? 'Chưa có dữ liệu để hiển thị.' : 'Đang tải…') + '</div>'; return; }
+  var b = D.btc || {}, labs = (D.labels && D.labels.btc_levels) || [], h = '<div class="sec" style="margin-top:6px"><h2>Thị trường</h2><small>close ' + esc(D.asof) + '</small></div>';
+  // 1. BTC context
+  h += '<div class="pn"><h3>BTC Context</h3>';
   if (b.level != null) {
-    h += '<div style="display:flex;justify-content:space-between;align-items:flex-end;gap:12px"><div><div class="mut" style="font-size:12px">Mức ủng hộ của BTC</div><div style="font-size:22px;font-weight:850;color:' + (BTC_COL[b.level] || 'var(--text)') + '">' + esc(b.level_label) + '</div></div><div style="text-align:right"><div class="mut" style="font-size:12px">Giá close</div><div class="big">' + usd(b.price) + '</div></div></div>';
-    h += '<div class="gauge" style="margin-top:10px">' + [0, 1, 2, 3].map(function (i) { return '<div class="' + (i === b.level ? 'on' : '') + '" style="background:' + BTC_COL[i] + ';color:' + BTC_COL[i] + '"></div>'; }).join('') + '</div>';
-    h += '<div class="gl">' + [0, 1, 2, 3].map(function (i) { return '<span class="' + (i === b.level ? 'on' : '') + '" style="' + (i === b.level ? 'color:' + BTC_COL[i] : '') + '">' + esc(labs[i] || '') + '</span>'; }).join('') + '</div>';
-    var L = b.levels || {};
-    var cl = (b.closes || []).map(function (x) { return x[1]; });
-    h += spark(cl, { h: 110, w: 320, log: false, fit: false, col: 'var(--text)', label: 'Giá BTC ' + cl.length + ' phiên', lines: [{ v: L.support, c: BTC_COL[0] }, { v: L.neutral, c: BTC_COL[1] }, { v: L.alarm, c: BTC_COL[3] }] });
-    if (b.closes && b.closes.length) h += '<div class="bl" style="margin-top:2px"><span>' + esc(b.closes[0][0]) + '</span><span>' + esc(b.closes[b.closes.length - 1][0]) + '</span></div>';
-    h += '<dl class="kv" style="margin-top:10px">' +
-      (isNum(L.support) ? '<dt>Lấy lại “Ủng hộ”</dt><dd>' + usd(L.support) + ' <span class="mut">' + sp((L.support / b.price - 1) * 100) + '</span></dd>' : '') +
-      (isNum(L.neutral) ? '<dt>Lấy lại “Trung lập”</dt><dd>' + usd(L.neutral) + ' <span class="mut">' + sp((L.neutral / b.price - 1) * 100) + '</span></dd>' : '') +
-      (isNum(L.alarm) ? '<dt>Ngưỡng “Báo động”</dt><dd>' + usd(L.alarm) + ' <span class="mut">' + sp((L.alarm / b.price - 1) * 100) + '</span></dd>' : '') +
+    var L = b.levels || {}, cl = (b.closes || []).map(function (x) { return x[1]; });
+    h += '<div class="hl"><div><div class="v" style="color:' + (BTC_COL[b.level] || 'var(--text)') + '">' + esc(b.level_label) + '</div><div class="s">Mức ủng hộ của BTC</div></div><div style="text-align:right"><div class="big">' + usd(b.price) + '</div><div class="s">giá close</div></div></div>';
+    h += '<div class="gauge">' + [0, 1, 2, 3].map(function (i) { return '<div class="' + (i === b.level ? 'on' : '') + '" style="background:' + BTC_COL[i] + '"></div>'; }).join('') + '</div>';
+    h += '<div class="gl">' + [0, 1, 2, 3].map(function (i) { return '<span class="' + (i === b.level ? 'on' : '') + '"' + (i === b.level ? ' style="color:' + BTC_COL[i] + '"' : '') + '>' + esc(labs[i] || '') + '</span>'; }).join('') + '</div>';
+    h += spark(cl, { h: 90, w: 320, log: false, col: 'var(--text)', label: 'Giá BTC ' + cl.length + ' phiên', lines: [{ v: L.support, c: BTC_COL[0] }, { v: L.neutral, c: BTC_COL[1] }, { v: L.alarm, c: BTC_COL[3] }] });
+    h += '<details><summary>Các ngưỡng & lý do</summary><dl class="kv">' +
+      (isNum(L.support) ? '<dt>Lấy lại “' + esc(labs[0] || '') + '”</dt><dd>' + usd(L.support) + ' <span class="mut">' + sp((L.support / b.price - 1) * 100) + '</span></dd>' : '') +
+      (isNum(L.neutral) ? '<dt>Lấy lại “' + esc(labs[1] || '') + '”</dt><dd>' + usd(L.neutral) + ' <span class="mut">' + sp((L.neutral / b.price - 1) * 100) + '</span></dd>' : '') +
+      (isNum(L.alarm) ? '<dt>Ngưỡng “' + esc(labs[3] || '') + '”</dt><dd>' + usd(L.alarm) + ' <span class="mut">' + sp((L.alarm / b.price - 1) * 100) + '</span></dd>' : '') +
       (b.counts ? '<dt>Đếm close lên / xuống</dt><dd>' + esc(b.counts.up) + ' · ' + esc(b.counts.down) + '</dd>' : '') +
-      (b.beta ? '<dt>Hệ số danh mục / BTC</dt><dd>×' + esc(b.beta) + '</dd>' : '') + '</dl>';
-    if (b.why && b.why.length) h += '<details style="margin-top:8px"><summary>Vì sao ở mức này (' + b.why.length + ')</summary><ul class="why">' + b.why.map(function (w) { return '<li>' + esc(w) + '</li>'; }).join('') + '</ul></details>';
-    if (b.source) h += '<p class="mut" style="font-size:11.5px;margin:8px 0 0">' + esc(b.source) + '</p>';
-  } else h += '<p class="mut">data.json không có phần BTC.</p>';
+      (b.beta ? '<dt>Hệ số danh mục / BTC</dt><dd>×' + esc(b.beta) + '</dd>' : '') + '</dl>' +
+      (b.why && b.why.length ? '<ul class="why">' + b.why.map(function (w) { return '<li>' + esc(w) + '</li>'; }).join('') + '</ul>' : '') +
+      (b.source ? '<p style="font-size:11.5px">' + esc(b.source) + '</p>' : '') + '</details>';
+  } else h += '<p class="mut">Chưa có dữ liệu BTC.</p>';
   h += '</div>';
-  // money flow
   var f = D.flow || {}, bk = f.basket || [];
+  var sigOf = {}; (D.signals || []).forEach(function (s) { var k = String(s.ticker).toUpperCase(); if (!sigOf[k]) sigOf[k] = s.id; });
+  var pill = function (x, inner) { var sid = sigOf[x.ticker]; return '<' + (sid ? 'button type="button" data-id="' + esc(sid) + '"' : 'span') + ' class="pill">' + inner + '</' + (sid ? 'button' : 'span') + '>'; };
+  // 2. large money flow
   if (bk.length) {
-    var bySig = {}; (D.signals || []).forEach(function (s) { var k = String(s.ticker).toUpperCase(); if (!bySig[k]) bySig[k] = s.id; });
-    var nB = bk.filter(function (x) { return x.flow === 1; }).length, nR = bk.filter(function (x) { return x.flow === -1; }).length;
-    h += '<div class="pn"><h2>Whale Flow · LMI 2.0<small>' + esc(f.first_day || '') + ' → ' + esc(f.last_day || '') + '</small></h2>' +
-      '<p class="mut" style="font-size:12.5px">Dòng tiền lệnh lớn ở close ' + esc(f.last_day || D.asof) + ': ' + nB + ' XANH · ' + nR + ' ĐỎ / ' + bk.length + ' token. Đây là mô tả dòng tiền, không phải lệnh mua.</p>';
-    bk.forEach(function (x) {
-      var cs = (x.closes || []).filter(isNum), chg = cs.length > 1 ? (cs[cs.length - 1] / cs[0] - 1) * 100 : null;
-      var tag = (x.flow === 1 ? '<span class="tg f-b">◆ XANH</span>' : x.flow === -1 ? '<span class="tg f-r">ĐỎ</span>' : '') + (x.lmi ? '<span class="tg l-' + esc(x.lmi.v) + '">' + esc(x.lmi.label) + '</span>' : '');
-      var sid = bySig[x.ticker];
-      h += '<' + (sid ? 'button type="button" data-id="' + esc(sid) + '"' : 'div') + ' class="fr"><span class="t">' + esc(x.ticker) + '<br><small class="' + cls(chg) + ' num" style="font-weight:600">' + sp(chg, 0) + '</small></span>' +
-        spark(x.closes, { cls: '', h: 26, w: 120, sw: 1.4, label: 'Giá ' + x.ticker }) + '<span class="tagw">' + tag + '</span></' + (sid ? 'button' : 'div') + '>';
-    });
+    var blue = bk.filter(function (x) { return x.flow === 1; }), red = bk.filter(function (x) { return x.flow === -1; });
+    h += '<div class="pn"><h3>Large Money Flow<small>close ' + esc(f.last_day || D.asof) + '</small></h3>' +
+      '<div class="hl"><div><div class="v"><span class="up">' + blue.length + '</span> <span class="mut" style="font-size:15px">XANH</span> · <span class="dn">' + red.length + '</span> <span class="mut" style="font-size:15px">ĐỎ</span></div><div class="s">trên ' + bk.length + ' token theo dõi · lệnh lớn</div></div></div>';
+    var fl = blue.concat(red);
+    if (fl.length) h += '<div class="pills">' + fl.map(function (x) { return pill(x, '<span class="' + (x.flow === 1 ? 'up' : 'dn') + '">●</span>' + esc(x.ticker)); }).join('') + '</div>';
+    h += '<details><summary>Giá ' + esc(f.days || '') + ' phiên của rổ</summary>' + bk.map(function (x) {
+      var cs = (x.closes || []).filter(isNum), chg = cs.length > 1 ? (cs[cs.length - 1] / cs[0] - 1) * 100 : null, sid = sigOf[x.ticker];
+      return '<' + (sid ? 'button type="button" data-id="' + esc(sid) + '"' : 'div') + ' class="fr"><span class="t">' + esc(x.ticker) + '<br><small class="' + cls(chg) + ' num" style="font-weight:600">' + sp(chg, 0) + '</small></span>' +
+        spark(x.closes, { cls: '', h: 24, w: 120, sw: 1.3, label: 'Giá ' + x.ticker }) + '<span class="tw">' + (x.flow === 1 ? '<span class="tg f-b">XANH</span>' : x.flow === -1 ? '<span class="tg f-r">ĐỎ</span>' : '') + '</span></' + (sid ? 'button' : 'div') + '>';
+    }).join('') + '<p style="font-size:11.5px">' + esc((f.first_day || '') + ' → ' + (f.last_day || '')) + '. Mô tả dòng tiền, không phải lệnh mua.</p></details></div>';
+    // 3. whale flow (LMI 2.0)
+    var lmiL = (D.labels && D.labels.lmi) || {}, withL = bk.filter(function (x) { return x.lmi && x.lmi.v; });
+    var cnt = {}; withL.forEach(function (x) { cnt[x.lmi.v] = (cnt[x.lmi.v] || 0) + 1; });
+    var shown = withL.filter(function (x) { return x.lmi.v !== 'NC'; });
+    h += '<div class="pn"><h3>Whale Flow · LMI 2.0<small>' + withL.length + ' token</small></h3>' +
+      '<div class="pills">' + ['GEN', 'ABS', 'DIS', 'TRAP', 'NC'].filter(function (k) { return cnt[k]; }).map(function (k) {
+        return '<span class="pill"><span class="tg l-' + k + '" style="padding:0 6px">' + cnt[k] + '</span>' + esc(lmiL[k] || k) + '</span>'; }).join('') + '</div>';
+    if (shown.length) h += '<details><summary>Token đã có trạng thái (' + shown.length + ')</summary>' + shown.map(function (x) {
+      var sid = sigOf[x.ticker];
+      return '<' + (sid ? 'button type="button" data-id="' + esc(sid) + '"' : 'div') + ' class="fr"><span class="t">' + esc(x.ticker) + '</span><span class="mut" style="flex:1;font-size:12.5px">' + esc(x.lmi.why || '') + '</span><span class="tw"><span class="tg l-' + esc(x.lmi.v) + '">' + esc(x.lmi.label) + '</span></span></' + (sid ? 'button' : 'div') + '>'; }).join('') + '</details>';
     h += '</div>';
   }
-  // breakout
+  // 4. breakout
   var br = D.breakout || {};
   if (br.rows && br.rows.length) {
-    h += '<div class="pn"><h2>Breakout · BR-001<small>' + esc(br.asof || '') + '</small></h2>' + (br.intro ? '<p class="mut" style="font-size:12.5px">' + esc(br.intro) + '</p>' : '');
     var cols = br.columns || [];
+    h += '<div class="pn"><h3>Breakout<small>' + esc(br.asof || '') + '</small></h3>' +
+      '<div class="hl"><div><div class="v">' + br.rows.length + '</div><div class="s">token đang theo dõi · chỉ ghi giấy</div></div></div>' +
+      '<div class="pills">' + br.rows.map(function (r) { return '<span class="pill">' + esc(r.ticker) + (r.date ? '<small>' + esc(r.date) + '</small>' : '') + '</span>'; }).join('') + '</div>';
     br.rows.forEach(function (r) {
-      h += '<div class="bk"><div class="hd"><b>' + esc(r.ticker) + '</b><small>' + esc([r.name, r.date, r.flags].filter(Boolean).join(' · ')) + '</small></div><dl class="kv">' +
+      h += '<div class="bk"><details><summary>' + esc(r.ticker) + (r.name ? ' · ' + esc(r.name) : '') + '</summary><dl class="kv">' +
         (r.cells || []).map(function (c, i) { return '<dt>' + esc(cols[i + 1] || '') + '</dt><dd class="t">' + esc(c) + '</dd>'; }).join('') + '</dl>' +
-        (r.contract ? '<div class="addr"><code>' + esc(r.contract) + '</code><button type="button" data-copy="' + esc(r.contract) + '">Sao chép</button></div>' : '') + '</div>';
+        (r.flags ? '<p style="font-size:12px">' + esc(r.flags) + '</p>' : '') +
+        (r.contract ? '<div class="addr"><code>' + esc(r.contract) + '</code><button type="button" data-copy="' + esc(r.contract) + '">Sao chép</button></div>' : '') + '</details></div>';
     });
-    if (br.summary) h += '<p class="mut" style="font-size:12.5px;margin-top:10px">' + esc(br.summary) + '</p>';
+    if (br.intro || br.summary) h += '<details><summary>Về lớp breakout</summary>' + (br.intro ? '<p>' + esc(br.intro) + '</p>' : '') + (br.summary ? '<p>' + esc(br.summary) + '</p>' : '') + '</details>';
     h += '</div>';
-  }
-  // scan log
-  if (D.scan_log && D.scan_log.length) {
-    h += '<div class="pn"><h2>Nhật ký quét radar<small>' + D.scan_log.length + ' phiên</small></h2>' +
-      D.scan_log.map(function (a, i) { var m = String(a).match(/^Quét close (\d\d\/\d\d)/); return '<details' + (i === 0 ? ' open' : '') + '><summary>' + (m ? 'Close ' + esc(m[1]) : 'Mục ' + (i + 1)) + '</summary><p>' + esc(a) + '</p></details>'; }).join('') + '</div>';
   }
   el.innerHTML = h;
 }
 
-/* ---------- render: system ---------- */
-function renderSystem() {
-  var el = $('v-system');
-  var ok = D && !state.error, h = '';
-  var t = function (ms) { if (!ms) return '—'; var d = new Date(ms); return d.toLocaleString('vi-VN', { hour12: false }); };
-  h += '<div class="pn"><h2>Trạng thái dữ liệu</h2><dl class="kv">' +
-    '<dt>Kết nối data.json</dt><dd class="t" style="color:' + (ok ? 'var(--green)' : D ? 'var(--amber)' : 'var(--red)') + ';font-weight:700">' + (state.loading && !D ? 'Đang tải…' : ok ? 'OK' : D ? 'Lỗi · đang dùng bản lưu' : 'Lỗi') + '</dd>' +
-    '<dt>Dữ liệu đóng cửa</dt><dd>' + esc(D ? D.asof : '—') + '</dd>' +
+/* ---------- MORE view: diagnostics, notes, links ---------- */
+function renderMore() {
+  var el = $('v-more');
+  var ok = D && !state.error, age = ageDays(), h = '<div class="sec" style="margin-top:6px"><h2>More</h2></div>';
+  var t = function (ms) { if (!ms) return '—'; return new Date(ms).toLocaleString('vi-VN', { hour12: false }); };
+  h += '<div class="pn"><h3>Dữ liệu</h3><dl class="kv">' +
+    '<dt>Trạng thái</dt><dd class="t" style="color:' + (ok ? 'var(--em)' : D ? 'var(--amber)' : 'var(--red)') + ';font-weight:700">' + (state.loading && !D ? 'Đang tải…' : ok ? 'OK' : D ? 'Đang dùng bản lưu' : 'Lỗi') + '</dd>' +
+    '<dt>Phiên close</dt><dd>' + esc(D ? D.asof : '—') + (age != null ? ' <span class="mut">(' + age + ' ngày)</span>' : '') + '</dd>' +
     '<dt>Tải lần cuối</dt><dd>' + esc(t(state.fetchedAt)) + (state.fromCache ? ' (bản lưu)' : '') + '</dd>' +
+    '<dt>Tín hiệu</dt><dd>' + (D ? (D.signals || []).length : '—') + '</dd></dl>' +
+    '<button type="button" class="btn" data-act="retry">Tải lại dữ liệu</button>' +
+    '<details><summary>Chẩn đoán</summary><dl class="kv">' +
     '<dt>HTTP</dt><dd>' + esc(state.httpStatus || '—') + (state.bytes ? ' · ' + (state.bytes / 1024).toFixed(0) + ' KB' : '') + '</dd>' +
-    '<dt>Tín hiệu</dt><dd>' + (D ? (D.signals || []).length : '—') + '</dd>' +
     '<dt>Schema</dt><dd>' + esc(D && D.schema || '—') + '</dd>' +
-    '<dt>Nguồn</dt><dd class="t">' + esc(D && D.source || '—') + '</dd></dl>' +
-    (state.error ? '<div class="ban err" style="margin:10px 0 0"><b>Lỗi gần nhất</b>' + esc(state.error) + '</div>' : '') +
-    '<button type="button" class="chip" data-act="retry" style="margin-top:12px">Tải lại data.json</button></div>';
-  h += '<div class="pn"><h2>Ứng dụng</h2><dl class="kv"><dt>Phiên bản</dt><dd>' + APP_VERSION + '</dd>' +
+    '<dt>Nguồn</dt><dd class="t">' + esc(D && D.source || '—') + '</dd>' +
+    '<dt>Lỗi gần nhất</dt><dd class="t">' + esc(state.error || 'không') + '</dd>' +
+    '<dt>Phiên bản app</dt><dd>' + APP_VERSION + '</dd>' +
     '<dt>Môi trường</dt><dd class="t">' + (inTg ? 'Telegram · ' + esc(tg.platform) : 'Trình duyệt') + '</dd>' +
     (tg ? '<dt>Telegram WebApp</dt><dd>' + esc(tg.version || '—') + '</dd>' : '') +
     '<dt>Giao diện</dt><dd class="t">' + esc(document.documentElement.getAttribute('data-theme')) + '</dd>' +
     '<dt>Làm mới</dt><dd class="t">khi mở lại · mỗi 10 phút khi đang mở</dd></dl>' +
-    (tgNote ? '<p class="mut" style="font-size:12.5px;margin:10px 0 0">' + esc(tgNote) + '</p>' : '') + '</div>';
-  h += '<div class="pn"><h2>Trang đầy đủ</h2><p class="mut" style="font-size:13px">Radar 3D, biểu đồ dòng tiền và bảng đầy đủ nằm trên trang web gốc.</p>' +
-    '<p><a class="lnk" href="' + FULL_PAGE + '" data-ext="1">Mở Robinhood Signal (web) →</a></p><p style="margin:0"><a class="lnk" href="../robinhood.html" data-ext="1">Mở danh mục Robinhood (web) →</a></p></div>';
-  if (D && D.disclaimer) h += '<div class="pn"><h2>Lưu ý</h2><p class="mut" style="font-size:13px">' + esc(D.disclaimer) + '</p>' + (D.lottery_note && D.lottery_note[1] ? '<p class="mut" style="font-size:13px">' + esc(D.lottery_note[1]) + '</p>' : '') + '</div>';
+    (tgNote ? '<p style="font-size:12.5px">' + esc(tgNote) + '</p>' : '') + '</details></div>';
+  if (D && (D.lead || (D.scan_log && D.scan_log.length))) {
+    h += '<div class="pn"><h3>Nhật ký phiên</h3>';
+    if (D.lead) h += '<details><summary>Ghi chú close ' + esc(D.asof) + '</summary><p>' + esc(D.lead) + '</p></details>';
+    (D.scan_log || []).forEach(function (a, i) { var m = String(a).match(/^Quét close (\d\d\/\d\d)/);
+      h += '<details><summary>Quét radar ' + (m ? 'close ' + esc(m[1]) : '#' + (i + 1)) + '</summary><p>' + esc(a) + '</p></details>'; });
+    h += '</div>';
+  }
+  h += '<div class="pn"><h3>Trang đầy đủ</h3><p class="mut" style="font-size:13px">Radar 3D, bản đồ cửa thắng và bảng đầy đủ nằm trên trang web gốc.</p>' +
+    '<p><a class="lnk" href="' + FULL_PAGE + '" data-ext="1">Mở Robinhood Signal (web) →</a></p><p><a class="lnk" href="../robinhood.html" data-ext="1">Mở danh mục Robinhood (web) →</a></p></div>';
+  if (D && D.disclaimer) h += '<div class="pn"><h3>Lưu ý</h3><p class="mut" style="font-size:13px">' + esc(D.disclaimer) + '</p>' + (D.lottery_note && D.lottery_note[1] ? '<p class="mut" style="font-size:13px">' + esc(D.lottery_note[1]) + '</p>' : '') + '</div>';
   el.innerHTML = h;
 }
 
-function renderAll() { renderHeader(); renderBanner(); renderRadar(); renderMarket(); renderSystem(); if (openId) renderDetail(openId); }
+function renderAll() { renderStatus(); renderRadar(); renderSignals(); renderMarket(); renderMore(); if (openId) { if (byId(openId)) renderDetail(openId); else closeDetail(); } if (sel && !byId(sel)) sel = null; syncBack(); }
 
 /* ---------- navigation & events ---------- */
 function show(v) {
+  if (['radar', 'market', 'signals', 'more'].indexOf(v) < 0) v = 'radar';
   view = v;
-  ['radar', 'market', 'system'].forEach(function (k) { $('v-' + k).hidden = k !== v; });
+  ['radar', 'market', 'signals', 'more'].forEach(function (k) { $('v-' + k).hidden = k !== v; });
   Array.prototype.forEach.call(document.querySelectorAll('.tab'), function (t) { t.setAttribute('aria-selected', String(t.getAttribute('data-v') === v)); });
-  window.scrollTo(0, 0); haptic();
-  try { localStorage.setItem('ro-miniapp-view', v); } catch (e) {}
+  window.scrollTo(0, 0); haptic(); syncBack();
+}
+function setFilter(f) {
+  filter = filter === f && f !== 'all' ? 'all' : f;   // tapping the active tile clears it
+  if (sel) { var s = byId(sel); if (s && !match(s)) sel = null; }
+  haptic(); renderRadar(); renderSignals(); syncBack();
 }
 document.addEventListener('click', function (ev) {
-  var t = ev.target.closest ? ev.target.closest('[data-v],[data-f],[data-id],[data-act],[data-copy],[data-go],a[data-ext]') : null;
+  var t = ev.target.closest ? ev.target.closest('[data-v],[data-f],[data-id],[data-n],[data-act],[data-copy],a[data-ext]') : null;
   if (!t) return;
   if (t.hasAttribute('data-copy')) { ev.stopPropagation(); return copy(t.getAttribute('data-copy')); }
+  if (t.hasAttribute('data-n')) return select(t.getAttribute('data-n'));
   if (t.hasAttribute('data-v')) return show(t.getAttribute('data-v'));
-  if (t.hasAttribute('data-go')) return show(t.getAttribute('data-go'));
-  if (t.hasAttribute('data-f')) { filter = t.getAttribute('data-f'); haptic(); return renderRadar(); }
+  if (t.hasAttribute('data-f')) return setFilter(t.getAttribute('data-f'));
   if (t.hasAttribute('data-id')) return openDetail(t.getAttribute('data-id'));
   var a = t.getAttribute('data-act');
   if (a === 'retry') return load(true);
   if (a === 'close') return closeDetail();
+  if (a === 'unsel') { sel = null; paintRadar(); return syncBack(); }
   if (t.hasAttribute('data-ext') && inTg) { ev.preventDefault(); try { tg.openLink(new URL(t.getAttribute('href'), location.href).href); } catch (e) { location.href = t.href; } }
 });
-$('rf').addEventListener('click', function () { load(true); });
+document.addEventListener('keydown', function (ev) {
+  if ((ev.key === 'Enter' || ev.key === ' ') && ev.target && ev.target.getAttribute && ev.target.getAttribute('data-n')) { ev.preventDefault(); select(ev.target.getAttribute('data-n')); }
+  if (ev.key === 'Escape') goBack();
+});
 
 /* ---------- boot ---------- */
-try { var sv = localStorage.getItem('ro-miniapp-view'); if (sv === 'market' || sv === 'system') show(sv); } catch (e) {}
 var cached = readCache();
 if (cached) { D = cached.data; state.fromCache = true; state.fetchedAt = cached.at; }   // instant paint, then refresh
 renderAll();
