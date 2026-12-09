@@ -1,9 +1,9 @@
 {
  "schema": "ro-signal-feed/1",
  "source": "ro-signals.html",
- "asof": "04/12/2026",
- "asof_iso": "2026-12-04",
- "lead": "Phiên close 04/12. HMM khớp mua thêm T2 ở close 0.0032873 (−36.2%; giá vốn mới 0.004164). BTC −13.91%, ngày sốc thứ hai; cả 21/21 token giảm, trung vị −22.4%. PONS còn cách mức bán hết 14.9%. The Juggernaut và frong đã qua mốc −85% từ đỉnh close, chờ close không in đáy mới. Radar: không có vé mới. FL-001: CHUMP −45.9%, ROBINCAT −25.1% sau 3 phiên (mốc −36.2%). Không XANH, không ĐỎ. LMI 04/12: 17/21 token “Phân phối”, 4 “Chưa xác nhận”. BTC Báo động giữ.",
+ "asof": "08/12/2026",
+ "asof_iso": "2026-12-08",
+ "lead": "Phiên close 08/12. HMM T3 ở close 0.0031709 (≤ mức 0.0033314). BTC −0.21%; 5/21 token tăng, trung vị −2.3%. SHRUB ×8.99 so với giá vào giấy 07/12: chốt giấy 50% ở ×2 và 10% ở ×5. Vé radar mới: PRISM (giá vào gợi ý ≤ 0.0005209). Tín hiệu: không XANH; ĐỎ MICRODUCK, FRONG, PRISM. FL-001: GME XANH 05/12 +19.7% (mốc +16.0%). LMI 08/12: CASHCAT “Hấp thụ”. BTC Báo động giữ; quyết định FOMC 09/12, CPI 10/12.",
  "disclaimer": "Tín hiệu theo luật của một khung phân tích có hệ thống, không phải lời khuyên đầu tư. Hệ thống chưa chứng minh được lợi thế: rổ 12 token gốc giảm 60.6% từ 30/9 đến 29/10 trong khi BTC giảm 6.9%. Token trên Robinhood Chain biến động 10–40% mỗi ngày và có thể mất toàn bộ vốn. Robinhood Markets không phát hành và không bảo trợ các token này. Luôn so khớp toàn bộ địa chỉ contract trước khi giao dịch vì có địa chỉ giả giống phần đầu và đuôi.",
  "lottery_note": [
   "Vé số",
@@ -48,35 +48,139 @@
   "window": "15/09 → 14/10"
  },
  "order": [
+  "prism",
   "hmm",
-  "hmm-new",
+  "shrub",
   "ai-dm",
-  "md-re",
   "amc",
-  "delta",
-  "cc-new",
-  "ubik",
+  "md-re",
   "boner",
-  "good",
-  "ai-new",
+  "delta",
   "hoodrat",
-  "wojak",
+  "cc-new",
+  "good",
+  "hmm-new",
+  "ai-new",
+  "pons-gy",
   "cashcat",
   "robincat",
-  "pons-gy",
-  "zeal",
+  "wojak",
+  "ubik",
   "chump",
-  "kitsu-new",
-  "ai-gy",
-  "hydx",
-  "kitsu",
   "gme",
-  "pons",
   "strategy",
+  "ai-gy",
+  "kitsu-new",
+  "kitsu",
+  "pons",
+  "hydx",
+  "zeal",
   "frong",
   "juggernaut"
  ],
  "signals": [
+  {
+   "id": "prism",
+   "ticker": "PRISM",
+   "sub": "Prism Assets · mới",
+   "group": "gy",
+   "group_label": "Có thể mua",
+   "action": "buy",
+   "action_label": "Mua",
+   "action_text": "Mua 1 lần ở 0.0005209 (giá đóng cửa hôm nay)",
+   "now": true,
+   "waiting": null,
+   "event_only": false,
+   "price": 0.0005208665391,
+   "change_pct": 40.9,
+   "trigger": 0.0005209,
+   "dist_pct": 0,
+   "levels": {
+    "kill": 0.0001302,
+    "cost": 0.0005209,
+    "tp": 0.0010418
+   },
+   "status_text": "Radar micro bật lần đầu ở close 08/12: 0.0005209 (+40.9%), −97.1% từ đỉnh close (0.01815), không in đáy mới, volume $22.9k (×3.3 trung vị 7 ngày), vốn hoá $0.52M. Pool chính PRISM/WETH mở 04/08, thanh khoản $83.9k; close pool 0.0005286 khớp CoinGecko. 7,693 holder, top-10 30.5%. Category DeFi + Robinhood Ecosystem (tính là meme theo luật vũ trụ 25/11). Token này có trong rổ 12 token ban đầu của bạn (01/10). Lệnh ≥ $500 ngày 08/12: mua $6.6k, bán $0; ĐỎ 08/12 (giá tăng khi lệnh lớn 3 phiên mua ròng). LMI 08/12 “Chưa xác nhận” (lệnh mua chưa đủ 24 giờ để đo). Chốt 50% khi close ≥ 0.0010418 (×2); bán hết khi 2 close ≤ 0.0001302. Vé số: chỉ ghi giấy.",
+   "details": [
+    [
+     "Vé số",
+     "Radar micro là kênh khám phá, không tự động được cấp vốn. Kiểm định 02/11 trên 405 meme RH: lần radar bật đầu tiên 0/8 chạm ×1.5 trong 10 phiên, đối chứng 17%."
+    ],
+    [
+     "Kết luận",
+     "MUA ≤ 0.000573 (vùng: close tín hiệu 0.0005209 tới +10%), hiệu lực tới close 11/12; nếu giá vượt vùng thì KHÔNG MUA, chờ về vùng. Giá lúc đăng: 0.0005305 (04:00 UTC 09/12), trong vùng. Lệnh limit, người mới tối đa 2% vốn meme."
+    ],
+    [
+     "Giá vào gợi ý",
+     "Mua ở giá ≤ 0.0005209 (close tín hiệu 08/12). Vùng chấp nhận tới 0.000573 (+10%); cao hơn thì không đuổi, chờ giá về vùng. Người mới: tối đa 2% vốn meme cho vé này."
+    ],
+    [
+     "Kiểm tra 09/12",
+     "prismassets.shop · X @prismassets · pool PRISM/WETH (mở 04/08) $83.9k · 7,693 holder · top-10 30.5%"
+    ]
+   ],
+   "contract": "0x20024e485c0b22b42855589700721b28320a7777",
+   "odds": null,
+   "liquidity": null,
+   "flow": -1,
+   "lmi": {
+    "v": "NC",
+    "label": "Chưa xác nhận",
+    "why": "chưa đủ 24 giờ để đo giá"
+   },
+   "logo": "https://coin-images.coingecko.com/coins/images/102175383/small/IMG_1143.jpeg?1786208540"
+  },
+  {
+   "id": "shrub",
+   "ticker": "SHRUB",
+   "sub": "Lil' Shrub · LOW-CONF · KHÔNG MUA",
+   "group": "gy",
+   "group_label": "Có thể mua",
+   "action": "tp",
+   "action_label": "Chốt lời",
+   "action_text": "Chốt 50% khi giá đóng cửa ≥ 0.009492",
+   "now": false,
+   "waiting": null,
+   "event_only": false,
+   "price": 0.008316677588,
+   "change_pct": 799.3,
+   "trigger": 0.0094925,
+   "dist_pct": 14.14,
+   "levels": {
+    "kill": 0.0004746,
+    "cost": 0.0018985,
+    "tp": 0.003797
+   },
+   "status_text": "Vé giấy LOW-CONFIDENCE. Giá close ngày tín hiệu 07/12: 0.0009248, nhưng trang chỉ có vé lúc khoảng 09:00 UTC 08/12, khi giá pool đã 0.0018985: theo luật 6 (09/12), giá vào của người theo trang là 0.0018985. Close 08/12 0.0083167 = ×4.38 giá vào đó (×8.99 nếu tính từ close tín hiệu, con số không ai mua được). Chốt giấy 50% ở ×2 (0.003797) tại close 08/12; còn 50%. Kế tiếp: chốt 10% ở ×5 (0.0094925, cần +14.1%); bán hết phần còn lại khi 2 close ≤ 0.0004746 hoặc pool rút > 50% thanh khoản. Bài học: tín hiệu bật sau khi token đã pump khoảng ×150 trong ngày, và giữa close tín hiệu và lúc đăng giá có lúc về 0.0000025. Ngày 08/12: holder 432 → 1,420, pool $248k, vốn hoá $8.3M.",
+   "details": [
+    [
+     "Vé số",
+     "Radar micro là kênh khám phá, không tự động được cấp vốn. Kiểm định 02/11 trên 405 meme RH: lần radar bật đầu tiên 0/8 chạm ×1.5 trong 10 phiên, đối chứng 17%."
+    ],
+    [
+     "Kết luận",
+     "KHÔNG MUA. Giá hiện tại (0.0091 lúc 04:00 UTC 09/12) gấp gần 5 lần giá vào của vé; không đuổi. Chỉ theo dõi các mức chốt lời của vé giấy."
+    ],
+    [
+     "Cảnh báo dữ liệu",
+     "Pool chính mở 30/08 nhưng gần như không giao dịch từ 09/11 tới 07/12; CoinGecko thiếu dữ liệu 01/11–06/12 và close 06/12 lấy từ pool chết. 432 holder, top-10 10.7% (kiểm 08/12)."
+    ],
+    [
+     "Kiểm tra 08/12",
+     "lilshrub.fun · X @lilshrub_RH · pool SHRUB/WETH $77k"
+    ]
+   ],
+   "contract": "0x5d9144d2d017386519a7134fcc7f1e4ba22f920c",
+   "odds": null,
+   "liquidity": null,
+   "flow": 0,
+   "lmi": {
+    "v": "NC",
+    "label": "Chưa xác nhận",
+    "why": "mua bán cân bằng"
+   },
+   "logo": "https://coin-images.coingecko.com/coins/images/102176568/small/shrub_400x400.jpg?1788194367"
+  },
   {
    "id": "delta",
    "ticker": "DELTA",
@@ -89,16 +193,16 @@
    "now": false,
    "waiting": null,
    "event_only": false,
-   "price": 0.002400560973,
-   "change_pct": -9.7,
+   "price": 0.002577216903,
+   "change_pct": 7.9,
    "trigger": 0.0063402,
-   "dist_pct": 164.11,
+   "dist_pct": 146.01,
    "levels": {
     "kill": 0.000792525,
     "cost": 0.0031701,
     "tp": 0.0063402
    },
-   "status_text": "Radar micro bật lần đầu ở close 30/11: 0.0031701, −88.5% từ đỉnh close. Close 04/12 0.0024006 (−9.7%), hiện ×0.76; lệnh ≥ $500 mua ròng +$9.0k. Chốt 50% khi close ≥ 0.0063402 (cần +164%); bán hết khi 2 close ≤ 0.000793 (còn cách 67.0%). Vé số: chỉ ghi giấy.",
+   "status_text": "Radar micro bật lần đầu ở close 30/11: 0.0031701, −88.5% từ đỉnh close. Close 08/12 0.0025772 (+7.9%), hiện ×0.81. LMI 08/12 “Chưa xác nhận”. Chốt 50% khi close ≥ 0.0063402 (cần +146%); bán hết khi 2 close ≤ 0.000793 (còn cách 69.2%). Vé số: chỉ ghi giấy.",
    "details": [
     [
      "Vé số",
@@ -132,12 +236,12 @@
    "now": false,
    "waiting": null,
    "event_only": true,
-   "price": 0.001402739629,
-   "change_pct": -19.1,
+   "price": 0.001721080072,
+   "change_pct": 7.9,
    "trigger": null,
    "dist_pct": null,
    "levels": null,
-   "status_text": "Theo dõi từ close 30/11 (luật 01/12: −85% đo từ đỉnh close 0.009941). Close 04/12 0.0014027 (−19.1%), −85.9% từ đỉnh close: ĐÃ QUA mốc vào radar 0.0014911. Close vẫn là đáy mới và volume ×0.73 trung vị 7 ngày, nên chưa đạt mẫu. Vào radar ở close đầu tiên không in đáy mới với volume ≥ 2× trung vị 7 ngày, nếu khi đó vẫn ≤ −85% từ đỉnh close. 16,648 holder, top-10 30.7% (kiểm 30/11).",
+   "status_text": "Theo dõi từ close 30/11 (luật 01/12: −85% đo từ đỉnh close 0.009941). Close 08/12 0.0017211 (+7.9%), −82.7% từ đỉnh close, trên mốc 0.0014911 (cần giảm 13.4%); ĐỎ 08/12. LMI 08/12 “Chưa xác nhận”. Vào radar ở close đầu tiên đủ cả ba: ≤ −85% từ đỉnh close, không in đáy mới, volume ≥ 2× trung vị 7 ngày. 16,648 holder, top-10 30.7% (kiểm 30/11).",
    "details": [
     [
      "Vì sao chỉ theo dõi",
@@ -151,11 +255,11 @@
    "contract": "0x6245e67affa44a23077f0ea7f981a8dc743a0c47",
    "odds": null,
    "liquidity": null,
-   "flow": 0,
+   "flow": -1,
    "lmi": {
-    "v": "DIS",
-    "label": "Phân phối",
-    "why": "bán ròng"
+    "v": "NC",
+    "label": "Chưa xác nhận",
+    "why": "mua ròng chưa xác nhận"
    },
    "logo": null
   },
@@ -171,12 +275,12 @@
    "now": false,
    "waiting": null,
    "event_only": true,
-   "price": 0.001715568954,
-   "change_pct": -10.6,
+   "price": 0.001795149881,
+   "change_pct": -2.3,
    "trigger": null,
    "dist_pct": null,
    "levels": null,
-   "status_text": "Theo dõi từ close 30/11 (luật 01/12: −85% đo từ đỉnh close 0.011889). Close 04/12 0.0017156 (−10.6%), −85.6% từ đỉnh close: ĐÃ QUA mốc vào radar 0.0017834. Close vẫn là đáy mới và volume ×1.16 trung vị 7 ngày, nên chưa đạt mẫu. Vào radar ở close đầu tiên không in đáy mới với volume ≥ 2× trung vị 7 ngày, nếu khi đó vẫn ≤ −85% từ đỉnh close. 20,009 holder, top-10 31.2% (kiểm 30/11).",
+   "status_text": "Theo dõi từ close 30/11 (luật 01/12: −85% đo từ đỉnh close 0.011889). Close 08/12 0.0017951 (−2.3%), −84.9% từ đỉnh close, trên mốc 0.0017834 (cần giảm 0.7%). LMI 08/12 “Phân phối” (07/12 “Tích luỹ có xác nhận”, chấm +1 phiên: −2.3%). 20,009 holder, top-10 31.2% (kiểm 30/11).",
    "details": [
     [
      "Vì sao chỉ theo dõi",
@@ -192,9 +296,9 @@
    "liquidity": null,
    "flow": 0,
    "lmi": {
-    "v": "NC",
-    "label": "Chưa xác nhận",
-    "why": "mua bán cân bằng"
+    "v": "DIS",
+    "label": "Phân phối",
+    "why": "bán ròng"
    },
    "logo": null
   },
@@ -210,16 +314,16 @@
    "now": false,
    "waiting": null,
    "event_only": false,
-   "price": 0.000167130551,
-   "change_pct": -24.7,
+   "price": 0.0001722062867,
+   "change_pct": -13.2,
    "trigger": 0.00089856,
-   "dist_pct": 437.64,
+   "dist_pct": 421.79,
    "levels": {
     "kill": 0.00011232,
     "cost": 0.00044928,
     "tp": 0.00089856
    },
-   "status_text": "Radar micro (vũ trụ mới) bật ở close 25/11: 0.00044928. Close 04/12 0.00016713 (−24.7%), hiện ×0.37. LMI 04/12 “Phân phối”. Chốt 50% khi close ≥ 0.00089856 (cần +438%); bán hết khi 2 close ≤ 0.00011232 (còn cách 32.8%). Vé số: chỉ ghi giấy.",
+   "status_text": "Radar micro (vũ trụ mới) bật ở close 25/11: 0.00044928. Close 08/12 0.00017221 (−13.2%), hiện ×0.38. LMI 08/12 “Chưa xác nhận”. Chốt 50% khi close ≥ 0.00089856 (cần +422%); bán hết khi 2 close ≤ 0.00011232 (còn cách 34.8%). Vé số: chỉ ghi giấy.",
    "details": [
     [
      "Vé số",
@@ -235,9 +339,9 @@
    "liquidity": null,
    "flow": 0,
    "lmi": {
-    "v": "DIS",
-    "label": "Phân phối",
-    "why": "bán ròng"
+    "v": "NC",
+    "label": "Chưa xác nhận",
+    "why": "mua bán cân bằng"
    },
    "logo": null
   },
@@ -253,16 +357,16 @@
    "now": false,
    "waiting": null,
    "event_only": false,
-   "price": 0.0004874225355,
-   "change_pct": -14.2,
+   "price": 0.0004423852659,
+   "change_pct": -15.7,
    "trigger": 0.00164548,
-   "dist_pct": 237.59,
+   "dist_pct": 271.96,
    "levels": {
     "kill": 0.000205685,
     "cost": 0.00082274,
     "tp": 0.00164548
    },
-   "status_text": "Radar micro bật lần đầu ở close 29/11: 0.00082274. Close 04/12 0.00048742 (−14.2%), hiện ×0.59. XANH 03/12 (FL-001) chấm ở close 06/12. LMI 04/12 “Phân phối”. Chốt 50% khi close ≥ 0.00164548 (cần +238%); bán hết khi 2 close ≤ 0.000206 (còn cách 57.8%). Vé số: chỉ ghi giấy.",
+   "status_text": "Radar micro bật lần đầu ở close 29/11: 0.00082274. Close 08/12 0.00044239 (−15.7%), hiện ×0.54. XANH 03/12 (FL-001) đã chấm: −6.1% sau 3 phiên. LMI 08/12 “Phân phối”. Chốt 50% khi close ≥ 0.00164548 (cần +272%); bán hết khi 2 close ≤ 0.000206 (còn cách 53.5%). Vé số: chỉ ghi giấy.",
    "details": [
     [
      "Vé số",
@@ -296,16 +400,16 @@
    "now": false,
    "waiting": null,
    "event_only": false,
-   "price": 0.0002718166219,
-   "change_pct": -22.4,
+   "price": 0.0003427691374,
+   "change_pct": -0.1,
    "trigger": 0.00087124,
-   "dist_pct": 220.52,
+   "dist_pct": 154.18,
    "levels": {
     "kill": 0.000108905,
     "cost": 0.00043562,
     "tp": 0.00087124
    },
-   "status_text": "Radar micro (vũ trụ mới) bật ở close 25/11: 0.00043562. Close 04/12 0.00027182 (−22.4%), hiện ×0.62. XANH 28/11 (FL-001) đã chấm: +15.8% sau 3 phiên. Chốt 50% khi close ≥ 0.00087124 (cần +221%); bán hết khi 2 close ≤ 0.000109 (còn cách 59.9%). Vé số: chỉ ghi giấy.",
+   "status_text": "Radar micro (vũ trụ mới) bật ở close 25/11: 0.00043562. Close 08/12 0.00034277 (−0.1%), hiện ×0.79. LMI 08/12 “Chưa xác nhận”. “Hấp thụ” 06/12 chấm +1 phiên −2.6%. XANH 28/11 đã chấm +15.8%. Chốt 50% khi close ≥ 0.00087124 (cần +154%); bán hết khi 2 close ≤ 0.000109 (còn cách 68.2%). Vé số: chỉ ghi giấy.",
    "details": [
     [
      "Vé số",
@@ -321,9 +425,9 @@
    "liquidity": null,
    "flow": 0,
    "lmi": {
-    "v": "DIS",
-    "label": "Phân phối",
-    "why": "bán ròng"
+    "v": "NC",
+    "label": "Chưa xác nhận",
+    "why": "lệnh lớn quá ít"
    },
    "logo": null
   },
@@ -339,16 +443,16 @@
    "now": false,
    "waiting": null,
    "event_only": false,
-   "price": 0.0002883234357,
-   "change_pct": -19.4,
+   "price": 0.000319957477,
+   "change_pct": -9.7,
    "trigger": 0.00086168,
-   "dist_pct": 198.86,
+   "dist_pct": 169.31,
    "levels": {
     "kill": 0.00010771,
     "cost": 0.00043084,
     "tp": 0.00086168
    },
-   "status_text": "Radar micro bật ở close 25/11: 0.00043084. Close 04/12 0.00028832 (−19.4%), hiện ×0.67. Lệnh ≥ $500 chỉ $2.0k cả hai chiều. Chốt 50% khi close ≥ 0.00086168 (cần +199%); bán hết khi 2 close ≤ 0.00010771 (còn cách 62.6%).",
+   "status_text": "Radar micro bật ở close 25/11: 0.00043084. Close 08/12 0.00031996 (−9.7%), hiện ×0.74. LMI 08/12 “Chưa xác nhận”. Chốt 50% khi close ≥ 0.00086168 (cần +169%); bán hết khi 2 close ≤ 0.00010771 (còn cách 66.3%).",
    "details": [
     [
      "Vé số",
@@ -364,9 +468,9 @@
    "liquidity": null,
    "flow": 0,
    "lmi": {
-    "v": "DIS",
-    "label": "Phân phối",
-    "why": "bán ròng"
+    "v": "NC",
+    "label": "Chưa xác nhận",
+    "why": "mua ròng chưa xác nhận"
    },
    "logo": null
   },
@@ -382,16 +486,16 @@
    "now": false,
    "waiting": null,
    "event_only": false,
-   "price": 0.000280097192,
-   "change_pct": -29.5,
+   "price": 0.0003372953717,
+   "change_pct": 4.6,
    "trigger": 0.00143826,
-   "dist_pct": 413.49,
+   "dist_pct": 326.41,
    "levels": {
     "kill": 0.0001797825,
     "cost": 0.00071913,
     "tp": 0.00143826
    },
-   "status_text": "Radar micro bật ở close 24/11: 0.00071913. Close 04/12 0.0002801 (−29.5%), hiện ×0.39. FL-001 đã chấm: XANH 29/11 +0.2%, XANH 01/12 −45.9% sau 3 phiên (mốc trung vị −36.2%). Bán hết khi 2 close ≤ 0.00018 (còn cách 35.8%). Có token khác cùng tên CHUMP: chỉ dùng contract dưới đây.",
+   "status_text": "Radar micro bật ở close 24/11: 0.00071913. Close 08/12 0.0003373 (+4.6%), hiện ×0.47. FL-001 đã chấm: XANH 29/11 +0.2%, XANH 01/12 −45.9% sau 3 phiên. LMI 08/12 “Chưa xác nhận”. Bán hết khi 2 close ≤ 0.00018 (còn cách 46.7%). Có token khác cùng tên CHUMP: chỉ dùng contract dưới đây.",
    "details": [
     [
      "Vé số",
@@ -429,16 +533,16 @@
    "now": false,
    "waiting": null,
    "event_only": false,
-   "price": 0.001837475448,
-   "change_pct": -39.6,
+   "price": 0.002205666724,
+   "change_pct": -19.3,
    "trigger": 0.0052192,
-   "dist_pct": 184.04,
+   "dist_pct": 136.63,
    "levels": {
     "kill": 0.0006524,
     "cost": 0.0026096,
     "tp": 0.0052192
    },
-   "status_text": "Radar micro bật lần đầu ở close 23/11: 0.0026096. Close 04/12 0.0018375 (−39.6%), hiện ×0.70; lệnh ≥ $500 bán ròng −$69.6k (cá voi bán ròng −$121.7k); đạt lại mẫu radar (đã có sổ). Chốt 50% khi close ≥ 0.005219 (cần +184%); bán hết khi 2 close ≤ 0.000652 (còn cách 64.5%). CẢNH BÁO TOKEN GIẢ: 0xa629…9943 cũng tên “Boner Coin / BONER”. Chỉ dùng contract dưới đây.",
+   "status_text": "Radar micro bật lần đầu ở close 23/11: 0.0026096. Close 08/12 0.0022057 (−19.3%), hiện ×0.85; lệnh ≥ $500 mua $14.7k, bán $41.5k. LMI 08/12 “Chưa xác nhận”. Chốt 50% khi close ≥ 0.005219 (cần +137%); bán hết khi 2 close ≤ 0.000652 (còn cách 70.4%). CẢNH BÁO TOKEN GIẢ: 0xa629…9943 cũng tên “Boner Coin / BONER”. Chỉ dùng contract dưới đây.",
    "details": [
     [
      "Vé số",
@@ -458,9 +562,9 @@
    "liquidity": null,
    "flow": 0,
    "lmi": {
-    "v": "DIS",
-    "label": "Phân phối",
-    "why": "bán ròng"
+    "v": "NC",
+    "label": "Chưa xác nhận",
+    "why": "mua bán cân bằng"
    },
    "logo": "https://coin-images.coingecko.com/coins/images/102176671/small/boner.jpg?1788451067"
   },
@@ -476,16 +580,16 @@
    "now": false,
    "waiting": null,
    "event_only": false,
-   "price": 0.002307666927,
-   "change_pct": -13.6,
+   "price": 0.001660206415,
+   "change_pct": -10,
    "trigger": 0.006358954,
-   "dist_pct": 175.56,
+   "dist_pct": 283.02,
    "levels": {
     "kill": 0.0007948692,
     "cost": 0.003179477,
     "tp": 0.006358954
    },
-   "status_text": "Vị thế giấy đủ 4/4. Giá vốn giấy 0.0031795, hiện ×0.73 (close 04/12 −13.6%). Chốt 50% khi close ≥ 0.006359 (cần +176%); bán hết khi 2 close ≤ 0.000795 (còn cách 65.6%). XANH 26/11 đã chấm: +6.4% sau 3 phiên.",
+   "status_text": "Vị thế giấy đủ 4/4. Giá vốn giấy 0.0031795, hiện ×0.52 (close 08/12 −10.0%). LMI 08/12 “Phân phối”. Chốt 50% khi close ≥ 0.006359 (cần +283%); bán hết khi 2 close ≤ 0.000795 (còn cách 52.1%). XANH 26/11 đã chấm: +6.4% sau 3 phiên.",
    "details": [
     [
      "Kiểm tra 09/11",
@@ -537,16 +641,16 @@
    "now": false,
    "waiting": null,
    "event_only": false,
-   "price": 0.0006660173092,
-   "change_pct": -16.1,
+   "price": 0.0007568276205,
+   "change_pct": -2.3,
    "trigger": 0.00276,
-   "dist_pct": 314.4,
+   "dist_pct": 264.68,
    "levels": {
     "kill": 0.000345,
     "cost": 0.00138,
     "tp": 0.00276
    },
-   "status_text": "Radar micro bật ở close 15/11: 0.00138. Close 04/12 0.00066602 (−16.1%, ×0.48). XANH 01/12 (FL-001) đã chấm: −25.1% sau 3 phiên (mốc trung vị −36.2%). LMI 04/12 “Phân phối”. Mức bán hết 0.000345 còn cách 48.2%.",
+   "status_text": "Radar micro bật ở close 15/11: 0.00138. Close 08/12 0.00075683 (−2.3%, ×0.55). XANH 01/12 đã chấm −25.1%. LMI 08/12 “Chưa xác nhận”. Mức bán hết 0.000345 còn cách 54.4%.",
    "details": [
     [
      "Vé số",
@@ -558,9 +662,9 @@
    "liquidity": null,
    "flow": 0,
    "lmi": {
-    "v": "DIS",
-    "label": "Phân phối",
-    "why": "bán ròng"
+    "v": "NC",
+    "label": "Chưa xác nhận",
+    "why": "mua bán cân bằng"
    },
    "logo": "https://coin-images.coingecko.com/coins/images/102176715/small/IMG_4475.png?1791901838"
   },
@@ -576,16 +680,16 @@
    "now": false,
    "waiting": null,
    "event_only": false,
-   "price": 0.0009562219365,
-   "change_pct": -49.2,
+   "price": 0.001492379191,
+   "change_pct": -2.2,
    "trigger": 0.007104,
-   "dist_pct": 642.92,
+   "dist_pct": 376.02,
    "levels": {
     "kill": 0.0003552,
     "cost": 0.0014208,
     "tp": 0.0028416
    },
-   "status_text": "Đã chốt 50% giấy ở close 30/11 (0.0031491, ×2.22 giá vào 0.0014208). Close 04/12 0.00095622 (−49.2%), phần còn lại ×0.67; cả vé ×1.44. Lệnh ≥ $500 bán ròng −$39.4k. BR-001: +3 phiên ×0.60, nay ×0.30. Kế tiếp: chốt thêm 10% ở ×5 (0.007104, cần +643%); bán hết khi 2 close ≤ 0.000355 (còn cách 62.9%).",
+   "status_text": "Đã chốt 50% giấy ở close 30/11 (0.0031491, ×2.22 giá vào 0.0014208). Close 08/12 0.0014924 (−2.2%), phần còn lại ×1.05; cả vé ×1.63. BR-001: +3 phiên ×0.60, nay ×0.47. Kế tiếp: chốt thêm 10% ở ×5 (0.007104, cần +376%); bán hết khi 2 close ≤ 0.000355 (còn cách 76.2%).",
    "details": [
     [
      "Vé số",
@@ -597,9 +701,9 @@
    "liquidity": null,
    "flow": 0,
    "lmi": {
-    "v": "DIS",
-    "label": "Phân phối",
-    "why": "bán ròng"
+    "v": "NC",
+    "label": "Chưa xác nhận",
+    "why": "mua bán cân bằng"
    },
    "logo": "https://coin-images.coingecko.com/coins/images/102176978/small/strategy.jpg?1789112506"
   },
@@ -615,16 +719,16 @@
    "now": false,
    "waiting": null,
    "event_only": false,
-   "price": 0.01411183994,
-   "change_pct": -22.8,
+   "price": 0.01558660731,
+   "change_pct": -0.4,
    "trigger": 0.0755206,
-   "dist_pct": 435.16,
+   "dist_pct": 384.52,
    "levels": {
     "kill": 0.0094401,
     "cost": 0.0377603,
     "tp": 0.0755206
    },
-   "status_text": "Vị thế giấy đủ 4 lần, giá vốn giấy 0.03776, hiện ×0.37. Close 04/12 −22.8%. Chốt 50% khi close ≥ 0.07552 (cần +435%). Mức bán hết giấy 0.00944 còn cách 33.1%. LMI 04/12 “Phân phối”.",
+   "status_text": "Vị thế giấy đủ 4 lần, giá vốn giấy 0.03776, hiện ×0.41. Close 08/12 −0.4%. Chốt 50% khi close ≥ 0.07552 (cần +385%). Mức bán hết giấy 0.00944 còn cách 39.4%. LMI 08/12 “Phân phối”.",
    "details": [],
    "contract": "0x2e8c31162b855a2ffa90f6f8634643ad6f111e18",
    "odds": {
@@ -667,16 +771,16 @@
    "now": false,
    "waiting": null,
    "event_only": false,
-   "price": 0.08037167246,
-   "change_pct": -26.3,
+   "price": 0.1079504281,
+   "change_pct": -2.2,
    "trigger": 0.3466572,
-   "dist_pct": 331.32,
+   "dist_pct": 221.13,
    "levels": {
     "kill": 0.04333215,
     "cost": 0.1733286,
     "tp": 0.3466572
    },
-   "status_text": "Vị thế giấy đủ 4 lần, giá vốn giấy 0.1733, hiện ×0.46. Chốt 50% khi close ≥ 0.3467 (cần +331%); mức bán hết giấy 0.04333 còn cách 46.1%.",
+   "status_text": "Vị thế giấy đủ 4 lần, giá vốn giấy 0.1733, hiện ×0.62. Close 08/12 −2.2%. Chốt 50% khi close ≥ 0.3467 (cần +221%); mức bán hết giấy 0.04333 còn cách 59.9%.",
    "details": [],
    "contract": "0x39dbed3a2bd333467115de45665cc57f813c4571",
    "odds": {
@@ -701,9 +805,9 @@
    },
    "flow": 0,
    "lmi": {
-    "v": "DIS",
-    "label": "Phân phối",
-    "why": "bán ròng"
+    "v": "NC",
+    "label": "Chưa xác nhận",
+    "why": "mua bán cân bằng"
    },
    "logo": "https://coin-images.coingecko.com/coins/images/102174571/small/jhitvkisdq8fhxvimdkpcw7y3dx5.?1784093932"
   },
@@ -719,16 +823,16 @@
    "now": false,
    "waiting": null,
    "event_only": false,
-   "price": 0.003289956667,
-   "change_pct": -22.5,
+   "price": 0.005759943907,
+   "change_pct": -14.4,
    "trigger": 0.00838936,
-   "dist_pct": 155,
+   "dist_pct": 45.65,
    "levels": {
     "kill": 0.00104867,
     "cost": 0.00419468,
     "tp": 0.00838936
    },
-   "status_text": "Vị thế giấy đủ 4 lần, giá vốn giấy 0.004195, hiện ×0.78 (close 04/12 −22.5%, volume $1.0M; lệnh ≥ 1k bán ròng −$41.1k). Chốt 50% khi close ≥ 0.008389 (cần +155%); mức bán hết 0.001049 còn cách 68.1%.",
+   "status_text": "Vị thế giấy đủ 4 lần, giá vốn giấy 0.004195, hiện ×1.37 (close 08/12 0.00576, −14.4%). Lệnh ≥ $1k 08/12: mua $104.0k, bán $153.1k; giá 24 giờ sau lệnh mua 3 phiên trung bình −35%. Chốt 50% khi close ≥ 0.008389 (cần +45.7%); mức bán hết 0.001049 còn cách 81.8%. LMI 08/12 “Chưa xác nhận”.",
    "details": [],
    "contract": "0x385f4f8ae47651ce5f58f5265395a669f8281e18",
    "odds": {
@@ -771,16 +875,16 @@
    "now": false,
    "waiting": null,
    "event_only": false,
-   "price": 0.0003084437273,
-   "change_pct": -24.1,
+   "price": 0.0003926633855,
+   "change_pct": -5.9,
    "trigger": 0.00168712,
-   "dist_pct": 446.98,
+   "dist_pct": 329.66,
    "levels": {
     "kill": 0.00021089,
     "cost": 0.00084356,
     "tp": 0.00168712
    },
-   "status_text": "Vào 30/10 ở 0.000844, hiện ×0.37 (close 04/12 −24.1%). LMI 04/12 “Phân phối”. Mức bán hết 0.000211 còn cách 31.6%. Sổ A/C đã chốt 29/11: A = C ×0.59.",
+   "status_text": "Vào 30/10 ở 0.000844, hiện ×0.47 (close 08/12 −5.9%). FL-001: XANH 05/12 chấm +19.7% sau 3 phiên (mốc 21 token trung vị +16.0%); XANH 06/12 chấm ở close 09/12. LMI 08/12 “Chưa xác nhận”. Mức bán hết 0.000211 còn cách 46.3%. Sổ A/C đã chốt 29/11: A = C ×0.59.",
    "details": [
     [
      "Vé số",
@@ -810,9 +914,9 @@
    },
    "flow": 0,
    "lmi": {
-    "v": "DIS",
-    "label": "Phân phối",
-    "why": "bán ròng"
+    "v": "NC",
+    "label": "Chưa xác nhận",
+    "why": "mua bán cân bằng"
    },
    "logo": "https://coin-images.coingecko.com/coins/images/102176793/small/logo-512_%281%29.png?1792544829"
   },
@@ -828,16 +932,16 @@
    "now": false,
    "waiting": null,
    "event_only": false,
-   "price": 0.0003201692552,
-   "change_pct": -14,
+   "price": 0.0002555051944,
+   "change_pct": -2.3,
    "trigger": 0.00151,
-   "dist_pct": 371.63,
+   "dist_pct": 490.99,
    "levels": {
     "kill": 0.000189,
     "cost": 0.000754804,
     "tp": 0.00151
    },
-   "status_text": "Vào 29/10 ở 0.000755, hiện ×0.42 (close 04/12 −14.0%). Mức bán hết 0.000189 còn cách 41.0%. LMI 04/12 “Phân phối”. Sổ A/C đã chốt 28/11: A = C ×0.63.",
+   "status_text": "Vào 29/10 ở 0.000755, hiện ×0.34 (close 08/12 −2.3%). Mức bán hết 0.000189 còn cách 26.0%. LMI 08/12 “Phân phối”. Sổ A/C đã chốt 28/11: A = C ×0.63.",
    "details": [
     [
      "Vé số",
@@ -885,16 +989,16 @@
    "now": false,
    "waiting": null,
    "event_only": false,
-   "price": 0.04455643424,
-   "change_pct": -15.3,
+   "price": 0.04549926416,
+   "change_pct": -10.9,
    "trigger": 0.1587518,
-   "dist_pct": 256.29,
+   "dist_pct": 248.91,
    "levels": {
     "kill": 0.019844,
     "cost": 0.0793759,
     "tp": 0.1587518
    },
-   "status_text": "Đủ 4 lần, giá vốn 0.07938, hiện −43.9%. Close 04/12 −15.3%; lệnh ≥ $2k bán ròng −$102.1k. Chốt 50% khi close ≥ 0.15875 (cần +256%). Mức bán hết 0.01984 còn cách 55.5%.",
+   "status_text": "Đủ 4 lần, giá vốn 0.07938, hiện −42.7%. Close 08/12 −10.9%; lệnh ≥ $2k mua $95.7k, bán $103.8k. LMI 08/12 “Hấp thụ” (mua ròng 3 phiên +$54.3k trong khi giá 3 phiên −3.1%). Chốt 50% khi close ≥ 0.15875 (cần +249%). Mức bán hết 0.01984 còn cách 56.4%.",
    "details": [],
    "contract": "0x020bfc650a365f8bb26819deaabf3e21291018b4",
    "odds": {
@@ -919,35 +1023,35 @@
    },
    "flow": 0,
    "lmi": {
-    "v": "DIS",
-    "label": "Phân phối",
-    "why": "bán ròng"
+    "v": "ABS",
+    "label": "Hấp thụ",
+    "why": "mua ròng, giá chưa lên"
    },
    "logo": "https://coin-images.coingecko.com/coins/images/102174280/small/cashcat-logo.jpg?1782922765"
   },
   {
    "id": "hmm",
    "ticker": "HMM",
-   "sub": "2/4",
+   "sub": "3/4",
    "group": "dm",
    "group_label": "Đang nắm",
    "action": "add",
    "action_label": "Mua thêm",
-   "action_text": "Mua thêm khi giá đóng cửa ≤ 0.003331",
+   "action_text": "Mua thêm khi giá đóng cửa ≤ 0.003016",
    "now": false,
-   "waiting": "07/12",
+   "waiting": null,
    "event_only": false,
-   "price": 0.003287310594,
-   "change_pct": -36.2,
-   "trigger": 0.0033313797,
-   "dist_pct": 1.34,
+   "price": 0.003170896092,
+   "change_pct": -10.2,
+   "trigger": 0.0030164026,
+   "dist_pct": -4.87,
    "levels": {
-    "kill": 0.0010410562,
-    "add": 0.0033313797,
-    "cost": 0.0041642247,
-    "tp": 0.0083284493
+    "kill": 0.0009426258,
+    "add": 0.0030164026,
+    "cost": 0.0037705033,
+    "tp": 0.0075410066
    },
-   "status_text": "04/12: khớp mua thêm T2 ở close 0.0032873 (close −36.2%). Giá vốn mới 0.004164, hiện −21.1%. Close đã dưới mức T3 0.0033314 (80% giá vốn mới): T3 sớm nhất ở close 07/12 nếu vẫn ≤ mức. Chốt 50% khi close ≥ 0.008328 (cần +153%); bán hết khi 2 close ≤ 0.001041.",
+   "status_text": "T3 khớp ở close 08/12 (0.0031709). Giá vốn 0.0037705, hiện −15.9%. T4 khi close ≤ 0.0030164 (80% giá vốn; cần giảm 4.9%), sớm nhất close 11/12 (cách lần mua trước ≥ 3 ngày). LMI 08/12 “Phân phối”. Chốt 50% khi close ≥ 0.007541 (cần +138%); bán hết khi 2 close ≤ 0.0009426 (còn cách 70.3%).",
    "details": [],
    "contract": "0x7fe995a80075df3dc8ae11a9b82c7fe4202cd87f",
    "odds": {
@@ -990,16 +1094,16 @@
    "now": false,
    "waiting": null,
    "event_only": false,
-   "price": 0.0002128847218,
-   "change_pct": -5.8,
+   "price": 0.000230917318,
+   "change_pct": 0.3,
    "trigger": 0.00116286,
-   "dist_pct": 446.24,
+   "dist_pct": 403.58,
    "levels": {
     "kill": 0.000145,
     "cost": 0.00058143,
     "tp": 0.00116286
    },
-   "status_text": "Mua 1 lần, giá vốn 0.000581, hiện −63.4% (close 04/12 −5.8%). Kiểm 05/12: pool chính $35.1k, 5,832 holder, top-10 35.6%. Ngưỡng bán hết: pool < $25k hai phiên hoặc holder < 4,830; chưa chạm. Mức giá bán hết 0.000145 còn cách 31.9%.",
+   "status_text": "Mua 1 lần, giá vốn 0.000581, hiện −60.3% (close 08/12 +0.3%). Kiểm 09/12: pool chính $39.8k, 5,821 holder, top-10 34.8%. Ngưỡng bán hết: pool < $25k hai phiên hoặc holder < 4,830; chưa chạm. Mức giá bán hết 0.000145 còn cách 37.2%. LMI 08/12 “Phân phối”.",
    "details": [],
    "contract": "0x8d4dfaaa4198b6486e0293fec914c2b6a821d4dc",
    "odds": {
@@ -1042,16 +1146,16 @@
    "now": false,
    "waiting": null,
    "event_only": false,
-   "price": 0.08037167246,
-   "change_pct": -26.3,
+   "price": 0.1079504281,
+   "change_pct": -2.2,
    "trigger": 0.547176,
-   "dist_pct": 580.81,
+   "dist_pct": 406.88,
    "levels": {
     "kill": 0.0684,
     "cost": 0.2735879,
     "tp": 0.547176
    },
-   "status_text": "Đủ 4/4, giá vốn 0.2736, hiện −70.6%. Close 04/12 −26.3%. Mức bán hết 0.0684 còn cách 14.9%: bán hết khi 2 close liên tiếp ≤ mức.",
+   "status_text": "Đã mua, giá vốn 0.2736, hiện −60.5%. Close 08/12 −2.2%; lệnh ≥ $2k mua $53.0k, bán $113.4k. Mức bán hết 0.0684 còn cách 36.6%: bán hết khi 2 close liên tiếp ≤ mức.",
    "details": [],
    "contract": "0x39dbed3a2bd333467115de45665cc57f813c4571",
    "odds": {
@@ -1076,9 +1180,9 @@
    },
    "flow": 0,
    "lmi": {
-    "v": "DIS",
-    "label": "Phân phối",
-    "why": "bán ròng"
+    "v": "NC",
+    "label": "Chưa xác nhận",
+    "why": "mua bán cân bằng"
    },
    "logo": "https://coin-images.coingecko.com/coins/images/102174571/small/jhitvkisdq8fhxvimdkpcw7y3dx5.?1784093932"
   },
@@ -1094,15 +1198,15 @@
    "now": false,
    "waiting": null,
    "event_only": false,
-   "price": 0.01411183994,
-   "change_pct": -22.8,
+   "price": 0.01558660731,
+   "change_pct": -0.4,
    "trigger": 0.0123132,
-   "dist_pct": -12.75,
+   "dist_pct": -21,
    "levels": {
     "add": 0.0123132,
     "tp": 0.020522
    },
-   "status_text": "Danh mục bán hết AI ở close 21/11 (0.015253). Đỉnh sau thoát 0.020522 (close 30/11); close 04/12 0.014112 (−22.8%). Theo R1, xét vào lại khi close ≤ 0.012313 (giảm 40% từ đỉnh sau thoát, còn cách 12.7%) rồi có close không in đáy mới. Phanh R5 đang bật nên nếu đạt cũng chỉ ghi giấy.",
+   "status_text": "Danh mục bán hết AI ở close 21/11 (0.015253). Đỉnh sau thoát 0.020522 (close 30/11); close 08/12 0.015587 (−0.4%). Theo R1, xét vào lại khi close ≤ 0.012313 (giảm 40% từ đỉnh sau thoát, còn cách 21.0%) rồi có close không in đáy mới. Phanh R5 đang bật nên nếu đạt cũng chỉ ghi giấy.",
    "details": [],
    "contract": "0x2e8c31162b855a2ffa90f6f8634643ad6f111e18",
    "odds": {
@@ -1136,30 +1240,29 @@
   {
    "id": "hmm-new",
    "ticker": "HMM",
-   "sub": "người mới 3/4",
+   "sub": "người mới 4/4",
    "group": "td",
    "group_label": "Theo dõi",
-   "action": "add",
-   "action_label": "Mua thêm",
-   "action_text": "Mua thêm khi giá đóng cửa ≤ 0.003778",
+   "action": "tp",
+   "action_label": "Chốt lời",
+   "action_text": "Chốt 50% khi giá đóng cửa ≥ 0.008709",
    "now": false,
-   "waiting": "07/12",
+   "waiting": null,
    "event_only": false,
-   "price": 0.003287310594,
-   "change_pct": -36.2,
-   "trigger": 0.0037778534,
-   "dist_pct": 14.92,
+   "price": 0.003170896092,
+   "change_pct": -10.2,
+   "trigger": 0.0087087935,
+   "dist_pct": 174.65,
    "levels": {
-    "kill": 0.0011805792,
-    "add": 0.0037778534,
-    "cost": 0.0047223167,
-    "tp": 0.0094446334
+    "kill": 0.0010885992,
+    "cost": 0.0043543967,
+    "tp": 0.0087087935
    },
-   "status_text": "Tín hiệu người mới 09/11 ở 0.00704; lần 2 khớp ở close 12/11 (0.00529); lần 3 khớp ở close 04/12 (0.0032873). Giá vốn 0.004722, hiện ×0.70. Close đã dưới mức lần 4 0.003778 (80% giá vốn mới): lần 4 sớm nhất ở close 07/12 nếu vẫn ≤ mức. Chốt 50% khi close ≥ 0.009445 (cần +187%).",
+   "status_text": "Tín hiệu người mới 09/11 ở 0.00704; lần 2 ở close 12/11 (0.00529); lần 3 ở close 04/12 (0.0032873); lần 4 ở close 07/12 (0.0035295). Đủ 4/4, giá vốn 0.004354, hiện ×0.73. Chốt 50% khi close ≥ 0.008709 (cần +175%); bán hết khi 2 close ≤ 0.001089 (còn cách 65.7%).",
    "details": [
     [
      "Thang người mới",
-     "0.00704 → 0.00529 (12/11) → 0.0032873 (04/12) → ≤ 0.003778"
+     "0.00704 → 0.00529 (12/11) → 0.0032873 (04/12) → 0.0035295 (07/12), đủ 4/4"
     ]
    ],
    "contract": null,
@@ -1203,16 +1306,16 @@
    "now": false,
    "waiting": null,
    "event_only": false,
-   "price": 0.01411183994,
-   "change_pct": -22.8,
+   "price": 0.01558660731,
+   "change_pct": -0.4,
    "trigger": 0.0449078,
-   "dist_pct": 218.23,
+   "dist_pct": 188.12,
    "levels": {
     "kill": 0.005613475,
     "cost": 0.0224539,
     "tp": 0.0449078
    },
-   "status_text": "Tín hiệu người mới 09/11; đủ 4/4 từ close 21/11. Giá vốn 0.022454, hiện ×0.63. Chốt 50% khi close ≥ 0.04491 (cần +218%); bán hết khi 2 close ≤ 0.005613 (còn cách 60.2%).",
+   "status_text": "Tín hiệu người mới 09/11; đủ 4/4 từ close 21/11. Giá vốn 0.022454, hiện ×0.69. Chốt 50% khi close ≥ 0.04491 (cần +188%); bán hết khi 2 close ≤ 0.005613 (còn cách 64.0%).",
    "details": [
     [
      "Thang người mới",
@@ -1260,16 +1363,16 @@
    "now": false,
    "waiting": null,
    "event_only": false,
-   "price": 0.04455643424,
-   "change_pct": -15.3,
+   "price": 0.04549926416,
+   "change_pct": -10.9,
    "trigger": 0.1183395,
-   "dist_pct": 165.59,
+   "dist_pct": 160.09,
    "levels": {
     "kill": 0.01479244,
     "cost": 0.05916976,
     "tp": 0.1183395
    },
-   "status_text": "Tín hiệu người mới 06/11 ở 0.0968; đủ 4/4 từ close 15/11. Giá vốn 0.05917, hiện ×0.75. Chốt 50% khi close ≥ 0.11834 (cần +166%); bán hết khi 2 close ≤ 0.01479 (còn cách 66.8%).",
+   "status_text": "Tín hiệu người mới 06/11 ở 0.0968; đủ 4/4 từ close 15/11. Giá vốn 0.05917, hiện ×0.77. Chốt 50% khi close ≥ 0.11834 (cần +160%); bán hết khi 2 close ≤ 0.01479 (còn cách 67.5%).",
    "details": [
     [
      "Thang người mới",
@@ -1299,9 +1402,9 @@
    },
    "flow": 0,
    "lmi": {
-    "v": "DIS",
-    "label": "Phân phối",
-    "why": "bán ròng"
+    "v": "ABS",
+    "label": "Hấp thụ",
+    "why": "mua ròng, giá chưa lên"
    },
    "logo": "https://coin-images.coingecko.com/coins/images/102174280/small/cashcat-logo.jpg?1782922765"
   },
@@ -1317,16 +1420,16 @@
    "now": false,
    "waiting": null,
    "event_only": false,
-   "price": 0.002481866058,
-   "change_pct": -30.8,
+   "price": 0.003025041547,
+   "change_pct": 3.7,
    "trigger": 0.005711346,
-   "dist_pct": 130.12,
+   "dist_pct": 88.8,
    "levels": {
     "kill": 0.0007139183,
     "cost": 0.002855673,
     "tp": 0.005711346
    },
-   "status_text": "Vị thế GIẤY mở ở close 22/11 (0.0028557) theo R1. TP0 giấy ×1.5 đã chạm ở close 23/11. Close 04/12 0.0024819 (−30.8%), hiện ×0.87; lệnh ≥ $500 bán ròng −$34.6k. XANH 30/11 đã chấm −1.6%. Chốt 50% khi close ≥ 0.005711 (cần +130%); bán hết khi 2 close ≤ 0.000714.",
+   "status_text": "Vị thế GIẤY mở ở close 22/11 (0.0028557) theo R1. TP0 giấy ×1.5 đã chạm ở close 23/11. Close 08/12 0.003025 (+3.7%), hiện ×1.06; ĐỎ 08/12. XANH 30/11 đã chấm −1.6%. LMI 08/12 “Chưa xác nhận”. Chốt 50% khi close ≥ 0.005711 (cần +88.8%); bán hết khi 2 close ≤ 0.000714.",
    "details": [],
    "contract": null,
    "odds": {
@@ -1349,11 +1452,11 @@
     "mcap": 3400000,
     "vol": 1220000
    },
-   "flow": 0,
+   "flow": -1,
    "lmi": {
-    "v": "DIS",
-    "label": "Phân phối",
-    "why": "bán ròng"
+    "v": "NC",
+    "label": "Chưa xác nhận",
+    "why": "mua ròng chưa xác nhận"
    },
    "logo": "https://coin-images.coingecko.com/coins/images/102176663/small/bvw8hqnmvgvs61nw2h4et0zj00jx.?1788422151"
   },
@@ -1369,16 +1472,16 @@
    "now": false,
    "waiting": null,
    "event_only": false,
-   "price": 0.0002128847218,
-   "change_pct": -5.8,
+   "price": 0.000230917318,
+   "change_pct": 0.3,
    "trigger": 0.0011250454,
-   "dist_pct": 428.48,
+   "dist_pct": 387.21,
    "levels": {
     "kill": 0.000140631,
     "cost": 0.0005625227,
     "tp": 0.0011250454
    },
-   "status_text": "Tín hiệu radar micro 04/11 ở 0.000563 (vé số), hiện ×0.38.",
+   "status_text": "Tín hiệu radar micro 04/11 ở 0.000563 (vé số), hiện ×0.41.",
    "details": [
     [
      "Vé số",
@@ -1418,7 +1521,7 @@
  "btc": {
   "level": 3,
   "level_label": "Báo động",
-  "price": 45506.03,
+  "price": 47332.87,
   "levels": {
    "alarm": 74951.01,
    "neutral": 76206.11,
@@ -1428,24 +1531,8 @@
    "up": "0/2",
    "down": "2/2"
   },
-  "beta": "1.25",
+  "beta": "1.21",
   "closes": [
-   [
-    "15/11",
-    65355.7
-   ],
-   [
-    "16/11",
-    64877.72
-   ],
-   [
-    "17/11",
-    64946.68
-   ],
-   [
-    "18/11",
-    63068.04
-   ],
    [
     "19/11",
     61986.19
@@ -1496,7 +1583,7 @@
    ],
    [
     "01/12",
-    59699.05
+    59696.61
    ],
    [
     "02/12",
@@ -1508,40 +1595,53 @@
    ],
    [
     "04/12",
-    45506.03
+    45493.85
+   ],
+   [
+    "05/12",
+    43085.14
+   ],
+   [
+    "06/12",
+    46428.83
+   ],
+   [
+    "07/12",
+    47430.38
+   ],
+   [
+    "08/12",
+    47332.87
    ]
   ],
   "why": [
-   "04/12 BTC đóng $45,506.03 (−13.91%): ngày sốc giảm thứ hai liên tiếp (−4.79σ20, volume 2.42×, biên độ 3.41 ATR, close ở 31% biên độ). Hai phiên −22.79%, −46.3% so với close 03/10. Close thấp nhất lưu trữ; giá dưới đáy 15/09 ($74,951) 39.3%",
-   "Báo cáo S148: SCL-B010 đã chốt TIẾP DIỄN (2/2 close CLEAN 03/12 và 04/12): pha markdown được xác nhận. ZONE_BTC_0016 bị vô hiệu 2/2; vùng $53,955–$54,865 nay là cung (Z0017). Cầu mới Z0018 ở $39,519–$39,852 (đáy tháng 1/2024), cách −12.4%",
-   "Mốc mới SCL-B011 (tới close 18/12, theo base lịch sử, không điều chỉnh): tiếp diễn = 2 close < $41,785.92 (−8.2%) .19; lấy lại = 2 close ≥ $53,955.11 (+18.6%) .07; không bên nào .69",
-   "Hai nến 03–04/12 có dáng selling climax hai phiên nhưng chỉ là mục theo dõi, không có trọng số cho tới khi có nhịp hồi tự động. WAIT, rủi ro HIGH, aggressiveness 2/10, dự trữ 75%. ATR(14) 8.74%: một ngày bình thường nay là ±4%",
-   "Quay lại Rủi ro cần 2 close liên tiếp ≥ $74,951 (+64.7%). Lên Trung lập cần 2 close ≥ $76,206 (+67.5%). Read B′ vô hiệu khi 2 close ≥ $80,255.76 (+76.4%)",
-   "Close 01/12 bị Crypto.com sửa ngược về $59,699.05 (đã sửa ở S147): nến này nay UNSTABLE vĩnh viễn. Close 03/12 được CoinGecko đối chiếu (+0.048%, khớp); close 04/12 còn một nguồn. Sổ lệnh bid 54.2%, sổ mỏng và rộng hơn. Funding, OI, thanh lý: không lấy được (phiên thứ 71). Nguyên nhân cú giảm 03–04/12: chưa có nguồn, không gán",
-   "Hệ số danh mục/BTC tính lại: trên 11 ngày BTC giảm ≥ 2% từ 24/10 (trong lịch sử giá trị danh mục), trung vị tỷ lệ % giảm danh mục / % giảm BTC là ×1.25. Số ×2.4 cũ là trung vị của 4 ngày đầu (29/10, 05/11, 10/11, 12/11) và không được cập nhật từ đó. Gần đây danh mục giảm ít hơn BTC (03/12 ×0.53, 04/12 ×0.64)",
-   "Mức “quay lại Rủi ro” của lớp phủ vẫn là $74,951. Đề xuất đổi sang mốc cấu trúc (nay là SCL-B011: $41,786 / $53,955) vẫn chờ bạn quyết"
+   "08/12 BTC đóng $47,332.87 (−0.21%): nhịp hồi dừng lại, đỉnh thấp hơn ($48,176.61), đáy cao hơn ($46,198.77), volume 0.55× (thấp nhất từ 02/12), đúng ngày đầu của FOMC. Không phải ngày sốc. Giá dưới đáy 15/09 ($74,951) 36.8%",
+   "Báo cáo S152: AR-BTC-001 được đánh dấu ở close 08/12 (close đầu tiên thấp hơn close trước) theo định nghĩa U16-BTC. Đáy SC $40,811.30. Theo đúng chữ định nghĩa, đỉnh AR là $53,638.36: đây là đỉnh của chính nến SC 04/12, trước cú sập. Đỉnh sau nến SC là $48,774.26 (07/12). S151 ghi “đỉnh AR ứng viên $48,774.26” là chưa theo định nghĩa: S152 đính chính và mở referral #27. Chỉ theo dõi, không có trọng số",
+   "Markdown vẫn là kịch bản chính; Phase A là kịch bản thay thế. SCL-B011 (tới 18/12): tiếp diễn 0/2 (cần 2 close < $41,785.92, cách −11.7%), lấy lại 0/2 (≥ $53,955.11, cách +14.0%), không bên nào .69. Z0017 (cung) và Z0018 (cầu) chưa bị chạm",
+   "Dữ liệu: nến 04/12 lại đổi về $45,493.85 (lần ba), nến 01/12 về $59,696.61 (lần năm); cả hai UNSTABLE, dao động giữa hai giá trị, referral #26 chờ chọn giá trị chuẩn. Close 07/12 khớp CoinGecko (−0.026%)",
+   "Sổ lệnh cân bằng (bid 53.9%). Dữ liệu đòn bẩy vẫn tối (phiên thứ 75). WAIT, rủi ro HIGH, aggressiveness 2/10. ATR(14) 8.25%",
+   "Quay lại Rủi ro cần 2 close liên tiếp ≥ $74,951 (+58.3%). Lên Trung lập cần 2 close ≥ $76,206 (+61.0%). Read B′ vô hiệu khi 2 close ≥ $80,255.76 (+69.6%)",
+   "Sự kiện vĩ mô: quyết định FOMC ngày 09/12 (nằm trong close 09/12), CPI tháng 11 ngày 10/12. ETF theo ngày từ 02/12 chưa lấy được",
+   "Hệ số chỉ tính trên ngày BTC giảm ≥ 2%: vẫn ×1.21 (12 ngày)",
+   "Mức “quay lại Rủi ro” của lớp phủ vẫn là $74,951. Đề xuất đổi sang mốc cấu trúc (SCL-B011: $41,786 / $53,955) vẫn chờ bạn quyết"
   ],
-  "source": "Crypto.com close 04/12; cấu trúc theo báo cáo BTC S148 (05/12, CRE v3.2, engine kết nối)"
+  "source": "Crypto.com close 08/12; cấu trúc theo báo cáo BTC S152 (09/12, CRE v3.2, engine kết nối)"
  },
  "flow": {
-  "lmi_asof": "04/12",
+  "lmi_asof": "08/12",
   "days": 90,
-  "first_day": "06/09",
-  "last_day": "04/12",
+  "first_day": "10/09",
+  "last_day": "08/12",
   "basket": [
    {
     "ticker": "PONS",
     "flow": 0,
     "lmi": {
-     "v": "DIS",
-     "label": "Phân phối",
-     "why": "bán ròng"
+     "v": "NC",
+     "label": "Chưa xác nhận",
+     "why": "mua bán cân bằng"
     },
     "closes": [
-     0.8464,
-     0.7206,
-     0.7854,
-     0.6793,
      0.5663,
      0.5863,
      0.5985,
@@ -1627,13 +1727,13 @@
      0.1156,
      0.1221,
      0.1091,
-     0.08037
+     0.08037,
+     0.08446,
+     0.09342,
+     0.1104,
+     0.108
     ],
     "mfi": [
-     100,
-     86,
-     88,
-     80,
      74,
      76,
      76,
@@ -1719,35 +1819,15 @@
      66,
      71,
      61,
-     60
+     60,
+     60,
+     60,
+     62,
+     65
     ],
     "large_min_usd": 10000,
     "whale_min_usd": 10000,
     "money_k": [
-     [
-      12817.7,
-      18353.7,
-      9416.2,
-      14921.1
-     ],
-     [
-      9231.3,
-      12901.8,
-      6456,
-      10111.6
-     ],
-     [
-      8901.4,
-      9943.4,
-      5937.1,
-      6988.6
-     ],
-     [
-      4996.9,
-      9806.7,
-      3244.9,
-      8064
-     ],
      [
       7085.3,
       9066.8,
@@ -2263,6 +2343,30 @@
       11.1,
       0,
       11.1
+     ],
+     [
+      63.7,
+      39.6,
+      63.7,
+      39.6
+     ],
+     [
+      10.8,
+      10.4,
+      10.8,
+      10.4
+     ],
+     [
+      12.1,
+      12,
+      12.1,
+      12
+     ],
+     [
+      0,
+      11.1,
+      0,
+      11.1
      ]
     ],
     "partial_days": [],
@@ -2280,10 +2384,6 @@
      0,
      0,
      0,
-     0,
-     0,
-     0,
-     0,
      -1,
      0,
      0,
@@ -2357,83 +2457,83 @@
      0,
      0,
      0,
+     0,
+     0,
+     -1,
+     -1,
      0
     ],
     "whale_marks": {
      "30": [
       [
-       85,
+       81,
        -49.7
       ],
       [
-       84,
+       80,
        28.9
       ],
       [
-       76,
+       72,
        74.2
       ],
       [
-       63,
-       -206.4
+       86,
+       24.1
       ],
       [
-       77,
+       73,
        -44.9
       ],
       [
-       88,
+       84,
        -23.6
       ]
      ],
      "90": [
       [
-       85,
+       81,
        -49.7
       ],
       [
-       84,
+       80,
        28.9
       ],
       [
-       76,
+       72,
        74.2
       ],
       [
-       63,
+       59,
        -206.4
       ],
       [
-       52,
+       86,
+       24.1
+      ],
+      [
+       48,
        -208.1
       ],
       [
-       77,
+       73,
        -44.9
       ],
       [
-       42,
+       38,
        -693
       ],
       [
-       88,
+       84,
        -23.6
       ],
       [
-       87,
+       83,
        -21.8
-      ],
-      [
-       68,
-       -71.7
       ]
      ]
     },
     "lmi_days": [
-     "ABS",
-     "GEN",
-     "ABS",
-     "ABS",
      "DIS",
      "DIS",
      "DIS",
@@ -2460,63 +2560,49 @@
      "NC",
      "DIS",
      "DIS",
-     "DIS"
+     "DIS",
+     "NC",
+     "NC",
+     "NC",
+     "NC"
     ],
     "lmi_metrics": {
-     "gross": 56.5,
-     "net": -56.5,
-     "nr": -1,
-     "n": 4,
-     "r1": null,
-     "r4": null,
-     "r24": null,
-     "cov": 0,
-     "hold": null,
-     "buyers": 0,
-     "sellers": 4,
+     "gross": 56.4,
+     "net": -10.6,
+     "nr": -0.188,
+     "n": 5,
+     "r1": -0.019,
+     "r4": 0.057,
+     "r24": 0.071,
+     "cov": 1,
+     "hold": 1,
+     "buyers": 2,
+     "sellers": 3,
      "repeat": 0,
-     "top3": 0,
-     "dp": -0.304,
-     "mm_wallets": 4,
-     "mm_share": 0.08,
-     "dup_share": 0.099
+     "top3": 1,
+     "dp": 0.278,
+     "mm_wallets": 1,
+     "mm_share": 0.03,
+     "dup_share": 0.075
     },
     "whales_top": [
      [
       "0x3cfa…8295",
-      55.8,
-      55.8,
+      67.1,
+      67.1,
       0,
-      0.09522,
-      5,
+      0.09208,
+      6,
       0
      ],
      [
-      "0xcc4b…7a1a",
-      41,
-      41,
-      0,
-      0.1906,
-      1,
-      1
-     ],
-     [
-      "0xc007…5105",
-      39.8,
-      66.2,
-      26.3,
-      0.1813,
-      6,
-      1
-     ],
-     [
-      "0x0ec4…038f",
+      "0xacb1…61dd",
       32.4,
       32.4,
       0,
-      0.1925,
-      1,
-      1
+      0.0815,
+      2,
+      0
      ],
      [
       "0x5c08…fdb1",
@@ -2526,18 +2612,27 @@
       0.09751,
       1,
       0
+     ],
+     [
+      "0x330a…4819",
+      31.6,
+      31.6,
+      0,
+      0.1142,
+      2,
+      0
+     ],
+     [
+      "0x6293…92f6",
+      30.7,
+      30.7,
+      0,
+      0.1228,
+      2,
+      0
      ]
     ],
     "whales_bot": [
-     [
-      "0x3244…54fb",
-      -123,
-      0,
-      123,
-      0,
-      8,
-      0
-     ],
      [
       "0x0a06…52c3",
       -97.4,
@@ -2573,6 +2668,15 @@
       0,
       2,
       0
+     ],
+     [
+      "0x352b…db8c",
+      -34,
+      0,
+      34,
+      0,
+      2,
+      0
      ]
     ]
    },
@@ -2580,15 +2684,11 @@
     "ticker": "CASHCAT",
     "flow": 0,
     "lmi": {
-     "v": "DIS",
-     "label": "Phân phối",
-     "why": "bán ròng"
+     "v": "ABS",
+     "label": "Hấp thụ",
+     "why": "mua ròng, giá chưa lên"
     },
     "closes": [
-     0.2244,
-     0.1941,
-     0.1861,
-     0.1675,
      0.1634,
      0.1689,
      0.1715,
@@ -2674,13 +2774,13 @@
      0.05392,
      0.05951,
      0.05258,
-     0.04456
+     0.04456,
+     0.04695,
+     0.04732,
+     0.05107,
+     0.0455
     ],
     "mfi": [
-     69,
-     64,
-     59,
-     52,
      47,
      52,
      51,
@@ -2766,35 +2866,15 @@
      68,
      73,
      68,
-     69
+     69,
+     71,
+     70,
+     73,
+     73
     ],
     "large_min_usd": 10000,
     "whale_min_usd": 10000,
     "money_k": [
-     [
-      3354.7,
-      5037.6,
-      2336,
-      4007.7
-     ],
-     [
-      1221.9,
-      2333.3,
-      893.8,
-      2004.1
-     ],
-     [
-      3115.8,
-      2443.5,
-      2083.5,
-      1393.9
-     ],
-     [
-      3694.7,
-      3935.6,
-      2226.1,
-      2472.1
-     ],
      [
       1632.5,
       2013.3,
@@ -3310,6 +3390,30 @@
       145.5,
       131.5,
       145.5
+     ],
+     [
+      58.2,
+      57.7,
+      45.3,
+      43.5
+     ],
+     [
+      36.5,
+      10.4,
+      24.1,
+      0
+     ],
+     [
+      47,
+      40.9,
+      47,
+      40.9
+     ],
+     [
+      10.9,
+      12.2,
+      10.9,
+      12.2
      ]
     ],
     "partial_days": [],
@@ -3322,10 +3426,6 @@
      0,
      0,
      0,
-     0,
-     0,
-     0,
-     0,
      -1,
      -1,
      0,
@@ -3404,74 +3504,78 @@
      0,
      0,
      0,
+     0,
+     0,
+     -1,
+     -1,
      0
     ],
     "whale_marks": {
      "30": [
       [
-       88,
+       84,
        -238.9
       ],
       [
-       60,
-       -403.1
-      ],
-      [
-       85,
+       81,
        -48.3
       ],
       [
-       65,
+       61,
        -165.5
       ],
       [
-       86,
+       82,
        36.8
       ],
       [
-       62,
-       -151.6
+       64,
+       -135.1
+      ],
+      [
+       78,
+       43.6
       ]
      ],
      "90": [
       [
-       88,
+       84,
        -238.9
       ],
       [
-       52,
+       48,
        301.8
       ],
       [
-       57,
+       53,
        260.6
       ],
       [
-       56,
+       52,
        236
       ],
       [
-       53,
+       49,
        221.8
       ],
       [
-       60,
+       56,
        -403.1
       ],
       [
-       58,
+       54,
        156.6
       ],
       [
-       14,
+       10,
        -1883.8
       ],
       [
-       59,
+       55,
        -138
       ],
       [
-       85,
+       81,
        -48.3
       ]
      ]
@@ -3482,10 +3586,6 @@
      "NC",
      "NC",
      "NC",
-     "NC",
-     "NC",
-     "NC",
-     "NC",
      "DIS",
      "DIS",
      "DIS",
@@ -3507,24 +3607,28 @@
      "NC",
      "NC",
      "NC",
-     "DIS"
+     "DIS",
+     "DIS",
+     "NC",
+     "NC",
+     "ABS"
     ],
     "lmi_metrics": {
-     "gross": 1291.6,
-     "net": -262.7,
-     "nr": -0.203,
-     "n": 69,
-     "r1": -0.023,
-     "r4": -0.041,
-     "r24": -0.104,
-     "cov": 0.74,
-     "hold": 0.083,
-     "buyers": 22,
-     "sellers": 26,
-     "repeat": 2,
-     "top3": 0.284,
-     "dp": -0.174,
-     "mm_wallets": 11,
+     "gross": 98.8,
+     "net": 54.3,
+     "nr": 0.549,
+     "n": 8,
+     "r1": 0.005,
+     "r4": 0.008,
+     "r24": 0.012,
+     "cov": 0.86,
+     "hold": 0.522,
+     "buyers": 5,
+     "sellers": 1,
+     "repeat": 1,
+     "top3": 0.651,
+     "dp": -0.031,
+     "mm_wallets": 8,
      "mm_share": 0.14,
      "dup_share": 0.042
     },
@@ -3557,22 +3661,22 @@
       0
      ],
      [
-      "0x6937…7ef5",
-      87.1,
-      87.1,
+      "0x824a…b465",
+      68.3,
+      68.3,
       0,
-      0.08699,
+      0.04512,
       3,
-      1
+      0
      ],
      [
-      "0xd949…e607",
-      83.8,
-      83.8,
+      "0xe6fc…2d85",
+      54.6,
+      54.6,
       0,
-      0.07366,
-      5,
-      1
+      0.04439,
+      4,
+      0
      ]
     ],
     "whales_bot": [
@@ -3595,15 +3699,6 @@
       1
      ],
      [
-      "0x059d…7b11",
-      -107.6,
-      0,
-      107.6,
-      0,
-      4,
-      1
-     ],
-     [
       "0x55bb…6448",
       -98.3,
       0,
@@ -3613,13 +3708,22 @@
       0
      ],
      [
-      "0xdcee…6d25",
-      -98.1,
-      17.4,
-      115.5,
-      0.0951,
-      8,
-      1
+      "0x502b…f27f",
+      -97.3,
+      0,
+      97.3,
+      0,
+      3,
+      0
+     ],
+     [
+      "0x09ae…6660",
+      -67.1,
+      0,
+      67.1,
+      0,
+      4,
+      0
      ]
     ]
    },
@@ -3632,10 +3736,6 @@
      "why": "bán ròng"
     },
     "closes": [
-     0.01605,
-     0.01289,
-     0.01203,
-     0.009585,
      0.01044,
      0.01206,
      0.009924,
@@ -3721,13 +3821,13 @@
      0.005907,
      0.005905,
      0.005152,
-     0.003287
+     0.003287,
+     0.00258,
+     0.003369,
+     0.003529,
+     0.003171
     ],
     "mfi": [
-     50,
-     46,
-     42,
-     37,
      38,
      41,
      32,
@@ -3813,35 +3913,15 @@
      38,
      39,
      40,
-     41
+     41,
+     34,
+     32,
+     38,
+     39
     ],
     "large_min_usd": 1000,
     "whale_min_usd": 3000,
     "money_k": [
-     [
-      317.5,
-      510.8,
-      169.2,
-      322.9
-     ],
-     [
-      299,
-      389.8,
-      171.9,
-      231.7
-     ],
-     [
-      242.9,
-      263.7,
-      127.6,
-      151.9
-     ],
-     [
-      292,
-      369.2,
-      141.9,
-      184.3
-     ],
      [
       336.9,
       352.8,
@@ -4357,6 +4437,30 @@
       42,
       5.1,
       30.1
+     ],
+     [
+      84.2,
+      121.1,
+      39.4,
+      80.3
+     ],
+     [
+      7.7,
+      10,
+      4.9,
+      0
+     ],
+     [
+      14.4,
+      17.1,
+      3.1,
+      7.8
+     ],
+     [
+      6.5,
+      11,
+      3.3,
+      0
      ]
     ],
     "partial_days": [],
@@ -4368,10 +4472,6 @@
      0,
      0,
      1,
-     0,
-     0,
-     0,
-     1,
      -1,
      0,
      -1,
@@ -4448,6 +4548,10 @@
      0,
      0,
      -1,
+     0,
+     0,
+     0,
+     0,
      0,
      0,
      0,
@@ -4456,79 +4560,75 @@
     "whale_marks": {
      "30": [
       [
-       61,
-       77.2
+       86,
+       -40.9
       ],
       [
-       62,
-       -70.2
-      ],
-      [
-       63,
-       -58.4
-      ],
-      [
-       89,
+       85,
        -25
       ],
       [
-       65,
+       61,
        -26.1
       ],
       [
-       64,
+       60,
        20
+      ],
+      [
+       64,
+       -15.7
+      ],
+      [
+       78,
+       -18.3
       ]
      ],
      "90": [
       [
-       61,
+       57,
        77.2
       ],
       [
-       62,
+       58,
        -70.2
       ],
       [
-       63,
+       59,
        -58.4
       ],
       [
-       89,
+       86,
+       -40.9
+      ],
+      [
+       85,
        -25
       ],
       [
-       53,
+       49,
        -30.5
       ],
       [
-       65,
+       61,
        -26.1
       ],
       [
-       64,
+       60,
        20
       ],
       [
-       54,
+       50,
        -20.6
       ],
       [
-       68,
+       64,
        -15.7
-      ],
-      [
-       82,
-       -18.3
       ]
      ]
     },
     "lmi_days": [
      "NC",
-     "NC",
-     "NC",
-     "NC",
-     "NC",
      "DIS",
      "DIS",
      "DIS",
@@ -4554,101 +4654,96 @@
      "NC",
      "NC",
      "DIS",
+     "DIS",
+     "DIS",
+     "DIS",
+     "NC",
      "DIS"
     ],
     "lmi_metrics": {
-     "gross": 112.2,
-     "net": -53.6,
-     "nr": -0.477,
-     "n": 55,
-     "r1": 0.007,
-     "r4": -0.045,
-     "r24": -0.15,
-     "cov": 0.74,
-     "hold": 0,
-     "buyers": 13,
-     "sellers": 27,
-     "repeat": 1,
-     "top3": 0.414,
-     "dp": -0.443,
-     "mm_wallets": 24,
-     "mm_share": 0.36,
-     "dup_share": 0.015
+     "gross": 51.1,
+     "net": -14.8,
+     "nr": -0.29,
+     "n": 32,
+     "r1": -0.017,
+     "r4": -0.004,
+     "r24": 0.023,
+     "cov": 0.83,
+     "hold": 0.375,
+     "buyers": 9,
+     "sellers": 14,
+     "repeat": 5,
+     "top3": 0.474,
+     "dp": 0.229,
+     "mm_wallets": 20,
+     "mm_share": 0.33,
+     "dup_share": 0.005
     },
     "whales_top": [
      [
-      "0x2bb2…fbd1",
-      19.5,
-      19.5,
-      0,
-      0.007759,
-      9,
-      1
-     ],
-     [
-      "0x9bc4…1083",
-      19,
-      19,
-      0,
-      0.008736,
-      7,
-      1
-     ],
-     [
-      "0xe125…4fab",
-      17.2,
-      44.1,
-      26.9,
-      0.01348,
-      8,
-      0
-     ],
-     [
-      "0xd782…0db8",
-      15.2,
-      15.2,
-      0,
-      0.00722,
-      8,
-      1
-     ],
-     [
       "0x4381…2646",
-      14.6,
-      14.6,
+      14.5,
+      14.5,
       0,
-      0.007502,
+      0.005487,
+      8,
+      1
+     ],
+     [
+      "0x728f…f500",
+      13,
+      13,
+      0,
+      0.005731,
       7,
       1
+     ],
+     [
+      "0x290e…1eb0",
+      12.1,
+      12.1,
+      0,
+      0.005948,
+      7,
+      1
+     ],
+     [
+      "0x331d…2466",
+      11.9,
+      11.9,
+      0,
+      0.00462,
+      5,
+      1
+     ],
+     [
+      "0xf736…e82c",
+      10.3,
+      10.3,
+      0,
+      0.005958,
+      6,
+      0
      ]
     ],
     "whales_bot": [
      [
-      "0xc007…5105",
-      -55.5,
-      1.8,
-      57.3,
-      0.008957,
-      24,
+      "0x9fe3…754f",
+      -28.7,
+      4.1,
+      32.7,
+      0.002264,
+      16,
       1
      ],
      [
-      "0x4337…a5e0",
-      -20.8,
+      "0x26d2…5f9e",
+      -19.3,
       0,
-      20.8,
+      19.3,
       0,
       7,
       1
-     ],
-     [
-      "0xf059…9dec",
-      -16.2,
-      0,
-      16.2,
-      0,
-      5,
-      0
      ],
      [
       "0xb0a5…793d",
@@ -4660,10 +4755,19 @@
       0
      ],
      [
-      "0x1d53…c613",
-      -12.8,
+      "0x86be…d731",
+      -10.9,
       0,
-      12.8,
+      10.9,
+      0,
+      4,
+      1
+     ],
+     [
+      "0x4337…9a74",
+      -10.9,
+      0,
+      10.9,
       0,
       4,
       1
@@ -4679,10 +4783,6 @@
      "why": "bán ròng"
     },
     "closes": [
-     0.00148,
-     0.001104,
-     0.001149,
-     0.001011,
      0.00137,
      0.00153,
      0.001825,
@@ -4768,13 +4868,13 @@
      0.0003808,
      0.0003447,
      0.0002259,
-     0.0002129
+     0.0002129,
+     0.0001676,
+     0.0002357,
+     0.0002302,
+     0.0002309
     ],
     "mfi": [
-     72,
-     69,
-     66,
-     52,
      47,
      54,
      64,
@@ -4860,35 +4960,15 @@
      64,
      51,
      31,
-     30
+     30,
+     28,
+     38,
+     36,
+     36
     ],
     "large_min_usd": 200,
     "whale_min_usd": 1000,
     "money_k": [
-     [
-      50.9,
-      56.4,
-      23.6,
-      31.5
-     ],
-     [
-      28.9,
-      42.1,
-      7,
-      23.7
-     ],
-     [
-      28.3,
-      24.6,
-      18.5,
-      13.3
-     ],
-     [
-      24.3,
-      27.2,
-      14.3,
-      14.1
-     ],
      [
       178.7,
       159.5,
@@ -5404,6 +5484,30 @@
       0.4,
       0,
       0
+     ],
+     [
+      1.1,
+      3.4,
+      0,
+      0
+     ],
+     [
+      0.3,
+      1.3,
+      0,
+      1.1
+     ],
+     [
+      0,
+      0.2,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0
      ]
     ],
     "partial_days": [],
@@ -5412,10 +5516,6 @@
      0,
      0,
      0,
-     0,
-     -1,
-     -1,
-     -1,
      0,
      0,
      0,
@@ -5498,75 +5598,71 @@
      -1,
      0,
      0,
+     0,
+     0,
+     0,
+     0,
      0
     ],
     "whale_marks": {
      "30": [
       [
-       88,
+       84,
        -6
       ],
       [
-       80,
+       76,
        3.3
       ],
       [
-       63,
-       -4.4
-      ],
-      [
-       64,
+       60,
        -4
       ]
      ],
      "90": [
       [
-       88,
+       84,
        -6
       ],
       [
-       80,
+       76,
        3.3
       ],
       [
-       45,
+       41,
        -11
       ],
       [
-       48,
+       44,
        8.3
       ],
       [
-       63,
+       59,
        -4.4
       ],
       [
-       53,
+       49,
        -7.3
       ],
       [
-       30,
+       26,
        -7.4
       ],
       [
-       50,
+       46,
        -5.8
       ],
       [
-       51,
+       47,
        5.8
       ],
       [
-       64,
+       60,
        -4
       ]
      ]
     },
     "lmi_days": [
-     "NC",
-     "NC",
-     "NC",
-     "NC",
      "DIS",
      "DIS",
      "DIS",
@@ -5592,26 +5688,30 @@
      "NC",
      "NC",
      "NC",
+     "DIS",
+     "DIS",
+     "DIS",
+     "DIS",
      "DIS",
      "DIS"
     ],
     "lmi_metrics": {
-     "gross": 16.9,
-     "net": -6.6,
-     "nr": -0.389,
-     "n": 22,
-     "r1": 0.04,
-     "r4": -0.017,
-     "r24": 0.108,
-     "cov": 0.68,
-     "hold": 0.93,
-     "buyers": 6,
-     "sellers": 7,
-     "repeat": 2,
-     "top3": 0.702,
-     "dp": -0.441,
-     "mm_wallets": 7,
-     "mm_share": 0.12,
+     "gross": 1.8,
+     "net": -1.3,
+     "nr": -0.721,
+     "n": 5,
+     "r1": -0.045,
+     "r4": -0.074,
+     "r24": -0.09,
+     "cov": 1,
+     "hold": 0,
+     "buyers": 1,
+     "sellers": 3,
+     "repeat": 0,
+     "top3": 1,
+     "dp": 0.378,
+     "mm_wallets": 5,
+     "mm_share": 0.14,
      "dup_share": 0
     },
     "whales_top": [
@@ -5626,11 +5726,11 @@
      ],
      [
       "0xeeab…24a3",
-      2.2,
-      2.2,
+      2.5,
+      2.5,
       0,
-      0.000281,
-      4,
+      0.0002624,
+      5,
       0
      ],
      [
@@ -5643,41 +5743,41 @@
       0
      ],
      [
-      "0xf9c8…869e",
-      1.8,
-      1.8,
+      "0x370a…12cf",
+      1.5,
+      1.5,
       0,
-      0.0006131,
+      0.0003395,
       1,
-      0
+      1
      ],
      [
-      "0xb428…ad75",
-      1.6,
-      1.6,
+      "0x5ab9…2039",
+      0.8,
+      0.8,
       0,
-      0.0003429,
-      3,
+      0.0002327,
+      1,
       0
      ]
     ],
     "whales_bot": [
      [
       "0x5de7…ef51",
-      -7.7,
-      0,
-      7.7,
+      -4,
       0,
       4,
+      0,
+      1,
       0
      ],
      [
       "0x4ec8…2210",
-      -2.7,
-      1,
+      -3.7,
+      0,
       3.7,
-      0.000579,
-      3,
+      0,
+      1,
       0
      ],
      [
@@ -5690,15 +5790,6 @@
       0
      ],
      [
-      "0x218a…2a42",
-      -1.9,
-      0,
-      1.9,
-      0,
-      4,
-      0
-     ],
-     [
       "0x4337…6f9f",
       -1.8,
       0,
@@ -5706,6 +5797,15 @@
       0,
       1,
       1
+     ],
+     [
+      "0x1ab5…1cae",
+      -1.6,
+      0,
+      1.6,
+      0,
+      2,
+      0
      ]
     ]
    },
@@ -5718,10 +5818,6 @@
      "why": "bán ròng"
     },
     "closes": [
-     0.2119,
-     0.2327,
-     0.2254,
-     0.2034,
      0.2218,
      0.2595,
      0.3027,
@@ -5807,13 +5903,13 @@
      0.01826,
      0.01938,
      0.01827,
-     0.01411
+     0.01411,
+     0.01344,
+     0.01537,
+     0.01565,
+     0.01559
     ],
     "mfi": [
-     49,
-     56,
-     60,
-     55,
      50,
      55,
      59,
@@ -5899,15 +5995,15 @@
      50,
      57,
      54,
+     56,
+     57,
+     55,
+     51,
      56
     ],
     "large_min_usd": 5000,
     "whale_min_usd": 10000,
     "money_k": [
-     null,
-     null,
-     null,
-     null,
      null,
      null,
      null,
@@ -6193,10 +6289,34 @@
       16.8,
       0,
       0
+     ],
+     [
+      0,
+      30.2,
+      0,
+      13
+     ],
+     [
+      5.6,
+      0,
+      0,
+      0
+     ],
+     [
+      10.8,
+      29.1,
+      0,
+      21.5
+     ],
+     [
+      0,
+      17.7,
+      0,
+      0
      ]
     ],
     "partial_days": [],
-    "from_day": 50,
+    "from_day": 46,
     "flow_days": [
      0,
      0,
@@ -6246,10 +6366,6 @@
      0,
      0,
      0,
-     0,
-     0,
-     0,
-     0,
      -1,
      0,
      -1,
@@ -6281,6 +6397,10 @@
      0,
      0,
      -1,
+     0,
+     0,
+     0,
+     0,
      0,
      0,
      0,
@@ -6292,78 +6412,74 @@
     "whale_marks": {
      "30": [
       [
-       76,
+       72,
        -214.7
       ],
       [
-       62,
-       -491.9
+       88,
+       -21.5
       ],
       [
-       75,
+       71,
        -137
       ],
       [
-       60,
-       -303.9
-      ],
-      [
-       61,
-       -253.9
+       69,
+       -98.4
       ],
       [
        73,
-       -98.4
+       63.1
+      ],
+      [
+       63,
+       -133.9
       ]
      ],
      "90": [
       [
-       52,
+       48,
        775.5
       ],
       [
-       76,
+       72,
        -214.7
       ],
       [
-       53,
+       49,
        -447.2
       ],
       [
-       62,
+       58,
        -491.9
       ],
       [
-       75,
+       88,
+       -21.5
+      ],
+      [
+       71,
        -137
       ],
       [
-       60,
+       56,
        -303.9
       ],
       [
-       61,
+       57,
        -253.9
       ],
       [
-       73,
+       69,
        -98.4
       ],
       [
-       77,
+       73,
        63.1
-      ],
-      [
-       57,
-       -137.7
       ]
      ]
     },
     "lmi_days": [
-     "NC",
-     "DIS",
-     "DIS",
-     "DIS",
      "DIS",
      "DIS",
      "DIS",
@@ -6387,49 +6503,35 @@
      "NC",
      "NC",
      "NC",
+     "DIS",
+     "DIS",
+     "DIS",
+     "DIS",
      "DIS",
      "DIS",
      "DIS",
      "DIS"
     ],
     "lmi_metrics": {
-     "gross": 97.6,
-     "net": -37.1,
-     "nr": -0.38,
-     "n": 15,
-     "r1": -0.007,
-     "r4": -0.049,
-     "r24": -0.182,
-     "cov": 0.38,
-     "hold": 0,
-     "buyers": 4,
-     "sellers": 9,
+     "gross": 55.6,
+     "net": -22.8,
+     "nr": -0.409,
+     "n": 7,
+     "r1": 0.005,
+     "r4": 0.001,
+     "r24": 0.014,
+     "cov": 1,
+     "hold": 0.341,
+     "buyers": 3,
+     "sellers": 4,
      "repeat": 0,
-     "top3": 0.792,
-     "dp": -0.227,
-     "mm_wallets": 14,
-     "mm_share": 0.35,
-     "dup_share": 0.048
+     "top3": 1,
+     "dp": 0.16,
+     "mm_wallets": 9,
+     "mm_share": 0.41,
+     "dup_share": 0.026
     },
     "whales_top": [
-     [
-      "0x57c5…e020",
-      169.6,
-      169.6,
-      0,
-      0.02777,
-      15,
-      0
-     ],
-     [
-      "0x728f…f500",
-      81.4,
-      81.4,
-      0,
-      0.04757,
-      5,
-      1
-     ],
      [
       "0x344d…51a1",
       79.4,
@@ -6449,52 +6551,34 @@
       1
      ],
      [
-      "0xbcfe…6c07",
-      54.4,
-      54.4,
+      "0xfaa1…d000",
+      29.8,
+      29.8,
       0,
-      0.02642,
-      9,
+      0.03268,
+      5,
       0
+     ],
+     [
+      "0x2bb2…fbd1",
+      25,
+      25,
+      0,
+      0.0186,
+      3,
+      1
+     ],
+     [
+      "0x1cd9…5baf",
+      23.2,
+      23.2,
+      0,
+      0.01606,
+      2,
+      1
      ]
     ],
     "whales_bot": [
-     [
-      "0xc007…5105",
-      -336,
-      291.8,
-      627.8,
-      0.02622,
-      90,
-      1
-     ],
-     [
-      "0x942b…27fd",
-      -143.2,
-      0,
-      143.2,
-      0,
-      15,
-      1
-     ],
-     [
-      "0x6c0a…6e32",
-      -130.4,
-      0,
-      130.4,
-      0,
-      9,
-      1
-     ],
-     [
-      "0xa7a9…3d1f",
-      -97.7,
-      0,
-      97.7,
-      0,
-      10,
-      0
-     ],
      [
       "0x72e5…0066",
       -88.1,
@@ -6503,6 +6587,42 @@
       0,
       9,
       1
+     ],
+     [
+      "0x248a…c1cf",
+      -68.8,
+      0,
+      68.8,
+      0,
+      6,
+      0
+     ],
+     [
+      "0xb0ef…9c6f",
+      -52.7,
+      0,
+      52.7,
+      0,
+      3,
+      0
+     ],
+     [
+      "0x942b…27fd",
+      -51.5,
+      0,
+      51.5,
+      0,
+      7,
+      1
+     ],
+     [
+      "0xdcee…6d25",
+      -46.7,
+      31.1,
+      77.7,
+      0.0272,
+      13,
+      0
      ]
     ]
    },
@@ -6510,15 +6630,11 @@
     "ticker": "HYDX",
     "flow": 0,
     "lmi": {
-     "v": "DIS",
-     "label": "Phân phối",
-     "why": "bán ròng"
+     "v": "NC",
+     "label": "Chưa xác nhận",
+     "why": "mua bán cân bằng"
     },
     "closes": [
-     null,
-     null,
-     null,
-     null,
      null,
      null,
      null,
@@ -6604,13 +6720,13 @@
      0.0002762,
      0.0002251,
      0.0002221,
-     0.0001671
+     0.0001671,
+     0.000156,
+     0.000211,
+     0.0001985,
+     0.0001722
     ],
     "mfi": [
-     null,
-     null,
-     null,
-     null,
      null,
      null,
      null,
@@ -6696,15 +6812,15 @@
      51,
      55,
      47,
-     50
+     50,
+     55,
+     60,
+     56,
+     62
     ],
     "large_min_usd": 500,
     "whale_min_usd": 1000,
     "money_k": [
-     null,
-     null,
-     null,
-     null,
      null,
      null,
      null,
@@ -6985,10 +7101,34 @@
       1,
       0,
       1
+     ],
+     [
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      1.9,
+      1.7,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0.8,
+      0,
+      0
      ]
     ],
     "partial_days": [],
-    "from_day": 51,
+    "from_day": 47,
     "flow_days": [
      0,
      0,
@@ -7044,10 +7184,6 @@
      0,
      0,
      0,
-     0,
-     0,
-     0,
-     0,
      -1,
      0,
      0,
@@ -7075,6 +7211,10 @@
      0,
      0,
      -1,
+     0,
+     0,
+     0,
+     0,
      0,
      0,
      0,
@@ -7084,78 +7224,74 @@
     "whale_marks": {
      "30": [
       [
-       76,
+       72,
        -8.2
       ],
       [
-       79,
+       75,
        -5.3
       ],
       [
-       60,
-       -11
+       69,
+       -4.9
+      ],
+      [
+       71,
+       -3.3
+      ],
+      [
+       67,
+       4.4
       ],
       [
        62,
-       -9.9
-      ],
-      [
-       61,
-       9.9
-      ],
-      [
-       63,
-       -9.1
+       -6.8
       ]
      ],
      "90": [
       [
-       76,
+       72,
        -8.2
       ],
       [
-       79,
+       75,
        -5.3
       ],
       [
-       60,
+       56,
        -11
       ],
       [
-       62,
+       58,
        -9.9
       ],
       [
-       61,
+       57,
        9.9
       ],
       [
-       63,
+       59,
        -9.1
       ],
       [
-       73,
+       69,
        -4.9
       ],
       [
-       75,
+       71,
        -3.3
       ],
       [
-       54,
+       50,
        -21.5
       ],
       [
-       52,
+       48,
        13.3
       ]
      ]
     },
     "lmi_days": [
-     "NC",
-     "DIS",
-     "DIS",
-     "DIS",
      "DIS",
      "DIS",
      "DIS",
@@ -7182,26 +7318,30 @@
      "DIS",
      "DIS",
      "DIS",
-     "DIS"
+     "DIS",
+     "DIS",
+     "NC",
+     "NC",
+     "NC"
     ],
     "lmi_metrics": {
-     "gross": 6.5,
-     "net": -6.5,
-     "nr": -1,
-     "n": 8,
-     "r1": null,
-     "r4": null,
-     "r24": null,
-     "cov": 0,
-     "hold": null,
-     "buyers": 0,
-     "sellers": 8,
+     "gross": 4.4,
+     "net": -0.5,
+     "nr": -0.121,
+     "n": 4,
+     "r1": -0.018,
+     "r4": 0.098,
+     "r24": 0.04,
+     "cov": 1,
+     "hold": 1,
+     "buyers": 1,
+     "sellers": 1,
      "repeat": 0,
-     "top3": 0,
-     "dp": -0.395,
-     "mm_wallets": 10,
-     "mm_share": 0.11,
-     "dup_share": 0.007
+     "top3": 1,
+     "dp": 0.104,
+     "mm_wallets": 8,
+     "mm_share": 0.1,
+     "dup_share": 0
     },
     "whales_top": [
      [
@@ -7212,24 +7352,6 @@
       0.0003491,
       5,
       1
-     ],
-     [
-      "0xb4e3…af60",
-      3.9,
-      7.8,
-      3.9,
-      0.001121,
-      8,
-      0
-     ],
-     [
-      "0x5c01…7226",
-      3.3,
-      3.3,
-      0,
-      0.000697,
-      6,
-      0
      ],
      [
       "0x9199…15ac",
@@ -7248,53 +7370,71 @@
       0.0005396,
       3,
       0
+     ],
+     [
+      "0xbb9e…5366",
+      2.4,
+      2.4,
+      0,
+      0.0004154,
+      3,
+      1
+     ],
+     [
+      "0x440b…2858",
+      2.2,
+      2.2,
+      0,
+      0.0002901,
+      3,
+      1
      ]
     ],
     "whales_bot": [
      [
-      "0x4337…fadf",
-      -10.3,
+      "0xa8ab…1c41",
+      -4.9,
       0,
-      10.3,
-      0,
-      5,
-      1
-     ],
-     [
-      "0x4337…891b",
-      -5.5,
-      0,
-      5.5,
-      0,
-      3,
-      1
-     ],
-     [
-      "0x4337…e2c4",
-      -5.3,
-      0,
-      5.3,
-      0,
-      3,
-      1
-     ],
-     [
-      "0x4337…849a",
-      -5.2,
-      0,
-      5.2,
+      4.9,
       0,
       4,
-      1
+      0
      ],
      [
-      "0x0132…d1ad",
-      -5,
+      "0xcdf0…e2bd",
+      -3.8,
       0,
-      5,
+      3.8,
       0,
       2,
       0
+     ],
+     [
+      "0x8d40…4abe",
+      -3.2,
+      0,
+      3.2,
+      0,
+      1,
+      0
+     ],
+     [
+      "0x4337…d9ea",
+      -3,
+      0,
+      3,
+      0,
+      3,
+      1
+     ],
+     [
+      "0x4337…9ec7",
+      -2.9,
+      0,
+      2.9,
+      0,
+      2,
+      1
      ]
     ]
    },
@@ -7302,15 +7442,11 @@
     "ticker": "HOODRAT",
     "flow": 0,
     "lmi": {
-     "v": "DIS",
-     "label": "Phân phối",
-     "why": "bán ròng"
+     "v": "NC",
+     "label": "Chưa xác nhận",
+     "why": "lệnh lớn quá ít"
     },
     "closes": [
-     0.001843,
-     0.001687,
-     0.001502,
-     0.001423,
      0.002638,
      0.002691,
      0.002036,
@@ -7396,13 +7532,13 @@
      0.0004772,
      0.0004227,
      0.0003504,
-     0.0002718
+     0.0002718,
+     0.0003404,
+     0.0003521,
+     0.0003429,
+     0.0003428
     ],
     "mfi": [
-     67,
-     63,
-     58,
-     50,
      48,
      58,
      61,
@@ -7488,15 +7624,15 @@
      43,
      40,
      37,
-     37
+     37,
+     49,
+     47,
+     45,
+     48
     ],
     "large_min_usd": 500,
     "whale_min_usd": 1000,
     "money_k": [
-     null,
-     null,
-     null,
-     null,
      null,
      null,
      null,
@@ -7777,15 +7913,35 @@
       3.8,
       0,
       0
+     ],
+     [
+      11.5,
+      4.4,
+      11,
+      2.7
+     ],
+     [
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      1.3,
+      0,
+      1.3
+     ],
+     [
+      0,
+      0,
+      0,
+      0
      ]
     ],
     "partial_days": [],
-    "from_day": 51,
+    "from_day": 47,
     "flow_days": [
-     0,
-     0,
-     0,
-     0,
      0,
      0,
      0,
@@ -7871,84 +8027,84 @@
      0,
      0,
      0,
+     0,
+     0,
+     0,
+     0,
      0
     ],
     "whale_marks": {
      "30": [
       [
-       88,
+       84,
        -7.8
       ],
       [
-       79,
+       86,
+       8.3
+      ],
+      [
+       75,
        -4.3
       ],
       [
-       76,
+       72,
        -4.8
       ],
       [
-       69,
+       65,
        -5.5
       ],
       [
-       66,
+       62,
        -7.7
-      ],
-      [
-       61,
-       5.3
       ]
      ],
      "90": [
       [
-       88,
+       84,
        -7.8
       ],
       [
-       79,
+       86,
+       8.3
+      ],
+      [
+       75,
        -4.3
       ],
       [
-       76,
+       72,
        -4.8
       ],
       [
-       52,
+       48,
        19.8
       ],
       [
-       69,
+       65,
        -5.5
       ],
       [
-       66,
+       62,
        -7.7
       ],
       [
-       53,
+       49,
        -15.6
       ],
       [
-       59,
+       55,
        6
       ],
       [
-       58,
+       54,
        5.7
-      ],
-      [
-       61,
-       5.3
       ]
      ]
     },
     "lmi_days": [
      "NC",
-     "GEN",
-     "NC",
-     "NC",
-     "NC",
      "NC",
      "NC",
      "DIS",
@@ -7974,44 +8130,57 @@
      "NC",
      "NC",
      "DIS",
-     "DIS"
+     "DIS",
+     "NC",
+     "ABS",
+     "NC",
+     "NC"
     ],
     "lmi_metrics": {
-     "gross": 25.9,
-     "net": -13.3,
-     "nr": -0.514,
-     "n": 26,
-     "r1": -0.032,
-     "r4": -0.033,
-     "r24": -0.145,
-     "cov": 0.9,
-     "hold": 0,
-     "buyers": 7,
-     "sellers": 14,
-     "repeat": 1,
-     "top3": 0.498,
-     "dp": -0.43,
+     "gross": 1.3,
+     "net": -1.3,
+     "nr": -1,
+     "n": 2,
+     "r1": null,
+     "r4": null,
+     "r24": null,
+     "cov": 0,
+     "hold": null,
+     "buyers": 0,
+     "sellers": 1,
+     "repeat": 0,
+     "top3": 0,
+     "dp": 0.007,
      "mm_wallets": 12,
-     "mm_share": 0.17,
-     "dup_share": 0.017
+     "mm_share": 0.16,
+     "dup_share": 0
     },
     "whales_top": [
      [
-      "0x56c2…8a8b",
-      3.5,
-      3.5,
+      "0x788e…a627",
+      3.7,
+      3.7,
       0,
-      0.0008414,
-      2,
+      0.0002733,
+      1,
+      0
+     ],
+     [
+      "0xd782…0db8",
+      2.8,
+      2.8,
+      0,
+      0.0002763,
+      1,
       1
      ],
      [
-      "0x7b6f…3844",
-      3.4,
-      3.4,
+      "0x73be…5d5b",
+      2.7,
+      2.7,
       0,
-      0.0006971,
-      3,
+      0.0003146,
+      1,
       0
      ],
      [
@@ -8022,15 +8191,6 @@
       0.0004987,
       2,
       1
-     ],
-     [
-      "0xa80c…98cb",
-      2.6,
-      2.6,
-      0,
-      0.0008429,
-      1,
-      0
      ],
      [
       "0x331d…2466",
@@ -8080,13 +8240,13 @@
       0
      ],
      [
-      "0x4337…a133",
-      -4.4,
+      "0x35d4…dad6",
+      -4.3,
       0,
-      4.4,
+      4.3,
       0,
       2,
-      1
+      0
      ]
     ]
    },
@@ -8094,15 +8254,11 @@
     "ticker": "GOOD",
     "flow": 0,
     "lmi": {
-     "v": "DIS",
-     "label": "Phân phối",
-     "why": "bán ròng"
+     "v": "NC",
+     "label": "Chưa xác nhận",
+     "why": "mua ròng chưa xác nhận"
     },
     "closes": [
-     0.004458,
-     0.004717,
-     0.00412,
-     0.003791,
      0.004185,
      0.003353,
      0.002841,
@@ -8188,13 +8344,13 @@
      0.0004182,
      0.0004036,
      0.0003578,
-     0.0002883
+     0.0002883,
+     0.0002577,
+     0.0002729,
+     0.0003544,
+     0.00032
     ],
     "mfi": [
-     69,
-     69,
-     70,
-     46,
      27,
      32,
      35,
@@ -8280,15 +8436,15 @@
      62,
      73,
      70,
-     60
+     60,
+     53,
+     53,
+     55,
+     56
     ],
     "large_min_usd": 500,
     "whale_min_usd": 1000,
     "money_k": [
-     null,
-     null,
-     null,
-     null,
      null,
      null,
      null,
@@ -8569,10 +8725,34 @@
       1.5,
       0,
       0
+     ],
+     [
+      0,
+      3,
+      0,
+      3
+     ],
+     [
+      0,
+      0.7,
+      0,
+      0
+     ],
+     [
+      4,
+      0,
+      4,
+      0
+     ],
+     [
+      0,
+      1.6,
+      0,
+      0
      ]
     ],
     "partial_days": [],
-    "from_day": 51,
+    "from_day": 47,
     "flow_days": [
      0,
      0,
@@ -8624,10 +8804,6 @@
      0,
      0,
      0,
-     0,
-     0,
-     0,
-     0,
      1,
      0,
      0,
@@ -8663,84 +8839,84 @@
      -1,
      0,
      0,
+     0,
+     0,
+     0,
+     -1,
      0
     ],
     "whale_marks": {
      "30": [
       [
-       63,
-       -7.9
+       88,
+       4
       ],
       [
-       73,
+       86,
+       -3
+      ],
+      [
+       69,
        -5.2
       ],
       [
-       65,
+       61,
        -4.5
       ],
       [
-       61,
-       -2.9
-      ],
-      [
-       68,
+       64,
        -2.7
       ],
       [
-       64,
+       60,
        -2
       ]
      ],
      "90": [
       [
-       57,
-       -9.3
+       88,
+       4
       ],
       [
-       63,
-       -7.9
-      ],
-      [
-       73,
-       -5.2
-      ],
-      [
-       65,
-       -4.5
+       86,
+       -3
       ],
       [
        53,
-       -4.8
+       -9.3
+      ],
+      [
+       59,
+       -7.9
+      ],
+      [
+       69,
+       -5.2
       ],
       [
        61,
+       -4.5
+      ],
+      [
+       49,
+       -4.8
+      ],
+      [
+       57,
        -2.9
       ],
       [
-       68,
+       64,
        -2.7
       ],
       [
-       64,
+       60,
        -2
-      ],
-      [
-       58,
-       2
-      ],
-      [
-       55,
-       -2.5
       ]
      ]
     },
     "lmi_days": [
      "DIS",
-     "NC",
-     "DIS",
-     "DIS",
-     "DIS",
      "DIS",
      "DIS",
      "DIS",
@@ -8766,28 +8942,41 @@
      "NC",
      "NC",
      "NC",
-     "DIS"
+     "DIS",
+     "DIS",
+     "DIS",
+     "NC",
+     "NC"
     ],
     "lmi_metrics": {
-     "gross": 4.2,
-     "net": -2.1,
-     "nr": -0.486,
-     "n": 6,
-     "r1": -0.002,
-     "r4": 0.002,
-     "r24": -0.092,
-     "cov": 0.54,
-     "hold": 0,
-     "buyers": 0,
+     "gross": 6.4,
+     "net": 1.7,
+     "nr": 0.264,
+     "n": 8,
+     "r1": 0.135,
+     "r4": 0.181,
+     "r24": 0.075,
+     "cov": 1,
+     "hold": 0.741,
+     "buyers": 2,
      "sellers": 3,
      "repeat": 0,
      "top3": 1,
-     "dp": -0.31,
+     "dp": 0.242,
      "mm_wallets": 4,
-     "mm_share": 0.18,
+     "mm_share": 0.1,
      "dup_share": 0
     },
     "whales_top": [
+     [
+      "0x8004…33b3",
+      3,
+      3,
+      0,
+      0.0002928,
+      4,
+      0
+     ],
      [
       "0xcad9…e850",
       2,
@@ -8795,15 +8984,6 @@
       0,
       0.0003352,
       3,
-      1
-     ],
-     [
-      "0x81ad…c13c",
-      1.8,
-      1.8,
-      0,
-      0.0003945,
-      2,
       1
      ],
      [
@@ -8816,6 +8996,15 @@
       1
      ],
      [
+      "0x81ad…c13c",
+      1.1,
+      1.1,
+      0,
+      0.000313,
+      1,
+      1
+     ],
+     [
       "0xc471…e2f1",
       1,
       1,
@@ -8823,62 +9012,53 @@
       0.000411,
       1,
       1
-     ],
-     [
-      "0x370a…12cf",
-      1,
-      1,
-      0,
-      0.0005649,
-      1,
-      1
      ]
     ],
     "whales_bot": [
      [
-      "0xfc9d…8a11",
-      -4.2,
-      2.1,
-      6.3,
-      0.0004596,
-      4,
-      0
+      "0xfb32…8847",
+      -5.4,
+      0,
+      5.4,
+      0,
+      5,
+      1
      ],
      [
-      "0x4337…b314",
-      -2.8,
+      "0xa8d0…687d",
+      -3,
       0,
-      2.8,
+      3,
       0,
-      1,
+      3,
       1
      ],
      [
       "0xb34d…a264",
-      -2.5,
+      -2.7,
       0,
-      2.5,
+      2.7,
       0,
       4,
       0
      ],
      [
-      "0xd476…b09b",
-      -2.4,
-      4.7,
-      7.1,
-      0.0005027,
-      13,
+      "0xfc9d…8a11",
+      -1.9,
+      2.1,
+      3.9,
+      0.0004596,
+      3,
       0
      ],
      [
-      "0x42f5…5b50",
-      -1.7,
-      0,
-      1.7,
-      0,
-      1,
-      1
+      "0xd476…b09b",
+      -1.6,
+      2.9,
+      4.5,
+      0.0004547,
+      9,
+      0
      ]
     ]
    },
@@ -8886,15 +9066,11 @@
     "ticker": "BONER",
     "flow": 0,
     "lmi": {
-     "v": "DIS",
-     "label": "Phân phối",
-     "why": "bán ròng"
+     "v": "NC",
+     "label": "Chưa xác nhận",
+     "why": "mua bán cân bằng"
     },
     "closes": [
-     0.06873,
-     0.06039,
-     0.043,
-     0.04032,
      0.04487,
      0.03376,
      0.03779,
@@ -8980,13 +9156,13 @@
      0.00358,
      0.004045,
      0.003043,
-     0.001837
+     0.001837,
+     0.00207,
+     0.002265,
+     0.002734,
+     0.002206
     ],
     "mfi": [
-     72,
-     76,
-     72,
-     70,
      71,
      69,
      70,
@@ -9072,35 +9248,15 @@
      72,
      76,
      70,
-     65
+     65,
+     64,
+     63,
+     64,
+     55
     ],
     "large_min_usd": 500,
     "whale_min_usd": 3000,
     "money_k": [
-     [
-      12902.2,
-      11304.6,
-      6141.6,
-      4310.4
-     ],
-     [
-      5653.4,
-      6076.5,
-      3094,
-      3385.8
-     ],
-     [
-      3253.2,
-      4065.1,
-      1667.6,
-      2427.3
-     ],
-     [
-      2774,
-      2848.5,
-      1689.9,
-      1644.9
-     ],
      [
       2531.3,
       2290.7,
@@ -9616,17 +9772,35 @@
       160,
       30,
       121.7
+     ],
+     [
+      46,
+      39.8,
+      16.9,
+      22.5
+     ],
+     [
+      12.2,
+      11.4,
+      3.3,
+      6.1
+     ],
+     [
+      100,
+      75.1,
+      42.3,
+      24.9
+     ],
+     [
+      14.7,
+      41.5,
+      10.1,
+      26.5
      ]
     ],
-    "partial_days": [
-     0
-    ],
+    "partial_days": [],
     "from_day": null,
     "flow_days": [
-     0,
-     0,
-     0,
-     0,
      0,
      0,
      0,
@@ -9712,83 +9886,83 @@
      0,
      -1,
      0,
+     0,
+     0,
+     0,
+     -1,
      0
     ],
     "whale_marks": {
      "30": [
       [
-       60,
-       -723.7
-      ],
-      [
-       89,
+       85,
        -91.7
       ],
       [
-       78,
+       74,
        32.3
       ],
       [
-       88,
+       84,
        -22.7
       ],
       [
-       64,
+       60,
        125.2
       ],
       [
-       79,
+       75,
        22.7
+      ],
+      [
+       82,
+       -14.6
       ]
      ],
      "90": [
       [
-       60,
+       56,
        -723.7
       ],
       [
-       89,
+       85,
        -91.7
       ],
       [
-       53,
+       49,
        -282
       ],
       [
-       78,
+       74,
        32.3
       ],
       [
-       88,
+       84,
        -22.7
       ],
       [
-       51,
+       47,
        198.7
       ],
       [
-       64,
+       60,
        125.2
       ],
       [
-       36,
+       32,
        -562.3
       ],
       [
-       79,
+       75,
        22.7
       ],
       [
-       86,
+       82,
        -14.6
       ]
      ]
     },
     "lmi_days": [
-     "NC",
-     "DIS",
-     "DIS",
-     "DIS",
      "DIS",
      "NC",
      "NC",
@@ -9815,55 +9989,32 @@
      "NC",
      "NC",
      "NC",
-     "DIS"
+     "DIS",
+     "DIS",
+     "NC",
+     "NC",
+     "NC"
     ],
     "lmi_metrics": {
-     "gross": 350.5,
-     "net": -75.6,
-     "nr": -0.216,
-     "n": 241,
-     "r1": 0.028,
-     "r4": 0.001,
-     "r24": -0.089,
-     "cov": 0.45,
-     "hold": 0.29,
-     "buyers": 49,
-     "sellers": 55,
-     "repeat": 19,
-     "top3": 0.175,
-     "dp": -0.487,
-     "mm_wallets": 34,
-     "mm_share": 0.14,
-     "dup_share": 0.071
+     "gross": 201.7,
+     "net": 3.4,
+     "nr": 0.017,
+     "n": 134,
+     "r1": 0.008,
+     "r4": -0.052,
+     "r24": -0.029,
+     "cov": 0.9,
+     "hold": 0.361,
+     "buyers": 34,
+     "sellers": 32,
+     "repeat": 15,
+     "top3": 0.333,
+     "dp": 0.065,
+     "mm_wallets": 26,
+     "mm_share": 0.16,
+     "dup_share": 0.03
     },
     "whales_top": [
-     [
-      "0x45a3…71cd",
-      70.8,
-      80.3,
-      9.6,
-      0.00481,
-      63,
-      0
-     ],
-     [
-      "0x331d…2466",
-      47.6,
-      47.6,
-      0,
-      0.003772,
-      32,
-      1
-     ],
-     [
-      "0xc5b3…269f",
-      44.8,
-      44.8,
-      0,
-      0.005165,
-      18,
-      0
-     ],
      [
       "0x5562…0d3e",
       42,
@@ -9874,60 +10025,87 @@
       0
      ],
      [
-      "0xe950…0bad",
-      39.7,
-      39.7,
+      "0x331d…2466",
+      40.5,
+      40.5,
       0,
-      0.004059,
-      47,
+      0.003506,
+      24,
+      1
+     ],
+     [
+      "0xda03…30ab",
+      38.3,
+      38.3,
+      0,
+      0.002561,
+      17,
+      0
+     ],
+     [
+      "0x698d…aaed",
+      28.6,
+      28.6,
+      0,
+      0.004043,
+      8,
+      1
+     ],
+     [
+      "0xa67d…3fbb",
+      25.7,
+      25.7,
+      0,
+      0.003411,
+      15,
       1
      ]
     ],
     "whales_bot": [
      [
-      "0x6176…8537",
-      -69.6,
+      "0x3427…8125",
+      -52.1,
       0,
-      69.6,
+      52.1,
       0,
-      3,
+      5,
       0
      ],
      [
-      "0x4337…a5e0",
-      -65.5,
-      0,
-      65.5,
-      0,
-      11,
+      "0x9fe3…754f",
+      -38.1,
+      33.6,
+      71.7,
+      0.003045,
+      56,
       1
      ],
      [
-      "0xc007…5105",
-      -60.5,
-      10.8,
-      71.3,
-      0.004416,
-      57,
+      "0x4337…66a0",
+      -33,
+      0,
+      33,
+      0,
+      10,
       1
      ],
      [
-      "0xe4d1…608e",
-      -55.2,
-      0,
-      55.2,
-      0,
-      8,
+      "0xfe8e…509f",
+      -24.3,
+      12.2,
+      36.5,
+      0.002941,
+      31,
       0
      ],
      [
-      "0x5638…9192",
-      -54.6,
+      "0x4337…b314",
+      -23.8,
       0,
-      54.6,
+      23.8,
       0,
-      8,
-      0
+      14,
+      1
      ]
     ]
    },
@@ -9940,10 +10118,6 @@
      "why": "lệnh lớn quá ít"
     },
     "closes": [
-     0.0447,
-     0.03911,
-     0.03714,
-     0.04027,
      0.04727,
      0.04371,
      0.03834,
@@ -10029,13 +10203,13 @@
      0.0005181,
      0.0004226,
      0.0003974,
-     0.0002801
+     0.0002801,
+     0.0003227,
+     0.0003407,
+     0.0003224,
+     0.0003373
     ],
     "mfi": [
-     59,
-     52,
-     49,
-     53,
      59,
      61,
      59,
@@ -10121,35 +10295,15 @@
      40,
      41,
      44,
-     47
+     47,
+     51,
+     57,
+     60,
+     49
     ],
     "large_min_usd": 1000,
     "whale_min_usd": 3000,
     "money_k": [
-     [
-      568.7,
-      511.8,
-      166.9,
-      91.8
-     ],
-     [
-      955.3,
-      946.6,
-      137.2,
-      111.4
-     ],
-     [
-      643.9,
-      589.5,
-      194.3,
-      126.4
-     ],
-     [
-      617.2,
-      464.3,
-      249.9,
-      92.2
-     ],
      [
       982.4,
       729,
@@ -10665,6 +10819,30 @@
       11.7,
       0,
       0
+     ],
+     [
+      13.9,
+      14.5,
+      4.7,
+      0
+     ],
+     [
+      7,
+      9.6,
+      0,
+      0
+     ],
+     [
+      5.2,
+      8.2,
+      0,
+      0
+     ],
+     [
+      15.7,
+      14.3,
+      4.7,
+      6.3
      ]
     ],
     "partial_days": [],
@@ -10673,10 +10851,6 @@
      0,
      0,
      0,
-     -1,
-     -1,
-     0,
-     0,
      0,
      -1,
      0,
@@ -10757,6 +10931,10 @@
      1,
      0,
      1,
+     0,
+     0,
+     0,
+     0,
      0,
      0,
      0
@@ -10764,79 +10942,75 @@
     "whale_marks": {
      "30": [
       [
-       61,
-       18
-      ],
-      [
-       69,
+       65,
        14.4
       ],
       [
-       66,
+       62,
        -9.3
       ],
       [
-       85,
+       81,
        -21.8
       ],
       [
-       62,
-       -9
+       69,
+       10.8
       ],
       [
-       73,
-       10.8
+       77,
+       17.8
+      ],
+      [
+       66,
+       -6.9
       ]
      ],
      "90": [
       [
-       30,
+       26,
        113.3
       ],
       [
-       61,
+       57,
        18
       ],
       [
-       51,
+       47,
        -21.4
       ],
       [
-       58,
+       4,
+       417.5
+      ],
+      [
+       54,
        14.2
       ],
       [
-       69,
+       65,
        14.4
       ],
       [
-       46,
+       42,
        -25.3
       ],
       [
-       29,
+       25,
        57.6
       ],
       [
-       66,
+       62,
        -9.3
       ],
       [
-       85,
+       81,
        -21.8
-      ],
-      [
-       25,
-       55
       ]
      ]
     },
     "lmi_days": [
      "DIS",
-     "DIS",
-     "DIS",
-     "DIS",
-     "DIS",
      "NC",
      "NC",
      "DIS",
@@ -10862,24 +11036,28 @@
      "NC",
      "NC",
      "NC",
+     "NC",
+     "DIS",
+     "DIS",
+     "DIS",
      "NC"
     ],
     "lmi_metrics": {
-     "gross": 3.2,
-     "net": 0.1,
-     "nr": 0.024,
+     "gross": 2.8,
+     "net": 0,
+     "nr": 0.008,
      "n": 2,
-     "r1": -0.016,
-     "r4": -0.087,
-     "r24": -0.18,
+     "r1": -0.006,
+     "r4": 0.025,
+     "r24": 0.009,
      "cov": 1,
-     "hold": 0,
+     "hold": 1,
      "buyers": 0,
      "sellers": 0,
      "repeat": 0,
      "top3": 1,
-     "dp": -0.459,
-     "mm_wallets": 10,
+     "dp": 0.045,
+     "mm_wallets": 8,
      "mm_share": 0.91,
      "dup_share": 0
     },
@@ -10968,13 +11146,13 @@
       0
      ],
      [
-      "0x9c13…1e4f",
-      -4.8,
+      "0xfb32…8847",
+      -5.4,
       0,
-      4.8,
+      5.4,
       0,
-      4,
-      0
+      1,
+      1
      ]
     ]
    },
@@ -10987,10 +11165,6 @@
      "why": "bán ròng"
     },
     "closes": [
-     0.02352,
-     0.02115,
-     0.02185,
-     0.0213,
      0.02277,
      0.02527,
      0.03434,
@@ -11076,13 +11250,13 @@
      0.003618,
      0.003818,
      0.002671,
-     0.002308
+     0.002308,
+     0.001924,
+     0.002186,
+     0.001845,
+     0.00166
     ],
     "mfi": [
-     100,
-     100,
-     75,
-     78,
      66,
      72,
      77,
@@ -11168,15 +11342,15 @@
      63,
      55,
      65,
-     79
+     79,
+     94,
+     92,
+     84,
+     47
     ],
     "large_min_usd": 1000,
     "whale_min_usd": 3000,
     "money_k": [
-     null,
-     null,
-     null,
-     null,
      null,
      null,
      null,
@@ -11462,10 +11636,34 @@
       2.5,
       0,
       0
+     ],
+     [
+      5.7,
+      20.2,
+      4.1,
+      11.8
+     ],
+     [
+      1.2,
+      2.4,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      6.5,
+      13.8,
+      4,
+      12.8
      ]
     ],
     "partial_days": [],
-    "from_day": 50,
+    "from_day": 46,
     "flow_days": [
      0,
      0,
@@ -11515,10 +11713,6 @@
      0,
      0,
      0,
-     0,
-     0,
-     0,
-     0,
      -1,
      0,
      0,
@@ -11554,6 +11748,10 @@
      0,
      0,
      -1,
+     0,
+     0,
+     0,
+     0,
      0,
      0,
      0
@@ -11561,78 +11759,74 @@
     "whale_marks": {
      "30": [
       [
-       88,
+       84,
        -18.3
       ],
       [
-       72,
-       -48
+       89,
+       -8.8
       ],
       [
        68,
+       -48
+      ],
+      [
+       86,
+       -7.7
+      ],
+      [
+       64,
        -22.4
       ],
       [
-       74,
+       70,
        -33.8
-      ],
-      [
-       61,
-       -32.5
-      ],
-      [
-       76,
-       -20
       ]
      ],
      "90": [
       [
-       88,
+       84,
        -18.3
       ],
       [
-       72,
-       -48
+       89,
+       -8.8
       ],
       [
        68,
+       -48
+      ],
+      [
+       86,
+       -7.7
+      ],
+      [
+       64,
        -22.4
       ],
       [
-       52,
+       48,
        58.9
       ],
       [
-       74,
+       70,
        -33.8
       ],
       [
-       61,
+       57,
        -32.5
       ],
       [
-       76,
+       72,
        -20
       ],
       [
-       66,
+       62,
        -19.6
-      ],
-      [
-       53,
-       -51
-      ],
-      [
-       71,
-       -15.8
       ]
      ]
     },
     "lmi_days": [
-     "NC",
-     "NC",
-     "NC",
-     "NC",
      "DIS",
      "NC",
      "NC",
@@ -11658,36 +11852,40 @@
      "NC",
      "NC",
      "NC",
+     "DIS",
+     "DIS",
+     "DIS",
+     "DIS",
      "DIS",
      "DIS"
     ],
     "lmi_metrics": {
-     "gross": 25.5,
-     "net": -16.3,
-     "nr": -0.639,
+     "gross": 23.9,
+     "net": -8.6,
+     "nr": -0.36,
      "n": 12,
-     "r1": 0.011,
-     "r4": -0.001,
-     "r24": 0.02,
-     "cov": 0.31,
+     "r1": 0.105,
+     "r4": 0.027,
+     "r24": 0.115,
+     "cov": 0.15,
      "hold": 1,
      "buyers": 3,
-     "sellers": 6,
-     "repeat": 0,
+     "sellers": 5,
+     "repeat": 1,
      "top3": 1,
-     "dp": -0.362,
-     "mm_wallets": 16,
-     "mm_share": 0.09,
-     "dup_share": 0.026
+     "dp": -0.137,
+     "mm_wallets": 10,
+     "mm_share": 0.1,
+     "dup_share": 0.005
     },
     "whales_top": [
      [
       "0x56c2…8a8b",
-      21.3,
-      21.3,
+      19.7,
+      19.7,
       0,
-      0.003321,
-      7,
+      0.003168,
+      6,
       1
      ],
      [
@@ -11709,13 +11907,13 @@
       0
      ],
      [
-      "0x728f…f500",
-      14.1,
-      14.1,
-      0,
-      0.005097,
+      "0x8233…35dd",
+      14.7,
+      18.2,
+      3.5,
+      0.00379,
       8,
-      1
+      0
      ],
      [
       "0xdb81…4690",
@@ -11738,15 +11936,6 @@
       0
      ],
      [
-      "0xc007…5105",
-      -42.3,
-      2.5,
-      44.8,
-      0.003085,
-      15,
-      1
-     ],
-     [
       "0x9fc7…9daf",
       -25.2,
       0,
@@ -11756,21 +11945,30 @@
       0
      ],
      [
-      "0x9695…73c0",
-      -22.9,
+      "0x4337…3568",
+      -14.3,
       0,
-      22.9,
+      14.3,
       0,
-      3,
-      0
+      4,
+      1
      ],
      [
-      "0x3ed5…0119",
-      -21,
+      "0x9fe3…754f",
+      -13.7,
       0,
-      21,
+      13.7,
       0,
-      5,
+      7,
+      1
+     ],
+     [
+      "0xf280…3177",
+      -10.9,
+      2.8,
+      13.6,
+      0.003954,
+      8,
       0
      ]
     ]
@@ -11784,10 +11982,6 @@
      "why": "mua bán cân bằng"
     },
     "closes": [
-     0.09998,
-     0.1181,
-     0.08766,
-     0.06167,
      0.0535,
      0.04163,
      0.04046,
@@ -11873,13 +12067,13 @@
      0.003284,
      0.004893,
      0.004245,
-     0.00329
+     0.00329,
+     0.003845,
+     0.003967,
+     0.006732,
+     0.00576
     ],
     "mfi": [
-     76,
-     84,
-     74,
-     69,
      66,
      64,
      63,
@@ -11965,15 +12159,15 @@
      56,
      67,
      58,
-     56
+     56,
+     53,
+     55,
+     77,
+     70
     ],
     "large_min_usd": 1000,
     "whale_min_usd": 3000,
     "money_k": [
-     null,
-     null,
-     null,
-     null,
      null,
      null,
      null,
@@ -12259,10 +12453,34 @@
       63.3,
       11.9,
       42
+     ],
+     [
+      40,
+      18,
+      30.7,
+      4.3
+     ],
+     [
+      5.1,
+      6.6,
+      0,
+      3.9
+     ],
+     [
+      1785.5,
+      2151.1,
+      1047.2,
+      1324
+     ],
+     [
+      104,
+      153.1,
+      45.3,
+      75.4
      ]
     ],
     "partial_days": [],
-    "from_day": 50,
+    "from_day": 46,
     "flow_days": [
      0,
      0,
@@ -12316,10 +12534,6 @@
      0,
      0,
      0,
-     0,
-     0,
-     0,
-     0,
      1,
      0,
      -1,
@@ -12352,84 +12566,84 @@
      -1,
      0,
      -1,
+     0,
+     0,
+     0,
+     0,
      0,
      0
     ],
     "whale_marks": {
      "30": [
       [
-       87,
+       88,
+       -276.8
+      ],
+      [
+       83,
        41.6
       ],
       [
-       75,
+       71,
        -64.4
+      ],
+      [
+       85,
+       -30.1
+      ],
+      [
+       86,
+       26.4
       ],
       [
        89,
        -30.1
-      ],
-      [
-       61,
-       -85.8
-      ],
-      [
-       63,
-       -76.1
-      ],
-      [
-       88,
-       -21.2
       ]
      ],
      "90": [
       [
-       51,
+       88,
+       -276.8
+      ],
+      [
+       47,
        -115
       ],
       [
-       58,
+       54,
        94.5
       ],
       [
-       87,
+       83,
        41.6
       ],
       [
-       75,
+       71,
        -64.4
       ],
       [
-       89,
+       85,
        -30.1
       ],
       [
-       61,
+       57,
        -85.8
       ],
       [
-       59,
+       86,
+       26.4
+      ],
+      [
+       55,
        -53.5
       ],
       [
-       63,
+       59,
        -76.1
-      ],
-      [
-       88,
-       -21.2
-      ],
-      [
-       50,
-       -13.1
       ]
      ]
     },
     "lmi_days": [
-     "NC",
-     "NC",
-     "DIS",
-     "DIS",
      "DIS",
      "DIS",
      "DIS",
@@ -12449,6 +12663,10 @@
      "NC",
      "NC",
      "DIS",
+     "NC",
+     "NC",
+     "NC",
+     "NC",
      "NC",
      "NC",
      "NC",
@@ -12459,132 +12677,128 @@
      "NC"
     ],
     "lmi_metrics": {
-     "gross": 516.4,
-     "net": -61,
-     "nr": -0.118,
-     "n": 217,
-     "r1": 0.012,
-     "r4": -0.017,
-     "r24": 0.025,
-     "cov": 0.94,
-     "hold": 0.475,
-     "buyers": 39,
-     "sellers": 50,
-     "repeat": 8,
-     "top3": 0.218,
-     "dp": 0.002,
-     "mm_wallets": 21,
-     "mm_share": 0.22,
-     "dup_share": 0.057
+     "gross": 3398.7,
+     "net": -537.6,
+     "nr": -0.158,
+     "n": 1293,
+     "r1": -0.103,
+     "r4": -0.125,
+     "r24": -0.349,
+     "cov": 0.93,
+     "hold": 0.038,
+     "buyers": 127,
+     "sellers": 218,
+     "repeat": 34,
+     "top3": 0.15,
+     "dp": 0.498,
+     "mm_wallets": 19,
+     "mm_share": 0.16,
+     "dup_share": 0.061
     },
     "whales_top": [
      [
-      "0xf42b…acec",
-      23.3,
-      26.4,
-      3.1,
-      0.003194,
-      12,
-      1
-     ],
-     [
-      "0x6937…7ef5",
-      22.3,
-      22.3,
+      "0xde66…444f",
+      75.8,
+      75.8,
       0,
-      0.003784,
-      12,
-      1
-     ],
-     [
-      "0x368c…c085",
-      18.7,
-      18.7,
-      0,
-      0.002795,
-      4,
+      0.007906,
+      17,
       0
      ],
      [
-      "0x728f…f500",
-      14.4,
-      14.4,
+      "0x368c…c085",
+      56.2,
+      56.2,
       0,
-      0.003433,
-      7,
+      0.005133,
+      24,
+      0
+     ],
+     [
+      "0x6085…fdab",
+      49.4,
+      49.4,
+      0,
+      0.007279,
+      12,
       1
      ],
      [
-      "0x4381…2646",
-      14.2,
-      14.2,
+      "0x9bc4…1083",
+      46.4,
+      46.4,
       0,
-      0.003382,
-      4,
+      0.006424,
+      10,
+      1
+     ],
+     [
+      "0xada5…f7cb",
+      39.7,
+      40.8,
+      1.1,
+      0.009685,
+      12,
       1
      ]
     ],
     "whales_bot": [
      [
-      "0xc007…5105",
-      -52,
-      4.9,
-      56.9,
-      0.00304,
-      19,
+      "0x3216…f17d",
+      -143.6,
+      33.9,
+      177.5,
+      0.003678,
+      25,
+      0
+     ],
+     [
+      "0x4337…bce3",
+      -62.8,
+      0,
+      62.8,
+      0,
+      11,
       1
      ],
      [
-      "0x76ac…d535",
-      -46.3,
+      "0x5cc0…7fc3",
+      -43.9,
+      28.5,
+      72.4,
+      0.005443,
+      41,
+      0
+     ],
+     [
+      "0x80bd…bec4",
+      -37.7,
       0,
-      46.3,
+      37.7,
       0,
       7,
       0
      ],
      [
-      "0xff2b…9948",
-      -43.7,
+      "0x4337…4273",
+      -37.1,
       0,
-      43.7,
+      37.1,
       0,
-      2,
-      0
-     ],
-     [
-      "0xdd71…b851",
-      -39.7,
-      0,
-      39.7,
-      0,
-      6,
-      0
-     ],
-     [
-      "0x8f32…38b7",
-      -33.7,
-      0,
-      33.7,
-      0,
-      6,
-      0
+      9,
+      1
      ]
     ]
    },
    {
     "ticker": "MICRODUCK",
-    "flow": 0,
+    "flow": -1,
     "lmi": {
-     "v": "DIS",
-     "label": "Phân phối",
-     "why": "bán ròng"
+     "v": "NC",
+     "label": "Chưa xác nhận",
+     "why": "mua ròng chưa xác nhận"
     },
     "closes": [
-     0.02323,
-     0.01787,
-     0.01795,
-     0.01048,
      0.008424,
      0.006635,
      0.008451,
@@ -12670,13 +12884,13 @@
      0.003982,
      0.00422,
      0.003585,
-     0.002482
+     0.002482,
+     0.00246,
+     0.003041,
+     0.002918,
+     0.003025
     ],
     "mfi": [
-     76,
-     72,
-     69,
-     68,
      67,
      66,
      66,
@@ -12762,15 +12976,15 @@
      51,
      50,
      48,
+     49,
+     48,
+     49,
+     43,
      49
     ],
     "large_min_usd": 500,
     "whale_min_usd": 3000,
     "money_k": [
-     null,
-     null,
-     null,
-     null,
      null,
      null,
      null,
@@ -13056,10 +13270,34 @@
       50.6,
       0,
       30.1
+     ],
+     [
+      26.9,
+      28.5,
+      0,
+      11.9
+     ],
+     [
+      29.1,
+      11.2,
+      16.7,
+      0
+     ],
+     [
+      7.3,
+      9,
+      0,
+      0
+     ],
+     [
+      8.3,
+      3.9,
+      3.6,
+      0
      ]
     ],
     "partial_days": [],
-    "from_day": 50,
+    "from_day": 46,
     "flow_days": [
      0,
      0,
@@ -13123,10 +13361,6 @@
      0,
      0,
      0,
-     0,
-     0,
-     0,
-     0,
      -1,
      0,
      -1,
@@ -13150,83 +13384,83 @@
      -1,
      -1,
      0,
-     0
+     0,
+     0,
+     0,
+     0,
+     -1
     ],
     "whale_marks": {
      "30": [
       [
-       89,
+       85,
        -30.1
       ],
       [
-       75,
+       87,
+       16.7
+      ],
+      [
+       71,
        -29.8
       ],
       [
-       88,
+       86,
+       -11.9
+      ],
+      [
+       84,
        -9.2
       ],
       [
-       63,
-       -36
-      ],
-      [
-       66,
+       62,
        28.6
-      ],
-      [
-       81,
-       -8.7
       ]
      ],
      "90": [
       [
-       89,
+       85,
        -30.1
       ],
       [
-       75,
+       87,
+       16.7
+      ],
+      [
+       71,
        -29.8
       ],
       [
-       88,
+       86,
+       -11.9
+      ],
+      [
+       84,
        -9.2
       ],
       [
-       53,
+       49,
        -126.2
       ],
       [
-       63,
+       59,
        -36
       ],
       [
-       66,
+       62,
        28.6
       ],
       [
-       52,
+       48,
        105.4
       ],
       [
-       81,
+       77,
        -8.7
-      ],
-      [
-       60,
-       -43.2
-      ],
-      [
-       79,
-       -7.9
       ]
      ]
     },
     "lmi_days": [
-     "NC",
-     "NC",
-     "NC",
-     "NC",
      "DIS",
      "DIS",
      "DIS",
@@ -13253,98 +13487,84 @@
      "NC",
      "NC",
      "NC",
-     "DIS"
+     "DIS",
+     "DIS",
+     "NC",
+     "NC",
+     "NC"
     ],
     "lmi_metrics": {
-     "gross": 159.3,
-     "net": -37.2,
-     "nr": -0.233,
-     "n": 176,
-     "r1": 0.001,
-     "r4": -0.007,
-     "r24": -0.076,
-     "cov": 0.77,
-     "hold": 0.301,
-     "buyers": 30,
-     "sellers": 37,
+     "gross": 64.3,
+     "net": 21.8,
+     "nr": 0.338,
+     "n": 73,
+     "r1": 0.04,
+     "r4": 0.008,
+     "r24": 0.009,
+     "cov": 0.81,
+     "hold": 0.512,
+     "buyers": 16,
+     "sellers": 17,
      "repeat": 9,
-     "top3": 0.315,
-     "dp": -0.377,
-     "mm_wallets": 21,
-     "mm_share": 0.1,
-     "dup_share": 0.057
+     "top3": 0.55,
+     "dp": 0.23,
+     "mm_wallets": 20,
+     "mm_share": 0.13,
+     "dup_share": 0.052
     },
     "whales_top": [
      [
       "0x9199…15ac",
-      29.5,
-      29.5,
+      28.9,
+      28.9,
       0,
-      0.003184,
-      6,
-      1
-     ],
-     [
-      "0xe950…0bad",
-      22.9,
-      22.9,
-      0,
-      0.003869,
-      29,
+      0.00318,
+      5,
       1
      ],
      [
       "0x85d9…676f",
-      22.8,
-      22.8,
+      26.7,
+      26.7,
       0,
-      0.003578,
-      23,
-      1
-     ],
-     [
-      "0x9a38…dfbf",
-      21.7,
-      21.7,
-      0,
-      0.003895,
+      0.003372,
       27,
       1
      ],
      [
-      "0xabb2…cd10",
-      21.6,
-      21.6,
+      "0xdff3…deda",
+      22.3,
+      22.3,
       0,
-      0.003977,
-      21,
+      0.003131,
+      24,
+      1
+     ],
+     [
+      "0xabb2…cd10",
+      19.3,
+      19.3,
+      0,
+      0.003974,
+      18,
+      1
+     ],
+     [
+      "0xa40e…078e",
+      19.2,
+      19.2,
+      0,
+      0.003366,
+      22,
       1
      ]
     ],
     "whales_bot": [
      [
       "0x4337…1336",
-      -32.4,
+      -29.4,
       0,
-      32.4,
-      0,
-      14,
-      1
-     ],
-     [
-      "0xc007…5105",
-      -30.3,
-      6.4,
-      36.7,
-      0.00421,
-      40,
-      1
-     ],
-     [
-      "0x4337…97b0",
-      -27.2,
-      0,
-      27.2,
+      29.4,
       0,
       11,
       1
@@ -13359,12 +13579,30 @@
       0
      ],
      [
+      "0x06aa…bde9",
+      -16.3,
+      0,
+      16.3,
+      0,
+      5,
+      0
+     ],
+     [
+      "0x942b…27fd",
+      -15.8,
+      5.2,
+      21,
+      0.003505,
+      19,
+      1
+     ],
+     [
       "0x4337…8a4e",
-      -17.5,
+      -15.5,
       0,
-      17.5,
+      15.5,
       0,
-      7,
+      5,
       1
      ]
     ]
@@ -13373,15 +13611,11 @@
     "ticker": "ROBINCAT",
     "flow": 0,
     "lmi": {
-     "v": "DIS",
-     "label": "Phân phối",
-     "why": "bán ròng"
+     "v": "NC",
+     "label": "Chưa xác nhận",
+     "why": "mua bán cân bằng"
     },
     "closes": [
-     0.007739,
-     0.008076,
-     0.004231,
-     0.002497,
      0.003965,
      0.002933,
      0.004398,
@@ -13467,13 +13701,13 @@
      0.0008892,
      0.0008258,
      0.0007941,
-     0.000666
+     0.000666,
+     0.0006667,
+     0.0007698,
+     0.000775,
+     0.0007568
     ],
     "mfi": [
-     69,
-     63,
-     59,
-     59,
      59,
      58,
      60,
@@ -13559,15 +13793,15 @@
      40,
      46,
      44,
-     49
+     49,
+     42,
+     36,
+     44,
+     48
     ],
     "large_min_usd": 500,
     "whale_min_usd": 3000,
     "money_k": [
-     null,
-     null,
-     null,
-     null,
      null,
      null,
      null,
@@ -13853,10 +14087,34 @@
       2.8,
       0,
       0
+     ],
+     [
+      0.9,
+      0.5,
+      0,
+      0
+     ],
+     [
+      5.4,
+      2.4,
+      0,
+      0
+     ],
+     [
+      0.9,
+      2.1,
+      0,
+      0
+     ],
+     [
+      1.1,
+      1.1,
+      0,
+      0
      ]
     ],
     "partial_days": [],
-    "from_day": 50,
+    "from_day": 46,
     "flow_days": [
      0,
      0,
@@ -13906,10 +14164,6 @@
      0,
      0,
      0,
-     0,
-     0,
-     0,
-     0,
      -1,
      0,
      -1,
@@ -13947,71 +14201,67 @@
      1,
      0,
      0,
+     0,
+     0,
+     -1,
+     -1,
      0
     ],
     "whale_marks": {
      "30": [
       [
-       63,
-       18.2
-      ],
-      [
-       88,
+       84,
        -6.6
       ],
       [
-       70,
+       66,
        12.3
       ],
       [
-       77,
+       73,
        9.8
       ],
       [
-       78,
+       74,
        -8.6
       ],
       [
-       75,
+       71,
        -6.3
       ]
      ],
      "90": [
       [
-       63,
+       59,
        18.2
       ],
       [
-       88,
+       84,
        -6.6
       ],
       [
-       70,
+       66,
        12.3
       ],
       [
-       77,
+       73,
        9.8
       ],
       [
-       78,
+       74,
        -8.6
       ],
       [
-       75,
+       71,
        -6.3
       ],
       [
-       58,
+       54,
        6.6
       ]
      ]
     },
     "lmi_days": [
-     "GEN",
-     "NC",
-     "NC",
-     "NC",
      "NC",
      "NC",
      "NC",
@@ -14038,37 +14288,32 @@
      "NC",
      "DIS",
      "DIS",
-     "DIS"
+     "DIS",
+     "DIS",
+     "NC",
+     "NC",
+     "NC"
     ],
     "lmi_metrics": {
-     "gross": 22,
-     "net": -9.6,
-     "nr": -0.435,
-     "n": 23,
-     "r1": 0.041,
-     "r4": 0.033,
-     "r24": -0.024,
-     "cov": 1,
-     "hold": 0.265,
-     "buyers": 6,
-     "sellers": 12,
-     "repeat": 0,
-     "top3": 0.66,
-     "dp": -0.251,
-     "mm_wallets": 18,
-     "mm_share": 0.19,
-     "dup_share": 0.031
+     "gross": 11.2,
+     "net": 1.3,
+     "nr": 0.118,
+     "n": 16,
+     "r1": 0.044,
+     "r4": 0.066,
+     "r24": 0.096,
+     "cov": 0.91,
+     "hold": 1,
+     "buyers": 5,
+     "sellers": 7,
+     "repeat": 1,
+     "top3": 0.78,
+     "dp": 0.135,
+     "mm_wallets": 19,
+     "mm_share": 0.21,
+     "dup_share": 0.033
     },
     "whales_top": [
-     [
-      "0xd798…783e",
-      18.2,
-      18.2,
-      0,
-      0.001208,
-      6,
-      0
-     ],
      [
       "0x18dd…8e25",
       13.5,
@@ -14097,25 +14342,25 @@
       1
      ],
      [
-      "0xf4c4…3bcd",
-      6.2,
-      6.2,
+      "0xa40e…078e",
+      4,
+      4,
       0,
-      0.001272,
+      0.001061,
       5,
-      0
+      1
+     ],
+     [
+      "0x81ad…c13c",
+      3.7,
+      3.7,
+      0,
+      0.0008317,
+      4,
+      1
      ]
     ],
     "whales_bot": [
-     [
-      "0xc007…5105",
-      -14,
-      0,
-      14,
-      0,
-      7,
-      1
-     ],
      [
       "0xf70d…dbef",
       -6.6,
@@ -14151,6 +14396,15 @@
       0,
       3,
       0
+     ],
+     [
+      "0x4337…bc2e",
+      -4.3,
+      0,
+      4.3,
+      0,
+      3,
+      1
      ]
     ]
    },
@@ -14158,15 +14412,11 @@
     "ticker": "STRATEGY",
     "flow": 0,
     "lmi": {
-     "v": "DIS",
-     "label": "Phân phối",
-     "why": "bán ròng"
+     "v": "NC",
+     "label": "Chưa xác nhận",
+     "why": "mua bán cân bằng"
     },
     "closes": [
-     null,
-     null,
-     null,
-     null,
      null,
      0.004739,
      0.003877,
@@ -14252,13 +14502,13 @@
      0.003215,
      0.002421,
      0.001882,
-     0.0009562
+     0.0009562,
+     0.001155,
+     0.001518,
+     0.001526,
+     0.001492
     ],
     "mfi": [
-     null,
-     null,
-     null,
-     null,
      null,
      50,
      100,
@@ -14344,15 +14594,15 @@
      84,
      70,
      64,
-     63
+     63,
+     60,
+     62,
+     62,
+     62
     ],
     "large_min_usd": 500,
     "whale_min_usd": 3000,
     "money_k": [
-     null,
-     null,
-     null,
-     null,
      null,
      [
       326.6,
@@ -14863,6 +15113,30 @@
       44.2,
       0,
       24.2
+     ],
+     [
+      16.1,
+      13.6,
+      13,
+      8.7
+     ],
+     [
+      9.8,
+      6,
+      4.7,
+      0
+     ],
+     [
+      3.6,
+      4.5,
+      0,
+      0
+     ],
+     [
+      2.3,
+      2.9,
+      0,
+      0
      ]
     ],
     "partial_days": [],
@@ -14871,10 +15145,6 @@
      0,
      0,
      0,
-     0,
-     0,
-     0,
-     0,
      -1,
      -1,
      0,
@@ -14957,83 +15227,83 @@
      -1,
      0,
      0,
+     0,
+     0,
+     0,
+     -1,
      0
     ],
     "whale_marks": {
      "30": [
       [
-       87,
+       83,
        -36.6
       ],
       [
-       84,
+       80,
        20.4
       ],
       [
-       85,
+       81,
        -20.9
       ],
       [
-       89,
+       85,
        -24.2
       ],
       [
-       88,
+       84,
        -13.7
       ],
       [
-       75,
+       71,
        -9.5
       ]
      ],
      "90": [
       [
-       87,
+       83,
        -36.6
       ],
       [
-       84,
+       80,
        20.4
       ],
       [
-       85,
+       81,
        -20.9
       ],
       [
-       89,
+       85,
        -24.2
       ],
       [
-       88,
+       84,
        -13.7
       ],
       [
-       75,
+       71,
        -9.5
       ],
       [
-       72,
+       68,
        -7.7
       ],
       [
-       76,
+       72,
        -8.6
       ],
       [
-       39,
+       35,
        28.6
       ],
       [
-       48,
+       44,
        -17.9
       ]
      ]
     },
     "lmi_days": [
-     "NC",
-     "NC",
-     "NC",
-     "NC",
      "NC",
      "NC",
      "NC",
@@ -15060,44 +15330,39 @@
      "NC",
      "DIS",
      "DIS",
-     "DIS"
+     "DIS",
+     "DIS",
+     "DIS",
+     "NC",
+     "NC"
     ],
     "lmi_metrics": {
-     "gross": 152.3,
-     "net": -98.8,
-     "nr": -0.649,
-     "n": 68,
-     "r1": 0.063,
-     "r4": 0.082,
-     "r24": -0.114,
-     "cov": 0.84,
-     "hold": 0.307,
-     "buyers": 24,
-     "sellers": 29,
-     "repeat": 11,
-     "top3": 0.334,
-     "dp": -0.703,
+     "gross": 25,
+     "net": 1,
+     "nr": 0.039,
+     "n": 24,
+     "r1": 0.008,
+     "r4": 0.013,
+     "r24": 0.171,
+     "cov": 0.83,
+     "hold": 0.847,
+     "buyers": 7,
+     "sellers": 9,
+     "repeat": 3,
+     "top3": 0.689,
+     "dp": 0.292,
      "mm_wallets": 9,
-     "mm_share": 0.21,
+     "mm_share": 0.18,
      "dup_share": 0
     },
     "whales_top": [
      [
       "0x059d…7b11",
-      13,
-      13,
+      11.9,
+      11.9,
       0,
-      0.002162,
-      7,
-      1
-     ],
-     [
-      "0x18dd…8e25",
-      12.3,
-      12.3,
-      0,
-      0.001689,
-      4,
+      0.00219,
+      6,
       1
      ],
      [
@@ -15110,6 +15375,15 @@
       1
      ],
      [
+      "0x18dd…8e25",
+      11.2,
+      11.2,
+      0,
+      0.001676,
+      3,
+      1
+     ],
+     [
       "0x67d6…60e4",
       10.7,
       10.7,
@@ -15119,12 +15393,12 @@
       1
      ],
      [
-      "0xd384…cc40",
-      8.9,
-      8.9,
+      "0x8561…8d1d",
+      8.6,
+      8.6,
       0,
-      0.001958,
-      5,
+      0.001059,
+      3,
       0
      ]
     ],
@@ -15148,6 +15422,15 @@
       0
      ],
      [
+      "0xb682…1039",
+      -15.6,
+      5.3,
+      21,
+      0.001347,
+      13,
+      1
+     ],
+     [
       "0x4337…6a72",
       -13.8,
       0,
@@ -15157,22 +15440,13 @@
       1
      ],
      [
-      "0xb682…1039",
-      -12.3,
-      4.8,
-      17,
-      0.001356,
-      10,
+      "0xfb32…8847",
+      -11.3,
+      0,
+      11.3,
+      0,
+      8,
       1
-     ],
-     [
-      "0x1f55…16c7",
-      -9.1,
-      0,
-      9.1,
-      0,
-      1,
-      0
      ]
     ]
    },
@@ -15180,15 +15454,11 @@
     "ticker": "GME",
     "flow": 0,
     "lmi": {
-     "v": "DIS",
-     "label": "Phân phối",
-     "why": "bán ròng"
+     "v": "NC",
+     "label": "Chưa xác nhận",
+     "why": "mua bán cân bằng"
     },
     "closes": [
-     0.002873,
-     0.004045,
-     0.001069,
-     0.000803,
      0.001228,
      0.0009236,
      0.0008253,
@@ -15274,13 +15544,13 @@
      0.0004399,
      0.0004055,
      0.0004062,
-     0.0003084
+     0.0003084,
+     0.0003281,
+     0.0003682,
+     0.0004173,
+     0.0003927
     ],
     "mfi": [
-     50,
-     100,
-     83,
-     81,
      81,
      82,
      81,
@@ -15366,15 +15636,15 @@
      66,
      68,
      28,
-     35
+     35,
+     36,
+     40,
+     46,
+     47
     ],
     "large_min_usd": 500,
     "whale_min_usd": 3000,
     "money_k": [
-     null,
-     null,
-     null,
-     null,
      null,
      null,
      null,
@@ -15660,15 +15930,35 @@
       5.4,
       0,
       3.3
+     ],
+     [
+      2.5,
+      0.6,
+      0,
+      0
+     ],
+     [
+      0.6,
+      0,
+      0,
+      0
+     ],
+     [
+      17.8,
+      18.9,
+      0,
+      0
+     ],
+     [
+      4.1,
+      5.9,
+      0,
+      0
      ]
     ],
     "partial_days": [],
-    "from_day": 50,
+    "from_day": 46,
     "flow_days": [
-     0,
-     0,
-     0,
-     0,
      0,
      0,
      0,
@@ -15754,66 +16044,70 @@
      0,
      0,
      0,
+     0,
+     1,
+     1,
+     -1,
      0
     ],
     "whale_marks": {
      "30": [
       [
-       75,
+       71,
        -14.5
       ],
       [
-       64,
+       60,
        11.9
       ],
       [
-       65,
+       61,
        -9.9
       ],
       [
-       69,
+       65,
        -8.4
       ],
       [
-       68,
+       64,
        -6.7
       ],
       [
-       73,
+       69,
        -6.9
       ]
      ],
      "90": [
       [
-       75,
+       71,
        -14.5
       ],
       [
-       64,
+       60,
        11.9
       ],
       [
-       65,
+       61,
        -9.9
       ],
       [
-       69,
+       65,
        -8.4
       ],
       [
-       68,
+       64,
        -6.7
       ],
       [
-       73,
+       69,
        -6.9
       ],
       [
-       60,
+       56,
        -6.2
       ],
       [
-       54,
+       50,
        7.2
       ]
      ]
@@ -15830,10 +16124,6 @@
      "DIS",
      "DIS",
      "DIS",
-     "DIS",
-     "DIS",
-     "DIS",
-     "DIS",
      "NC",
      "NC",
      "NC",
@@ -15849,28 +16139,41 @@
      "NC",
      "DIS",
      "DIS",
-     "DIS"
+     "DIS",
+     "DIS",
+     "NC",
+     "NC",
+     "NC"
     ],
     "lmi_metrics": {
-     "gross": 27.8,
-     "net": -10.1,
-     "nr": -0.364,
-     "n": 35,
-     "r1": 0.015,
-     "r4": 0.047,
-     "r24": -0.087,
-     "cov": 0.73,
-     "hold": 0.083,
-     "buyers": 7,
+     "gross": 30.9,
+     "net": -5.6,
+     "nr": -0.183,
+     "n": 34,
+     "r1": -0.007,
+     "r4": 0.031,
+     "r24": 0.062,
+     "cov": 0.72,
+     "hold": 0.727,
+     "buyers": 10,
      "sellers": 13,
      "repeat": 0,
-     "top3": 0.704,
-     "dp": -0.299,
-     "mm_wallets": 12,
-     "mm_share": 0.29,
-     "dup_share": 0.008
+     "top3": 0.473,
+     "dp": 0.197,
+     "mm_wallets": 13,
+     "mm_share": 0.3,
+     "dup_share": 0.007
     },
     "whales_top": [
+     [
+      "0xa5a5…a142",
+      7.9,
+      7.9,
+      0,
+      0.0005577,
+      5,
+      1
+     ],
      [
       "0x52f3…2dd2",
       7,
@@ -15890,41 +16193,32 @@
       1
      ],
      [
-      "0xa5a5…a142",
-      6.9,
-      6.9,
-      0,
-      0.0005758,
-      4,
-      1
-     ],
-     [
       "0x9476…cd9a",
-      5.6,
-      5.6,
+      6.7,
+      6.7,
       0,
-      0.0004005,
-      4,
+      0.0003825,
+      5,
       0
      ],
      [
-      "0x5de7…ef51",
-      4.9,
-      4.9,
+      "0x2bb2…fbd1",
+      4.8,
+      4.8,
       0,
-      0.0007318,
+      0.0006371,
       2,
-      0
+      1
      ]
     ],
     "whales_bot": [
      [
       "0x2152…0cda",
-      -54.4,
+      -51.4,
       0.7,
-      55.1,
+      52.1,
       0.0009006,
-      73,
+      71,
       0
      ],
      [
@@ -15938,11 +16232,11 @@
      ],
      [
       "0x51d4…53bc",
-      -8.9,
+      -6.8,
       0,
-      8.9,
+      6.8,
       0,
-      5,
+      3,
       0
      ],
      [
@@ -15974,10 +16268,6 @@
      "why": "bán ròng"
     },
     "closes": [
-     0.001565,
-     0.001313,
-     0.000589,
-     0.000525,
      0.0008225,
      0.0008995,
      0.001124,
@@ -16063,13 +16353,13 @@
      0.0004137,
      0.0004538,
      0.0003722,
-     0.0003202
+     0.0003202,
+     0.0002829,
+     0.0003424,
+     0.0002615,
+     0.0002555
     ],
     "mfi": [
-     50,
-     100,
-     84,
-     77,
      79,
      81,
      76,
@@ -16155,35 +16445,15 @@
      49,
      57,
      40,
-     42
+     42,
+     36,
+     37,
+     33,
+     32
     ],
     "large_min_usd": 500,
     "whale_min_usd": 3000,
     "money_k": [
-     [
-      758.4,
-      802.6,
-      338,
-      304.5
-     ],
-     [
-      635.1,
-      752.5,
-      309.3,
-      368.2
-     ],
-     [
-      177,
-      227.9,
-      67.7,
-      60.3
-     ],
-     [
-      98.4,
-      107.4,
-      31.3,
-      17.7
-     ],
      [
       84.2,
       79.6,
@@ -16699,6 +16969,30 @@
       0.8,
       0,
       0
+     ],
+     [
+      0.6,
+      2,
+      0,
+      0
+     ],
+     [
+      0.7,
+      0.8,
+      0,
+      0
+     ],
+     [
+      0.5,
+      3,
+      0,
+      0
+     ],
+     [
+      0.7,
+      0.7,
+      0,
+      0
      ]
     ],
     "partial_days": [],
@@ -16709,10 +17003,6 @@
      0,
      0,
      0,
-     -1,
-     -1,
-     0,
-     0,
      0,
      0,
      -1,
@@ -16788,6 +17078,10 @@
      0,
      -1,
      -1,
+     0,
+     0,
+     0,
+     0,
      0,
      0,
      0,
@@ -16796,60 +17090,51 @@
      0
     ],
     "whale_marks": {
-     "30": [
-      [
-       60,
-       -8.3
-      ]
-     ],
+     "30": [],
      "90": [
       [
-       60,
+       56,
        -8.3
       ],
       [
-       53,
+       49,
        -8.3
       ],
       [
-       46,
+       42,
        -8.7
       ],
       [
-       13,
+       9,
        73.5
       ],
       [
-       40,
+       36,
        -7
       ],
       [
-       17,
+       13,
        -47.7
       ],
       [
-       20,
-       -43.1
-      ],
-      [
-       15,
+       11,
        33.4
       ],
       [
-       22,
-       -32.8
+       8,
+       30.2
       ],
       [
-       14,
+       10,
        32.7
+      ],
+      [
+       16,
+       -43.1
       ]
      ]
     },
     "lmi_days": [
-     "NC",
-     "NC",
-     "NC",
-     "NC",
      "NC",
      "NC",
      "DIS",
@@ -16876,45 +17161,40 @@
      "DIS",
      "DIS",
      "DIS",
+     "DIS",
+     "DIS",
+     "DIS",
+     "DIS",
      "DIS"
     ],
     "lmi_metrics": {
-     "gross": 10.5,
-     "net": -7,
-     "nr": -0.669,
-     "n": 9,
-     "r1": 0,
-     "r4": -0.02,
-     "r24": -0.091,
-     "cov": 1,
-     "hold": 0.445,
+     "gross": 6.4,
+     "net": -2.5,
+     "nr": -0.384,
+     "n": 7,
+     "r1": 0.053,
+     "r4": 0.056,
+     "r24": -0.042,
+     "cov": 0.64,
+     "hold": 0,
      "buyers": 0,
-     "sellers": 4,
+     "sellers": 1,
      "repeat": 0,
      "top3": 1,
-     "dp": -0.226,
-     "mm_wallets": 6,
-     "mm_share": 0.14,
+     "dp": -0.097,
+     "mm_wallets": 5,
+     "mm_share": 0.15,
      "dup_share": 0
     },
     "whales_top": [
      [
       "0xb87f…88c2",
-      12.7,
-      20.6,
-      7.9,
-      0.0005018,
-      33,
+      7.6,
+      14.2,
+      6.6,
+      0.0004377,
+      26,
       0
-     ],
-     [
-      "0xe950…0bad",
-      3.3,
-      3.3,
-      0,
-      0.0006726,
-      4,
-      1
      ],
      [
       "0x85d9…676f",
@@ -16926,15 +17206,6 @@
       1
      ],
      [
-      "0x92e6…c394",
-      1.4,
-      1.4,
-      0,
-      0.000613,
-      2,
-      1
-     ],
-     [
       "0x3a85…16fe",
       1.2,
       1.2,
@@ -16942,45 +17213,27 @@
       0.0003908,
       1,
       0
+     ],
+     [
+      "0xe950…0bad",
+      1,
+      1,
+      0,
+      0.0006914,
+      1,
+      1
+     ],
+     [
+      "0xa5c8…60cf",
+      1,
+      1,
+      0,
+      0.0006497,
+      1,
+      1
      ]
     ],
     "whales_bot": [
-     [
-      "0x4337…a5e0",
-      -4.6,
-      0,
-      4.6,
-      0,
-      1,
-      1
-     ],
-     [
-      "0x1063…b4d4",
-      -3.7,
-      0,
-      3.7,
-      0,
-      1,
-      0
-     ],
-     [
-      "0x4337…7774",
-      -3.1,
-      0,
-      3.1,
-      0,
-      1,
-      1
-     ],
-     [
-      "0x2f26…ee69",
-      -2.8,
-      0,
-      2.8,
-      0,
-      1,
-      0
-     ],
      [
       "0x4337…bce3",
       -2.7,
@@ -16989,6 +17242,42 @@
       0,
       1,
       1
+     ],
+     [
+      "0xf4c4…3bcd",
+      -2.5,
+      0,
+      2.5,
+      0,
+      1,
+      0
+     ],
+     [
+      "0xfb32…8847",
+      -2,
+      0,
+      2,
+      0,
+      3,
+      1
+     ],
+     [
+      "0x83d3…7579",
+      -1.9,
+      0,
+      1.9,
+      0,
+      1,
+      0
+     ],
+     [
+      "0x713d…47cd",
+      -1.8,
+      0,
+      1.8,
+      0,
+      2,
+      0
      ]
     ]
    },
@@ -16996,15 +17285,11 @@
     "ticker": "JUGGERNAUT",
     "flow": 0,
     "lmi": {
-     "v": "NC",
-     "label": "Chưa xác nhận",
-     "why": "mua bán cân bằng"
+     "v": "DIS",
+     "label": "Phân phối",
+     "why": "bán ròng"
     },
     "closes": [
-     0.004082,
-     0.003325,
-     0.003035,
-     0.002615,
      0.0119,
      0.009786,
      0.008094,
@@ -17090,13 +17375,13 @@
      0.001826,
      0.002161,
      0.001919,
-     0.001716
+     0.001716,
+     0.001834,
+     0.001851,
+     0.001837,
+     0.001795
     ],
     "mfi": [
-     48,
-     44,
-     44,
-     35,
      73,
      80,
      76,
@@ -17182,15 +17467,15 @@
      35,
      38,
      42,
+     51,
+     61,
+     51,
+     36,
      51
     ],
     "large_min_usd": 500,
     "whale_min_usd": 1000,
     "money_k": [
-     null,
-     null,
-     null,
-     null,
      null,
      null,
      null,
@@ -17436,15 +17721,35 @@
       44.1,
       24.2,
       26.3
+     ],
+     [
+      41.3,
+      34.8,
+      32.8,
+      27.3
+     ],
+     [
+      9,
+      17.4,
+      4.8,
+      11.7
+     ],
+     [
+      3.3,
+      3.6,
+      2.3,
+      0
+     ],
+     [
+      5.9,
+      7.1,
+      1.4,
+      7.1
      ]
     ],
     "partial_days": [],
-    "from_day": 58,
+    "from_day": 54,
     "flow_days": [
-     0,
-     0,
-     0,
-     0,
      0,
      0,
      0,
@@ -17530,83 +17835,83 @@
      0,
      -1,
      0,
+     0,
+     0,
+     0,
+     0,
      0
     ],
     "whale_marks": {
      "30": [
       [
-       85,
+       81,
        26.8
       ],
       [
-       69,
+       65,
        -25.6
       ],
       [
-       75,
+       71,
        15.6
       ],
       [
-       74,
+       70,
        -14.1
       ],
       [
-       87,
+       83,
        7.7
       ],
       [
-       78,
+       74,
        -12.1
       ]
      ],
      "90": [
       [
-       85,
+       81,
        26.8
       ],
       [
-       69,
+       65,
        -25.6
       ],
       [
-       75,
+       71,
        15.6
       ],
       [
-       74,
+       70,
        -14.1
       ],
       [
-       87,
+       83,
        7.7
       ],
       [
-       78,
+       74,
        -12.1
       ],
       [
-       60,
+       56,
        -14
       ],
       [
-       76,
+       72,
        -10.1
       ],
       [
-       88,
+       84,
        -8.8
       ],
       [
-       67,
+       63,
        -11.3
       ]
      ]
     },
     "lmi_days": [
-     "NC",
-     "NC",
-     "NC",
-     "NC",
      "DIS",
      "NC",
      "NC",
@@ -17633,53 +17938,48 @@
      "NC",
      "NC",
      "NC",
-     "NC"
+     "NC",
+     "NC",
+     "NC",
+     "GEN",
+     "DIS"
     ],
     "lmi_metrics": {
-     "gross": 186,
-     "net": -5.6,
-     "nr": -0.03,
-     "n": 116,
-     "r1": 0.001,
-     "r4": -0.002,
-     "r24": -0.083,
-     "cov": 0.65,
-     "hold": 0.216,
-     "buyers": 30,
-     "sellers": 31,
-     "repeat": 14,
-     "top3": 0.292,
-     "dp": -0.061,
-     "mm_wallets": 33,
-     "mm_share": 0.17,
-     "dup_share": 0.018
+     "gross": 36.1,
+     "net": -7.3,
+     "nr": -0.202,
+     "n": 32,
+     "r1": -0.004,
+     "r4": -0.031,
+     "r24": -0.034,
+     "cov": 0.59,
+     "hold": 0,
+     "buyers": 13,
+     "sellers": 13,
+     "repeat": 6,
+     "top3": 0.359,
+     "dp": -0.021,
+     "mm_wallets": 32,
+     "mm_share": 0.18,
+     "dup_share": 0.008
     },
     "whales_top": [
      [
       "0x9a38…dfbf",
-      39.1,
-      39.1,
+      20,
+      20,
       0,
-      0.002612,
-      40,
-      1
-     ],
-     [
-      "0xe950…0bad",
-      33.2,
-      33.2,
-      0,
-      0.002734,
-      31,
+      0.002169,
+      18,
       1
      ],
      [
       "0xdff3…deda",
-      18.9,
-      18.9,
+      19.9,
+      19.9,
       0,
-      0.002046,
-      14,
+      0.00203,
+      15,
       1
      ],
      [
@@ -17692,50 +17992,41 @@
       1
      ],
      [
-      "0xd949…e607",
-      15,
-      15,
+      "0x591d…f49b",
+      12.9,
+      12.9,
       0,
-      0.00251,
-      10,
+      0.002062,
+      3,
+      0
+     ],
+     [
+      "0xbb9e…5366",
+      12.3,
+      12.3,
+      0,
+      0.001868,
+      11,
       1
      ]
     ],
     "whales_bot": [
      [
       "0x4337…4c17",
-      -22,
+      -21.4,
       0,
-      22,
-      0,
-      5,
-      1
-     ],
-     [
-      "0x4337…5d47",
-      -21.6,
-      0,
-      21.6,
+      21.4,
       0,
       4,
       1
      ],
      [
-      "0x4337…bc2e",
-      -21.3,
+      "0x4337…5d47",
+      -20.6,
       0,
-      21.3,
+      20.6,
       0,
-      8,
-      1
-     ],
-     [
-      "0x4337…7aab",
-      -15.8,
-      0,
-      15.8,
-      0,
-      5,
+      3,
       1
      ],
      [
@@ -17746,22 +18037,36 @@
       0,
       5,
       1
+     ],
+     [
+      "0x4337…7aab",
+      -12.3,
+      0,
+      12.3,
+      0,
+      3,
+      1
+     ],
+     [
+      "0x4337…bc2e",
+      -10.7,
+      0,
+      10.7,
+      0,
+      4,
+      1
      ]
     ]
    },
    {
     "ticker": "FRONG",
-    "flow": 0,
+    "flow": -1,
     "lmi": {
-     "v": "DIS",
-     "label": "Phân phối",
-     "why": "bán ròng"
+     "v": "NC",
+     "label": "Chưa xác nhận",
+     "why": "mua ròng chưa xác nhận"
     },
     "closes": [
-     0.006492,
-     0.005801,
-     0.005029,
-     0.003617,
      0.009394,
      0.007251,
      0.006764,
@@ -17847,13 +18152,13 @@
      0.001997,
      0.001934,
      0.001734,
-     0.001403
+     0.001403,
+     0.001421,
+     0.001616,
+     0.001596,
+     0.001721
     ],
     "mfi": [
-     67,
-     63,
-     60,
-     60,
      79,
      75,
      73,
@@ -17939,15 +18244,15 @@
      57,
      59,
      57,
-     59
+     59,
+     61,
+     60,
+     57,
+     60
     ],
     "large_min_usd": 500,
     "whale_min_usd": 1000,
     "money_k": [
-     null,
-     null,
-     null,
-     null,
      null,
      null,
      null,
@@ -18193,15 +18498,35 @@
       16.1,
       7.8,
       6.8
+     ],
+     [
+      29,
+      30.1,
+      17.2,
+      18.1
+     ],
+     [
+      15.1,
+      8,
+      13.8,
+      3.2
+     ],
+     [
+      6.7,
+      6.8,
+      4.2,
+      3.8
+     ],
+     [
+      12.2,
+      5.7,
+      7.9,
+      1.5
      ]
     ],
     "partial_days": [],
-    "from_day": 58,
+    "from_day": 54,
     "flow_days": [
-     0,
-     0,
-     0,
-     0,
      0,
      0,
      0,
@@ -18287,83 +18612,83 @@
      0,
      0,
      0,
-     0
+     0,
+     0,
+     -1,
+     0,
+     -1
     ],
     "whale_marks": {
      "30": [
       [
-       69,
+       65,
        66.5
       ],
       [
-       68,
+       64,
        -37.6
       ],
       [
-       72,
+       68,
        -34
       ],
       [
-       71,
+       67,
        22
       ],
       [
-       70,
+       66,
        -21.5
       ],
       [
-       88,
-       -13.9
+       87,
+       10.6
       ]
      ],
      "90": [
       [
-       69,
+       65,
        66.5
       ],
       [
-       68,
+       64,
        -37.6
       ],
       [
-       72,
+       68,
        -34
       ],
       [
-       71,
+       67,
        22
       ],
       [
-       70,
+       66,
        -21.5
       ],
       [
-       88,
+       87,
+       10.6
+      ],
+      [
+       84,
        -13.9
       ],
       [
-       66,
+       62,
        -14.3
       ],
       [
-       75,
+       89,
+       6.4
+      ],
+      [
+       71,
        -14.1
-      ],
-      [
-       61,
-       -13.5
-      ],
-      [
-       59,
-       -7.4
       ]
      ]
     },
     "lmi_days": [
-     "NC",
-     "DIS",
-     "DIS",
-     "DIS",
      "DIS",
      "DIS",
      "NC",
@@ -18390,45 +18715,40 @@
      "NC",
      "NC",
      "NC",
-     "DIS"
+     "DIS",
+     "DIS",
+     "NC",
+     "NC",
+     "NC"
     ],
     "lmi_metrics": {
-     "gross": 113.5,
-     "net": -32.4,
-     "nr": -0.285,
-     "n": 109,
-     "r1": -0.011,
-     "r4": -0.019,
-     "r24": -0.061,
-     "cov": 0.77,
-     "hold": 0.196,
-     "buyers": 29,
-     "sellers": 45,
-     "repeat": 8,
-     "top3": 0.189,
-     "dp": -0.298,
-     "mm_wallets": 36,
-     "mm_share": 0.28,
-     "dup_share": 0.038
+     "gross": 46.5,
+     "net": 13.1,
+     "nr": 0.282,
+     "n": 49,
+     "r1": 0.019,
+     "r4": 0.021,
+     "r24": 0.028,
+     "cov": 0.71,
+     "hold": 0.677,
+     "buyers": 10,
+     "sellers": 12,
+     "repeat": 6,
+     "top3": 0.683,
+     "dp": 0.211,
+     "mm_wallets": 31,
+     "mm_share": 0.27,
+     "dup_share": 0.04
     },
     "whales_top": [
      [
       "0x3f46…3b01",
-      41.8,
-      87.7,
+      51.4,
+      97.3,
       45.9,
-      0.002532,
-      60,
+      0.002379,
+      69,
       0
-     ],
-     [
-      "0x370a…12cf",
-      41.8,
-      41.8,
-      0,
-      0.0026,
-      17,
-      1
      ],
      [
       "0xb689…b051",
@@ -18438,6 +18758,15 @@
       0.003025,
       14,
       0
+     ],
+     [
+      "0x370a…12cf",
+      30.2,
+      30.2,
+      0,
+      0.002737,
+      13,
+      1
      ],
      [
       "0xbfc2…a5d1",
@@ -18455,26 +18784,17 @@
       17.4,
       0.003069,
       31,
-      1
+      0
      ]
     ],
     "whales_bot": [
      [
       "0x9fe3…754f",
-      -24.2,
+      -26,
       12.2,
-      36.4,
+      38.2,
       0.002003,
-      24,
-      1
-     ],
-     [
-      "0xc007…5105",
-      -21.9,
-      5.4,
-      27.4,
-      0.001834,
-      16,
+      25,
       1
      ],
      [
@@ -18493,6 +18813,15 @@
       13.5,
       0,
       9,
+      1
+     ],
+     [
+      "0x4337…6a72",
+      -13.2,
+      0,
+      13.2,
+      0,
+      5,
       1
      ],
      [
@@ -18515,10 +18844,6 @@
      "why": "bán ròng"
     },
     "closes": [
-     null,
-     null,
-     null,
-     null,
      null,
      null,
      null,
@@ -18604,13 +18929,13 @@
      0.0006046,
      0.000508,
      0.0005683,
-     0.0004874
+     0.0004874,
+     0.0005208,
+     0.0005338,
+     0.0005246,
+     0.0004424
     ],
     "mfi": [
-     null,
-     null,
-     null,
-     null,
      null,
      null,
      null,
@@ -18696,15 +19021,15 @@
      31,
      37,
      52,
-     57
+     57,
+     56,
+     61,
+     58,
+     54
     ],
     "large_min_usd": 500,
     "whale_min_usd": 1000,
     "money_k": [
-     null,
-     null,
-     null,
-     null,
      null,
      null,
      null,
@@ -18950,10 +19275,34 @@
       1.8,
       1.2,
       1
+     ],
+     [
+      2.6,
+      2.5,
+      1.6,
+      1.8
+     ],
+     [
+      0.9,
+      1.4,
+      0,
+      0
+     ],
+     [
+      1.4,
+      0.5,
+      1.4,
+      0
+     ],
+     [
+      0,
+      2.1,
+      0,
+      2.1
      ]
     ],
     "partial_days": [],
-    "from_day": 58,
+    "from_day": 54,
     "flow_days": [
      0,
      0,
@@ -19029,10 +19378,6 @@
      0,
      0,
      0,
-     0,
-     0,
-     0,
-     0,
      -1,
      0,
      0,
@@ -19044,75 +19389,79 @@
      0,
      0,
      1,
+     0,
+     0,
+     0,
+     0,
      0
     ],
     "whale_marks": {
      "30": [
       [
-       69,
+       65,
        -11.1
       ],
       [
-       84,
+       80,
        3.1
       ],
       [
-       85,
+       89,
+       -2.1
+      ],
+      [
+       81,
        -2.3
       ],
       [
-       71,
+       67,
        3.6
       ],
       [
-       64,
+       60,
        -3.5
-      ],
-      [
-       79,
-       -2.3
       ]
      ],
      "90": [
       [
-       69,
+       65,
        -11.1
       ],
       [
-       84,
+       80,
        3.1
       ],
       [
-       85,
+       89,
+       -2.1
+      ],
+      [
+       81,
+       -2.3
+      ],
+      [
+       67,
+       3.6
+      ],
+      [
+       60,
+       -3.5
+      ],
+      [
+       75,
        -2.3
       ],
       [
        71,
-       3.6
-      ],
-      [
-       64,
-       -3.5
-      ],
-      [
-       79,
-       -2.3
-      ],
-      [
-       75,
        -2.6
       ],
       [
-       78,
+       74,
        2
       ]
      ]
     },
     "lmi_days": [
-     "NC",
-     "NC",
-     "NC",
-     "NC",
      "ABS",
      "DIS",
      "DIS",
@@ -19139,25 +19488,29 @@
      "NC",
      "DIS",
      "DIS",
+     "DIS",
+     "NC",
+     "NC",
+     "NC",
      "DIS"
     ],
     "lmi_metrics": {
-     "gross": 14,
-     "net": -2.9,
-     "nr": -0.208,
-     "n": 15,
-     "r1": 0.096,
-     "r4": 0.054,
-     "r24": 0.148,
-     "cov": 0.63,
-     "hold": 1,
-     "buyers": 5,
-     "sellers": 8,
+     "gross": 6.3,
+     "net": -1.7,
+     "nr": -0.267,
+     "n": 6,
+     "r1": 0.041,
+     "r4": 0,
+     "r24": -0.062,
+     "cov": 1,
+     "hold": 0.41,
+     "buyers": 2,
+     "sellers": 4,
      "repeat": 0,
-     "top3": 0.712,
-     "dp": -0.194,
-     "mm_wallets": 7,
-     "mm_share": 0.09,
+     "top3": 1,
+     "dp": -0.151,
+     "mm_wallets": 6,
+     "mm_share": 0.08,
      "dup_share": 0
     },
     "whales_top": [
@@ -19189,13 +19542,13 @@
       0
      ],
      [
-      "0x2104…0edc",
-      4.2,
-      4.2,
+      "0xa5a5…a142",
+      2.6,
+      2.6,
       0,
-      0.003625,
-      1,
-      0
+      0.0005359,
+      2,
+      1
      ],
      [
       "0x85d9…676f",
@@ -19236,15 +19589,6 @@
       0
      ],
      [
-      "0x5b52…0dc4",
-      -4.8,
-      0,
-      4.8,
-      0,
-      7,
-      0
-     ],
-     [
       "0x3df9…6533",
       -3.1,
       0,
@@ -19252,6 +19596,15 @@
       0,
       2,
       0
+     ],
+     [
+      "0x2233…7b3b",
+      -2.6,
+      0,
+      2.6,
+      0,
+      1,
+      1
      ]
     ]
    },
@@ -19264,10 +19617,6 @@
      "why": "mua bán cân bằng"
     },
     "closes": [
-     null,
-     null,
-     null,
-     null,
      null,
      null,
      null,
@@ -19353,13 +19702,13 @@
      0.003127,
      0.002825,
      0.002658,
-     0.002401
+     0.002401,
+     0.002206,
+     0.002429,
+     0.002388,
+     0.002577
     ],
     "mfi": [
-     null,
-     null,
-     null,
-     null,
      null,
      null,
      null,
@@ -19445,15 +19794,15 @@
      67,
      70,
      65,
-     66
+     66,
+     65,
+     66,
+     63,
+     65
     ],
     "large_min_usd": 500,
     "whale_min_usd": 1000,
     "money_k": [
-     null,
-     null,
-     null,
-     null,
      null,
      null,
      null,
@@ -19699,10 +20048,1081 @@
       26,
       26,
       17
+     ],
+     [
+      35.6,
+      40.9,
+      26.3,
+      31
+     ],
+     [
+      26.3,
+      27.2,
+      12.9,
+      17.1
+     ],
+     [
+      19.3,
+      19.5,
+      13.2,
+      15.9
+     ],
+     [
+      23.5,
+      23.5,
+      16.4,
+      15.9
      ]
     ],
     "partial_days": [],
-    "from_day": 58,
+    "from_day": 54,
+    "flow_days": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     -1,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1,
+     1,
+     0,
+     0,
+     0,
+     0,
+     0,
+     -1,
+     -1,
+     0,
+     0,
+     0,
+     0,
+     0,
+     -1,
+     0,
+     0
+    ],
+    "whale_marks": {
+     "30": [
+      [
+       83,
+       -15.8
+      ],
+      [
+       69,
+       -36.1
+      ],
+      [
+       82,
+       -7.9
+      ],
+      [
+       84,
+       -7.5
+      ],
+      [
+       85,
+       9
+      ],
+      [
+       81,
+       6.2
+      ]
+     ],
+     "90": [
+      [
+       58,
+       -130.8
+      ],
+      [
+       59,
+       -95.8
+      ],
+      [
+       83,
+       -15.8
+      ],
+      [
+       69,
+       -36.1
+      ],
+      [
+       56,
+       -42.2
+      ],
+      [
+       82,
+       -7.9
+      ],
+      [
+       84,
+       -7.5
+      ],
+      [
+       85,
+       9
+      ],
+      [
+       81,
+       6.2
+      ],
+      [
+       71,
+       -18.5
+      ]
+     ]
+    },
+    "lmi_days": [
+     "DIS",
+     "DIS",
+     "DIS",
+     "NC",
+     "NC",
+     "NC",
+     "NC",
+     "NC",
+     "NC",
+     "NC",
+     "NC",
+     "NC",
+     "NC",
+     "NC",
+     "NC",
+     "NC",
+     "NC",
+     "NC",
+     "NC",
+     "NC",
+     "NC",
+     "NC",
+     "NC",
+     "NC",
+     "NC",
+     "NC",
+     "NC",
+     "NC",
+     "NC",
+     "NC",
+     "NC"
+    ],
+    "lmi_metrics": {
+     "gross": 76.1,
+     "net": 6.3,
+     "nr": 0.083,
+     "n": 53,
+     "r1": 0.003,
+     "r4": -0.013,
+     "r24": 0.011,
+     "cov": 0.71,
+     "hold": 0.532,
+     "buyers": 17,
+     "sellers": 15,
+     "repeat": 5,
+     "top3": 0.457,
+     "dp": 0.168,
+     "mm_wallets": 28,
+     "mm_share": 0.47,
+     "dup_share": 0.004
+    },
+    "whales_top": [
+     [
+      "0x6a8b…29fd",
+      41.6,
+      41.6,
+      0,
+      0.004689,
+      14,
+      0
+     ],
+     [
+      "0xca7d…4589",
+      19.9,
+      19.9,
+      0,
+      0.002768,
+      9,
+      1
+     ],
+     [
+      "0x6eac…7e0d",
+      19.1,
+      21,
+      1.9,
+      0.002321,
+      11,
+      0
+     ],
+     [
+      "0x64c9…e2a0",
+      18.8,
+      20.3,
+      1.5,
+      0.003378,
+      16,
+      0
+     ],
+     [
+      "0x698d…aaed",
+      17.7,
+      17.7,
+      0,
+      0.002856,
+      9,
+      1
+     ]
+    ],
+    "whales_bot": [
+     [
+      "0xfb32…8847",
+      -25.1,
+      6.5,
+      31.6,
+      0.003852,
+      29,
+      1
+     ],
+     [
+      "0xb682…1039",
+      -22.2,
+      3.5,
+      25.7,
+      0.00387,
+      16,
+      1
+     ],
+     [
+      "0x4337…1e06",
+      -19.1,
+      0,
+      19.1,
+      0,
+      7,
+      1
+     ],
+     [
+      "0xe7d6…81db",
+      -16.4,
+      0,
+      16.4,
+      0,
+      6,
+      0
+     ],
+     [
+      "0xe601…0d08",
+      -14.9,
+      12.8,
+      27.7,
+      0.003268,
+      31,
+      0
+     ]
+    ]
+   },
+   {
+    "ticker": "SHRUB",
+    "flow": 0,
+    "lmi": {
+     "v": "NC",
+     "label": "Chưa xác nhận",
+     "why": "mua bán cân bằng"
+    },
+    "closes": [
+     null,
+     null,
+     null,
+     0.0001384,
+     0.003182,
+     0.0002853,
+     0.00567,
+     0.0001415,
+     0.00008973,
+     0.0001184,
+     0.001028,
+     0.0003013,
+     0.0001969,
+     0.00009132,
+     0.00009132,
+     0.0005367,
+     0.00713,
+     0.01077,
+     0.000002624,
+     0.0000377,
+     0.0001721,
+     0.0008658,
+     0.00006514,
+     0.0002477,
+     0.00004386,
+     0.00004386,
+     0.00004386,
+     0.00004386,
+     0.00001711,
+     0.00001711,
+     0.00001711,
+     0.00001711,
+     0.00001711,
+     0.00001711,
+     0.00001711,
+     0.00001711,
+     0.00001711,
+     0.00001711,
+     0.00001711,
+     0.00001711,
+     0.00001711,
+     0.00001711,
+     0.00001711,
+     0.00001711,
+     0.00001711,
+     0.00001711,
+     0.00001711,
+     0.00001711,
+     0.00001711,
+     0.000006621,
+     0.000006384,
+     0.000006434,
+     0.000006515,
+     0.000006515,
+     0.000006515,
+     0.000006662,
+     0.000006662,
+     0.000006662,
+     0.000006662,
+     0.000006662,
+     0.000006104,
+     0.000006104,
+     0.000006104,
+     0.000006104,
+     0.000006104,
+     0.000006104,
+     0.000006104,
+     0.000006104,
+     0.000006104,
+     0.000006104,
+     0.000006104,
+     0.000006104,
+     0.000006104,
+     0.000006104,
+     0.000006104,
+     0.000006104,
+     0.000006104,
+     0.000006104,
+     0.000006104,
+     0.000006104,
+     0.000006104,
+     0.000006104,
+     0.000006104,
+     0.000006104,
+     0.000006104,
+     0.000006104,
+     0.000006104,
+     0.000006104,
+     0.0006277,
+     0.008441
+    ],
+    "mfi": [
+     null,
+     null,
+     null,
+     41,
+     63,
+     63,
+     63,
+     57,
+     46,
+     68,
+     35,
+     54,
+     61,
+     35,
+     47,
+     63,
+     79,
+     91,
+     90,
+     93,
+     92,
+     98,
+     98,
+     98,
+     98,
+     98,
+     98,
+     98,
+     98,
+     98,
+     97,
+     44,
+     88,
+     95,
+     98,
+     97,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     50,
+     50,
+     50,
+     50,
+     50,
+     50,
+     50,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     50,
+     50,
+     50,
+     50,
+     50,
+     50,
+     50,
+     50,
+     50,
+     50,
+     50,
+     50,
+     50,
+     50,
+     50,
+     50,
+     50,
+     50,
+     50,
+     50,
+     50,
+     50,
+     50,
+     50,
+     100,
+     100
+    ],
+    "large_min_usd": 500,
+    "whale_min_usd": 1000,
+    "money_k": [
+     [
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      524.7,
+      771.4,
+      395.7,
+      723
+     ],
+     [
+      1735.3,
+      1955.9,
+      1333,
+      1820.1
+     ]
+    ],
+    "partial_days": [],
+    "from_day": 59,
     "flow_days": [
      0,
      0,
@@ -19770,7 +21190,6 @@
      0,
      0,
      0,
-     -1,
      0,
      0,
      0,
@@ -19781,15 +21200,16 @@
      0,
      0,
      0,
-     1,
-     1,
      0,
      0,
      0,
      0,
      0,
-     -1,
-     -1,
+     0,
+     0,
+     0,
+     0,
+     0,
      0,
      0,
      0,
@@ -19798,81 +21218,33 @@
     "whale_marks": {
      "30": [
       [
-       62,
-       -130.8
+       89,
+       -487.1
       ],
       [
-       63,
-       -95.8
-      ],
-      [
-       87,
-       -15.8
-      ],
-      [
-       73,
-       -36.1
-      ],
-      [
-       60,
-       -42.2
-      ],
-      [
-       86,
-       -7.9
+       88,
+       -327.3
       ]
      ],
      "90": [
       [
-       62,
-       -130.8
-      ],
-      [
-       63,
-       -95.8
-      ],
-      [
-       87,
-       -15.8
-      ],
-      [
-       73,
-       -36.1
-      ],
-      [
-       60,
-       -42.2
-      ],
-      [
-       86,
-       -7.9
+       89,
+       -487.1
       ],
       [
        88,
-       -7.5
-      ],
-      [
-       89,
-       9
-      ],
-      [
-       85,
-       6.2
-      ],
-      [
-       75,
-       -18.5
+       -327.3
       ]
      ]
     },
     "lmi_days": [
      "NC",
-     "DIS",
-     "DIS",
-     "DIS",
-     "DIS",
-     "DIS",
-     "DIS",
+     "NC",
+     "NC",
+     "NC",
+     "NC",
+     "NC",
+     "NC",
      "NC",
      "NC",
      "NC",
@@ -19899,115 +21271,1162 @@
      "NC"
     ],
     "lmi_metrics": {
-     "gross": 221.1,
-     "net": -2.6,
-     "nr": -0.012,
-     "n": 161,
-     "r1": 0.022,
-     "r4": 0.007,
-     "r24": -0.036,
-     "cov": 0.69,
-     "hold": 0.352,
-     "buyers": 36,
-     "sellers": 49,
-     "repeat": 13,
-     "top3": 0.323,
-     "dp": -0.232,
-     "mm_wallets": 35,
-     "mm_share": 0.44,
-     "dup_share": 0.007
+     "gross": 4987.3,
+     "net": -467.2,
+     "nr": -0.094,
+     "n": 4236,
+     "r1": 0.453,
+     "r4": 0.502,
+     "r24": 7.058,
+     "cov": 0.23,
+     "hold": 1,
+     "buyers": 1196,
+     "sellers": 389,
+     "repeat": 176,
+     "top3": 0.006,
+     "dp": 1381.946,
+     "mm_wallets": 0,
+     "mm_share": 0,
+     "dup_share": 0
     },
     "whales_top": [
      [
-      "0x6a8b…29fd",
-      41.6,
-      41.6,
+      "0xff1b…972e",
+      3.6,
+      3.6,
       0,
-      0.004689,
-      14,
+      0.0006656,
+      5,
       0
      ],
      [
-      "0xd949…e607",
-      34.6,
-      34.6,
+      "0x1ab0…1a5e",
+      3.6,
+      3.6,
       0,
-      0.005268,
-      17,
-      1
+      0.0005729,
+      5,
+      0
      ],
      [
-      "0xe950…0bad",
-      25.2,
-      25.2,
+      "0x3028…60ba",
+      3.5,
+      3.5,
       0,
-      0.003441,
-      25,
-      1
+      0.000689,
+      5,
+      0
      ],
      [
-      "0xca7d…4589",
-      24.6,
-      24.6,
+      "0x1bec…e58a",
+      3.4,
+      3.4,
       0,
-      0.003037,
-      12,
-      1
+      0.002347,
+      4,
+      0
      ],
      [
-      "0x07ad…e73e",
-      24.1,
-      24.1,
+      "0xf42a…b316",
+      3.4,
+      3.4,
       0,
-      0.005323,
-      10,
+      0.0005718,
+      5,
       0
      ]
     ],
     "whales_bot": [
      [
-      "0xc007…5105",
-      -74.7,
-      0.6,
-      75.3,
-      0.003157,
-      27,
-      1
+      "0xa5e9…b078",
+      -24.5,
+      0,
+      24.5,
+      0,
+      9,
+      0
      ],
      [
-      "0xc912…c247",
-      -31.4,
-      1.8,
-      33.2,
-      0.003556,
+      "0xc84b…8038",
+      -24.2,
+      0,
+      24.2,
+      0,
+      8,
+      0
+     ],
+     [
+      "0xefad…bf9a",
+      -22.1,
+      0,
+      22.1,
+      0,
+      7,
+      0
+     ],
+     [
+      "0xcdd1…d0fb",
+      -20.7,
+      0,
+      20.7,
+      0,
       6,
       0
      ],
      [
-      "0x4337…a133",
-      -31.2,
+      "0x48f8…1dd9",
+      -20.3,
       0,
-      31.2,
+      20.3,
       0,
       9,
-      1
-     ],
+      0
+     ]
+    ]
+   },
+   {
+    "ticker": "PRISM",
+    "flow": -1,
+    "lmi": {
+     "v": "NC",
+     "label": "Chưa xác nhận",
+     "why": "chưa đủ 24 giờ để đo giá"
+    },
+    "closes": [
+     0.001595,
+     0.003731,
+     0.00261,
+     0.002476,
+     0.005636,
+     0.003736,
+     0.003827,
+     0.01011,
+     0.01137,
+     0.01754,
+     0.01681,
+     0.009432,
+     0.01214,
+     0.01815,
+     0.01751,
+     0.01495,
+     0.01559,
+     0.0124,
+     0.009801,
+     0.00736,
+     0.007356,
+     0.006902,
+     0.006203,
+     0.004863,
+     0.005753,
+     0.004531,
+     0.004351,
+     0.003072,
+     0.002965,
+     0.001985,
+     0.003024,
+     0.002638,
+     0.002222,
+     0.002979,
+     0.002984,
+     0.00264,
+     0.002442,
+     0.001913,
+     0.001942,
+     0.002195,
+     0.001868,
+     0.001911,
+     0.001229,
+     0.001173,
+     0.0009656,
+     0.001018,
+     0.001284,
+     0.001421,
+     0.001528,
+     0.001184,
+     0.001203,
+     0.001126,
+     0.001268,
+     0.001074,
+     0.001026,
+     0.001128,
+     0.0009194,
+     0.0006747,
+     0.0007199,
+     0.0005507,
+     0.0004395,
+     0.0004676,
+     0.0005124,
+     0.0004564,
+     0.0004046,
+     0.0004202,
+     0.0004401,
+     0.000372,
+     0.0003787,
+     0.0003845,
+     0.0003746,
+     0.0002793,
+     0.0002719,
+     0.0002792,
+     0.0003451,
+     0.0003254,
+     0.0003013,
+     0.0002762,
+     0.0002775,
+     0.0002833,
+     0.0002979,
+     0.0003258,
+     0.0003592,
+     0.0003418,
+     0.0002953,
+     0.0002408,
+     0.0002541,
+     0.0003352,
+     0.0003698,
+     0.0005209
+    ],
+    "mfi": [
+     35,
+     40,
+     47,
+     28,
+     53,
+     53,
+     55,
+     79,
+     88,
+     93,
+     79,
+     71,
+     64,
+     71,
+     76,
+     67,
+     64,
+     62,
+     57,
+     56,
+     56,
+     52,
+     47,
+     37,
+     39,
+     42,
+     46,
+     32,
+     5,
+     7,
+     10,
+     12,
+     17,
+     21,
+     27,
+     17,
+     21,
+     24,
+     37,
+     25,
+     31,
+     35,
+     44,
+     52,
+     37,
+     39,
+     46,
+     38,
+     27,
+     33,
+     34,
+     40,
+     46,
+     35,
+     40,
+     47,
+     57,
+     61,
+     63,
+     63,
+     44,
+     36,
+     15,
+     17,
+     19,
+     23,
+     16,
+     17,
+     18,
+     11,
+     15,
+     18,
+     20,
+     25,
+     38,
+     48,
+     39,
+     40,
+     43,
+     37,
+     31,
+     42,
+     53,
+     57,
+     48,
+     56,
+     61,
+     63,
+     60,
+     69
+    ],
+    "large_min_usd": 500,
+    "whale_min_usd": 1000,
+    "money_k": [
      [
-      "0xe7d6…81db",
-      -30.2,
       0,
-      30.2,
       0,
-      14,
+      0,
       0
      ],
      [
-      "0x72e5…0066",
-      -30,
       0,
-      30,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      7.3,
+      20.7,
+      5.8,
+      18.2
+     ],
+     [
+      6.2,
+      3.2,
+      2.4,
+      2.6
+     ],
+     [
+      3.2,
+      1.2,
+      1.2,
+      1.2
+     ],
+     [
+      0,
+      1.9,
+      0,
+      1.3
+     ],
+     [
+      1.1,
+      4.9,
+      0,
+      3.4
+     ],
+     [
+      6,
+      1.3,
+      4.1,
+      0
+     ],
+     [
+      4.3,
+      0.5,
+      3,
+      0
+     ],
+     [
+      0.5,
+      4.5,
+      0,
+      2.6
+     ],
+     [
+      1.7,
+      0.7,
+      1.2,
+      0
+     ],
+     [
+      1.3,
+      2.5,
+      0,
+      1.2
+     ],
+     [
+      1.5,
+      0.8,
+      0,
+      0
+     ],
+     [
+      2.4,
+      12.4,
+      1.2,
+      12.4
+     ],
+     [
+      0.5,
+      3.4,
+      0,
+      2.7
+     ],
+     [
+      0,
+      0.6,
+      0,
+      0
+     ],
+     [
+      3.5,
+      1.3,
+      0,
+      0
+     ],
+     [
+      0.8,
+      0.8,
+      0,
+      0
+     ],
+     [
+      0,
+      0.8,
+      0,
+      0
+     ],
+     [
+      0.7,
+      1.5,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0.5,
+      0.7,
+      0,
+      0
+     ],
+     [
+      3.8,
+      1.8,
+      3.8,
+      0
+     ],
+     [
+      2.5,
+      1.9,
+      0,
+      1.1
+     ],
+     [
+      0,
+      0.7,
+      0,
+      0
+     ],
+     [
+      2.2,
+      3.3,
+      0,
+      2.8
+     ],
+     [
+      0,
+      1.4,
+      0,
+      0
+     ],
+     [
+      1.5,
+      0,
+      0,
+      0
+     ],
+     [
+      5,
+      0.5,
+      4.4,
+      0
+     ],
+     [
+      1,
+      0.6,
+      1,
+      0
+     ],
+     [
+      6.6,
+      0,
+      5.9,
+      0
+     ]
+    ],
+    "partial_days": [],
+    "from_day": 60,
+    "flow_days": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1,
+     -1,
+     0,
+     -1,
+     0,
+     0,
+     0,
+     0,
+     1,
+     1,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     -1,
+     -1,
+     0,
+     0,
+     0,
+     0,
+     -1,
+     -1,
+     -1
+    ],
+    "whale_marks": {
+     "30": [
+      [
+       60,
+       -12.4
+      ],
+      [
+       65,
+       4.1
+      ],
+      [
+       89,
+       5.9
+      ],
+      [
+       64,
+       -3.4
+      ],
+      [
+       66,
+       3
+      ],
+      [
+       87,
+       4.4
+      ]
+     ],
+     "90": [
+      [
+       60,
+       -12.4
+      ],
+      [
+       65,
+       4.1
+      ],
+      [
+       89,
+       5.9
+      ],
+      [
+       64,
+       -3.4
+      ],
+      [
+       66,
+       3
+      ],
+      [
+       87,
+       4.4
+      ],
+      [
+       71,
+       -11.2
+      ],
+      [
+       81,
+       3.8
+      ],
+      [
+       67,
+       -2.6
+      ],
+      [
+       84,
+       -2.8
+      ]
+     ]
+    },
+    "lmi_days": [
+     "NC",
+     "DIS",
+     "DIS",
+     "DIS",
+     "NC",
+     "DIS",
+     "NC",
+     "ABS",
+     "ABS",
+     "NC",
+     "DIS",
+     "ABS",
+     "DIS",
+     "DIS",
+     "DIS",
+     "NC",
+     "NC",
+     "NC",
+     "DIS",
+     "DIS",
+     "DIS",
+     "NC",
+     "NC",
+     "NC",
+     "NC",
+     "NC",
+     "DIS",
+     "NC",
+     "NC",
+     "NC",
+     "NC"
+    ],
+    "lmi_metrics": {
+     "gross": 13.7,
+     "net": 11.5,
+     "nr": 0.839,
+     "n": 12,
+     "r1": 0.062,
+     "r4": 0.131,
+     "r24": 0.134,
+     "cov": 0.47,
+     "hold": 0.832,
+     "buyers": 7,
+     "sellers": 2,
+     "repeat": 0,
+     "top3": 0.663,
+     "dp": 1.05,
+     "mm_wallets": 5,
+     "mm_share": 0.11,
+     "dup_share": 0
+    },
+    "whales_top": [
+     [
+      "0x1cd9…5baf",
+      4.1,
+      4.1,
+      0,
+      0.0004194,
+      4,
+      1
+     ],
+     [
+      "0xd949…e607",
+      3.8,
+      3.8,
+      0,
+      0.0004417,
+      3,
+      1
+     ],
+     [
+      "0x7b6f…3844",
+      3.8,
+      3.8,
+      0,
+      0.0003012,
+      4,
+      0
+     ],
+     [
+      "0x6937…7ef5",
+      3,
+      3,
+      0,
+      0.0004537,
+      3,
+      1
+     ],
+     [
+      "0xcb0f…beca",
+      2.6,
+      2.6,
+      0,
+      0.0003791,
+      1,
+      0
+     ]
+    ],
+    "whales_bot": [
+     [
+      "0x9f61…b5f5",
+      -9,
+      0,
+      9,
+      0,
+      6,
+      0
+     ],
+     [
+      "0x4337…f3c4",
+      -4,
       0,
       4,
+      0,
+      3,
+      1
+     ],
+     [
+      "0x4549…5390",
+      -3.8,
+      0,
+      3.8,
+      0,
+      3,
+      1
+     ],
+     [
+      "0xc783…3f7a",
+      -3.4,
+      0,
+      3.4,
+      0,
+      3,
+      1
+     ],
+     [
+      "0x4337…891b",
+      -3.2,
+      0,
+      3.2,
+      0,
+      1,
       1
      ]
     ]
@@ -20017,7 +22436,7 @@
  "breakout": {
   "title": "Breakout token mới · chỉ theo dõi",
   "intro": "Bắt các token native vừa phá đỉnh mạnh trên volume đột biến, kiểu Texel ngày 24/11. Đây là lớp khám phá: không mua, không vào rổ gợi ý, chỉ ghi giấy để chấm (BR-001).",
-  "asof": "Close 04/12/2026",
+  "asof": "Close 08/12/2026",
   "columns": [
    "Token · ngày bật",
    "Close lúc bật",
@@ -20025,7 +22444,7 @@
    "Volume / trung vị 7N",
    "Vốn hoá",
    "Holder · top-10",
-   "Close 04/12"
+   "Close 08/12"
   ],
   "rows": [
    {
@@ -20040,7 +22459,7 @@
      "×18.0 ($662k)",
      "$0.79M",
      "967 · 35.9%",
-     "0.00017162 (×0.22; +3 phiên ở close 27/11: ×1.80; 25/11 bật lại +150% tính là cùng sự kiện)"
+     "0.0002604 (×0.33; +3 phiên ở close 27/11: ×1.80; 25/11 bật lại +150% tính là cùng sự kiện)"
     ]
    },
    {
@@ -20055,7 +22474,7 @@
      "×4.28 ($112k)",
      "$0.19M",
      "460 · 37.6%",
-     "0.00010816 (×0.53; +3 phiên ở close 28/11: ×1.61)"
+     "0.0001387 (×0.68; +3 phiên ở close 28/11: ×1.61)"
     ]
    },
    {
@@ -20085,13 +22504,17 @@
      "×18.1 ($150k)",
      "$3.15M",
      "2,850 · 28.4%",
-     "0.00095622 (×0.30; +3 phiên chấm ở close 03/12: ×0.60)"
+     "0.0014924 (×0.47; +3 phiên chấm ở close 03/12: ×0.60)"
     ]
    }
   ],
-  "summary": "BR-001 đến nay: 4 sự kiện (TEXEL 24/11, UPOCH 25/11, SI 26/11 LOW-CONFIDENCE, STRATEGY 30/11); TEXEL đã chạm ×2 sau 1 phiên, chấm +3 phiên ×1.80, nay ×0.22; UPOCH +3 phiên ×1.61, nay ×0.53; STRATEGY ×1.02 sau 1 phiên, ×0.77 sau 2 phiên, +3 phiên ×0.60 (chấm ở close 03/12); SI bị rút thanh khoản ngay phiên sau (×0.02 theo giá pool). OFFROUTER 26/11 (+339%) và HEY 27/11 (+89.4%) bị loại vì top-10 ≥ 40% (43.5%, 44.3%). Close 03/12: Alvey Chain (WALV, Pons Launchpad) ×3.64, volume ×78.8 ($136k), top-10 39.1%, nhưng vốn hoá ở close $87k, dưới mức $0.1M nên không tính. Mỗi token chỉ tính 1 sự kiện mới trong 7 ngày. UPOCH mới có 460 holder: rất dễ bị vài ví đẩy hoặc xả."
+  "summary": "BR-001 đến nay: 4 sự kiện (TEXEL 24/11, UPOCH 25/11, SI 26/11 LOW-CONFIDENCE, STRATEGY 30/11); TEXEL đã chạm ×2 sau 1 phiên, chấm +3 phiên ×1.80, nay ×0.33; UPOCH +3 phiên ×1.61, nay ×0.68; STRATEGY ×1.02 sau 1 phiên, ×0.77 sau 2 phiên, +3 phiên ×0.60 (chấm ở close 03/12); SI bị rút thanh khoản ngay phiên sau (×0.02 theo giá pool). OFFROUTER 26/11 (+339%) và HEY 27/11 (+89.4%) bị loại vì top-10 ≥ 40% (43.5%, 44.3%). Close 03/12: Alvey Chain (WALV, Pons Launchpad) ×3.64, volume ×78.8 ($136k), top-10 39.1%, nhưng vốn hoá ở close $87k, dưới mức $0.1M nên không tính. Mỗi token chỉ tính 1 sự kiện mới trong 7 ngày. UPOCH mới có 460 holder: rất dễ bị vài ví đẩy hoặc xả."
  },
  "scan_log": [
+  "Quét close 08/12 (2 category CoinGecko, 1,462 coin; 125 token vốn hoá $0.05–8M, volume ≥ $3k sau khi bỏ cổ phiếu token hoá, ETF, wrapped), theo luật radar 01/12 và luật 5 (08/12). Vé mới: PRISM (Prism Assets, 0x2002…7777): −97.1% từ đỉnh close, +40.9%, volume ×3.3, vốn hoá $0.52M, pool chính mở 04/08, top-10 30.5%. Đạt mẫu nhưng loại: Biscotti (BISCOTTI, +84.1%, volume ×10.8, vốn hoá $0.41M) vì top-10 54.2% (≥ 40%), đưa vào theo dõi; ClawBank vì là token bắc cầu từ Base (và top-10 93.3%). Dưới dải $0.4M: United Founders Group, Darwin, Uranus. Không BR-001. The Juggernaut −84.9% từ đỉnh close (cách mốc 0.7%), frong −82.7%. SHRUB nay vốn hoá $8.3M, ngoài phạm vi quét micro.",
+  "Quét close 07/12 (2 category CoinGecko, 1,464 coin; 120 token vốn hoá $0.05–8M, volume ≥ $3k sau khi bỏ cổ phiếu token hoá, ETF, wrapped), theo luật radar 01/12. Đạt mẫu: BONER (×2.01) và GME (×3.35), đều đã có vé. Vé mới: Lil' Shrub (SHRUB, 0x5d91…920c), LOW-CONFIDENCE, DiceQ duyệt 08/12 (lúc đầu xếp theo dõi vì dữ liệu bất thường): đạt mẫu theo luật (−99% từ đỉnh close, không in đáy mới, volume vượt xa ×2, pool chính mở 30/08, vốn hoá ~$0.6–0.9M, top-10 10.7%), nhưng pool gần như không giao dịch từ 09/11 tới 06/12 nên phép thử volume ×2 đạt chỉ vì trung vị ≈ $0. Giá vào giấy 0.0009248. Cat wif Hood (HOODCAT): pool chính mở 07/12 (< 7 ngày), CoinGecko ghi ×595, top-10 46.7%: loại. Dưới dải $0.4M: United Founders Group (+58.7%, ×20.7), Agrippa, StockRip, Wrestler, WALL3. Không BR-001: AMC +69.7%, đỉnh close 30 phiên, volume ×6.3 ($7.0M) nhưng vốn hoá ở close $6.7M (> $6M). frong −83.9% và The Juggernaut −84.5% từ đỉnh close, vẫn trên mốc −85%.",
+  "Quét close 06/12 (2 category CoinGecko, 1,464 coin; 140 token vốn hoá $0.05–8M, volume ≥ $3k sau khi bỏ cổ phiếu token hoá, ETF, wrapped), theo luật radar 01/12. Ngày tăng chung nên ít token đạt mẫu. DigiHealth (DeSci, native) đạt mẫu: −91.6% từ đỉnh close, +43.8%, volume ×2.98, vốn hoá $0.48M, nhưng top-10 60.4% nên loại. Prism Assets gần đạt (volume ×1.80). frong (−83.7%) và The Juggernaut (−84.4%) ra khỏi vùng ≤ −85% từ đỉnh close. Không có vé mới, không có BR-001.",
+  "Quét close 05/12 (2 category CoinGecko, 1,465 coin; còn 140 token vốn hoá $0.05–8M, volume ≥ $3k sau khi bỏ cổ phiếu token hoá, ETF, wrapped), theo luật radar 01/12. Đạt mẫu nhưng loại vì pool chính mở 05/12 (< 7 ngày): Super Shiba (pool SS/WETH mở 14:17 UTC; close CoinGecko ×11.4, volume $4.3M; sáng 06/12 đã −47%; top-10 17.0%), Le Chonk (pool CHONK/WETH mở 13:03 UTC; ×3.1). Cả hai đưa vào theo dõi. Identity.md 6900 vẫn bị loại (pool mở 04/12). HOODRAT đạt lại mẫu (đã có sổ). NetNet (rebase), dưới dải $0.4M: Bucket Shop, DigiHealth, Not In Labor Force, BULLISH, Robin Hood, Sinjoh, SCROOGE. Gần đạt: frong (−85.7%, không in đáy mới, volume ×1.97, thiếu chút so với ×2). The Juggernaut −84.6% từ đỉnh close, volume ×1.20. Không có vé mới, không có BR-001.",
   "Quét close 04/12 (2 category CoinGecko, 1,465 coin; bỏ cổ phiếu token hoá, ETF, wrapped còn 147 token vốn hoá $0.05–8M có volume ≥ $3k), theo luật radar 01/12. Ngày giảm chung nên gần như mọi token in đáy close mới. Đạt mẫu: BONER và ASTEROID (đã có sổ); PONGO ($0.15M), Unipcs ($0.13M), Robin Hood ($0.07M), claus ($0.21M), Quantum Cats ($0.13M, top-10 83%) đều dưới dải $0.4M. Không có vé mới, không có breakout BR-001. The Juggernaut (−85.6%) và frong (−85.9%) đã qua mốc −85% từ đỉnh close nhưng close là đáy mới, volume ×1.16 và ×0.73 trung vị: chờ.",
   "Quét close 03/12 (dựng lại phiên này từ 2 category CoinGecko: 1,465 coin; bỏ cổ phiếu token hoá, ETF, wrapped còn 128 token vốn hoá $0.08–8M có volume ≥ $5k), theo luật radar 01/12. Đạt mẫu nhưng loại: torch (−85.8% từ đỉnh close, volume ×2.55, top-10 50.1%), Edel (token đa chuỗi Base/BSC/Ethereum/Solana, không phải native), Identity.md 6900 (pool chính IMD6900/WETH mở 04/12, dưới 7 ngày; giá −100% từ đỉnh, dữ liệu bất thường), MUSHROOM (chính là SHROOM, sổ giấy đã đóng 15/11; top-10 45.5%), Arrow (top-10 63.6%), Note Systems (top-10 45.7%), NetNet (rebase). Đã có sổ: BONER, UBIK, ROBINCAT, WOJAK, ZEAL, GME, GOOD, This Is Not A Website, ASTEROID, Delta. Dưới dải $0.4M: Bucket Shop ($0.39M, top-10 34.5%), claus, Wishbone, Aurum, Shibinhood, Prism Assets, DigiHealth. Theo dõi: The Juggernaut −83.9%, frong −82.5% từ đỉnh close. Không có vé mới. BR-001: Alvey Chain ×3.64 nhưng vốn hoá ở close $87k (< $0.1M), không tính.",
   "Quét close 02/12 theo luật radar 01/12 (1,051 token native): đạt mẫu AMC, Delta, HOODRAT (đã có sổ), Arrow (−91.5% từ đỉnh close, volume ×12.1, top-10 63.6%) và Note Systems (top-10 45.7%) — hai token sau bị loại. Không có vé mới. Không có breakout BR-001: CLAUS +174% (volume ×16.6) nhưng chưa phải đỉnh close 30 phiên. Theo luật cũ (ATH trong phiên) sẽ thêm 富贵 và World is Flat.",

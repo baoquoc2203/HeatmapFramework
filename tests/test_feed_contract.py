@@ -7,7 +7,7 @@
   (runs with Node, or with macOS osascript; skipped if neither is available)
 - the Mini App fetches the right relative URL and initialises the Telegram SDK
 """
-import json, os, re, shutil, subprocess, tempfile, unittest
+import json, os, re, shutil, subprocess, sys, tempfile, unittest
 from urllib.parse import urljoin
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -85,15 +85,9 @@ class TestNoPersonalPortfolio(unittest.TestCase):
     this public repository. Every file here is served by GitHub Pages, so none of it may appear here."""
     PUBLIC = ('data.json', 'index.html', 'ro-signals.html', 'miniapp/index.html',
               'btc-dashboard.html', 'ada-dashboard.html')
-    LEAKS = [
-        (r'LỆNH THẬT|lệnh thật', 'real-order label'),
-        (r'(?i)\bmua(?: T\d)?(?: \d+ lần)? \$\d+(?![\d.,]*\s*[kKM])', 'real order size'),
-        (r'(?i)đã mua \$\d', 'real order size'),
-        (r'\(vốn \$\d', 'capital put into a position'),
-        (r'(?i)danh mục [−+-]\d', 'portfolio move'),
-        (r'\d+% là tiền mặt', 'cash share'),
-        (r'(?:Portfolio value|Giá trị danh mục)[^"]{0,120}?\$\d', 'portfolio value'),
-    ]
+    # the same patterns tools/ro_public.py refuses to publish
+    sys.path.insert(0, os.path.join(ROOT, 'tools'))
+    from ro_public import LEAKS
 
     def test_private_desk_pages_are_not_in_the_repo(self):
         for p in ('ro-desk.html', 'robinhood.html', 'tools/ro_extract.js'):

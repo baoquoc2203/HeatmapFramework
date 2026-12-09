@@ -27,8 +27,12 @@ to get a hosted link.
 
 `ro-signals.html` stays the source of truth. `tools/ro_data.js` runs its scripts and selects the
 fields into `data.json`; the Mini App at `/miniapp/` and the Telegram notifier read only that file.
-After updating `ro-signals.html`, run `osascript -l JavaScript tools/ro_data.js` (or
-`node tools/ro_data.js`) and commit `data.json` with it. Setup, secrets, the bot's Menu button and
+The owner's own book (desk, portfolio page, real-order notes) is private and kept in a separate
+private repository; nothing about it is published here. To bring in a new close: copy the upstream
+page to `ro-signals.html`, then run `python3 tools/ro_signals_skin.py`, `python3 tools/ro_public.py`
+(rewords real-order and portfolio phrases, and refuses to write if any remain),
+`python3 tools/i18n_pack.py` and `osascript -l JavaScript tools/ro_data.js` (or `node tools/ro_data.js`),
+and commit `ro-signals.html` and `data.json` together. Setup, secrets, the bot's Menu button and
 how notifications work: [`docs/TELEGRAM_MINIAPP.md`](docs/TELEGRAM_MINIAPP.md).
 
 There is exactly **one authoritative report per asset** at any time. When a newer
