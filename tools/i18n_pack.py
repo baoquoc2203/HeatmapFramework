@@ -21,7 +21,7 @@ Idempotent: re-running replaces the previous block.
 import json, pathlib, re
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-PAGES = ['index.html', 'robinhood.html', 'ro-signals.html', 'btc-dashboard.html', 'ada-dashboard.html']
+PAGES = ['index.html', 'ro-signals.html', 'btc-dashboard.html', 'ada-dashboard.html']
 
 # ── VI → EN (shown when the page is in English) ──────────────────────────────────────────
 EN = {

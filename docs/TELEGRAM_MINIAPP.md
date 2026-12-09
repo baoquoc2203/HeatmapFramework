@@ -22,8 +22,7 @@ ro-signals.html  ──(tools/ro_data.js: chạy script của trang, chỉ CHỌ
 
 - **Không có `data.json` trước đây.** Dữ liệu tín hiệu nằm trong các hằng JS của `ro-signals.html`
   (`SIG`, `BTCV`, `LEAD`, `ENG`, khối dòng tiền `PX`/`LMI`, bảng breakout). `tools/ro_data.js` chạy
-  đúng các script đó trên một DOM giả (cùng cách với `tools/ro_extract.js` đang dùng cho
-  `robinhood.html`) rồi ghi ra `data.json`. Nó không tính hay phân loại lại tín hiệu nào.
+  đúng các script đó trên một DOM giả rồi ghi ra `data.json`. Nó không tính hay phân loại lại tín hiệu nào.
 - **Signal engine không đổi.** Không file nào của trang cũ bị sửa.
 - **Trạng thái dùng đúng từ vựng của hệ thống**, không ánh xạ sang BUY/WATCH/WAIT:
   - Nhóm: `gy` *Có thể mua* · `dm` *Đang nắm* · `td` *Theo dõi*

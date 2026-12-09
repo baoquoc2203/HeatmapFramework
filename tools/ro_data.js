@@ -6,7 +6,7 @@
 //   optional:  --in <page.html>   (default: ro-signals.html at the repo root)
 //              --out <file.json>  (default: data.json at the repo root; "-" prints to stdout)
 //
-// Same method as tools/ro_extract.js: ro-signals.html stays the single source of truth. Its inline
+// ro-signals.html stays the single source of truth. Its inline
 // scripts (not the CRE skin / i18n layers) run against an inert DOM stub so every constant is evaluated
 // exactly as the page evaluates it, and this file only SELECTS fields from the result. Nothing about a
 // signal is decided here: groups, actions, triggers, levels, odds and flow flags all come from the page.
@@ -42,7 +42,7 @@ const arg = (k, d) => { const i = ARGS.indexOf(k); return i >= 0 && ARGS[i + 1] 
 const IN = arg('--in', ROOT + '/ro-signals.html');
 const OUT = arg('--out', ROOT + '/data.json');
 
-// every property is another callable stub, so render code runs and does nothing (as in ro_extract.js)
+// every property is another callable stub, so render code runs and does nothing
 const stub = () => new Proxy(function () {}, {
   get: (t, k) => k === Symbol.toPrimitive ? () => '' : k === 'length' ? 0
              : k === Symbol.iterator ? function* () {} : stub(),

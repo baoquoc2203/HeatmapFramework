@@ -80,6 +80,37 @@ class TestSchema(unittest.TestCase):
             self.assertIsNone(token.search(read(p)), p)
 
 
+class TestNoPersonalPortfolio(unittest.TestCase):
+    """The owner's own book (positions, NAV, cash, P&L, real order sizes) is private and lives outside
+    this public repository. Every file here is served by GitHub Pages, so none of it may appear here."""
+    PUBLIC = ('data.json', 'index.html', 'ro-signals.html', 'miniapp/index.html',
+              'btc-dashboard.html', 'ada-dashboard.html')
+    LEAKS = [
+        (r'LỆNH THẬT|lệnh thật', 'real-order label'),
+        (r'(?i)\bmua(?: T\d)?(?: \d+ lần)? \$\d+(?![\d.,]*\s*[kKM])', 'real order size'),
+        (r'(?i)đã mua \$\d', 'real order size'),
+        (r'\(vốn \$\d', 'capital put into a position'),
+        (r'(?i)danh mục [−+-]\d', 'portfolio move'),
+        (r'\d+% là tiền mặt', 'cash share'),
+        (r'(?:Portfolio value|Giá trị danh mục)[^"]{0,120}?\$\d', 'portfolio value'),
+    ]
+
+    def test_private_desk_pages_are_not_in_the_repo(self):
+        for p in ('ro-desk.html', 'robinhood.html', 'tools/ro_extract.js'):
+            self.assertFalse(os.path.exists(os.path.join(ROOT, p)), p + ' belongs in the private desk repo')
+
+    def test_public_files_carry_no_personal_portfolio_text(self):
+        for p in self.PUBLIC:
+            s = read(p)
+            for pat, what in self.LEAKS:
+                m = re.search(pat, s)
+                self.assertIsNone(m, '%s: %s: %r' % (p, what, m and s[max(0, m.start() - 40):m.end() + 40]))
+
+    def test_no_public_page_links_to_the_desk(self):
+        for p in self.PUBLIC:
+            self.assertNotRegex(read(p), r'href="[^"]*(?:robinhood|ro-desk)\.html', p)
+
+
 class TestMiniApp(unittest.TestCase):
     @classmethod
     def setUpClass(cls):

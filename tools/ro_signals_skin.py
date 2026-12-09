@@ -11,7 +11,7 @@ keep their own markup, data and code. The skin only
   * injects one <script> block that puts the existing sections into sidebar pages and
     shows one at a time (it sends a resize afterwards so the radar and the flow chart
     re-measure the box they are drawn in),
-  * points the page's "Bàn quản lý" link at the merged portfolio page, robinhood.html.
+  * drops the page's "Bàn quản lý" link: the portfolio desk is private and not published.
 It is idempotent: running it again replaces the previous skin instead of stacking a second.
 Run it after copying a new upstream ro-signals.html into the repo.
 """
@@ -25,10 +25,9 @@ s = P.read_text(encoding='utf-8')
 s = re.sub(r'\n?<style id="cre-skin">[\s\S]*?</style>', '', s)
 s = re.sub(r'\n?<script id="cre-skin-js">[\s\S]*?</script>', '', s)
 
-# the merged portfolio page replaces the separate desk page as this page's companion
-# (upstream has linked it as ro-desk.html and as the desk's download filename — match either)
-s = re.sub(r'href="[^"]*" style="text-decoration:none">Bàn quản lý</a>',
-           'href="robinhood.html" style="text-decoration:none">Danh mục</a>', s)
+# the owner's portfolio desk is private and not published with this site: drop the page's link to it
+# (upstream labels it "Bàn quản lý"; older skinned copies say "Danh mục")
+s = re.sub(r'<a class="ghost" href="[^"]*" style="text-decoration:none">(?:Bàn quản lý|Danh mục)</a>', '', s)
 
 for need in ('<div class="app">', 'id="stats"', 'class="stage"', 'id="list"', 'id="brk"', 'id="mf"', 'id="btc"', 'class="more"'):
     if need not in s:
@@ -129,19 +128,17 @@ JS = r'''
   side.innerHTML=`<a class="sk-brand" href="index.html" title="${TT('Về trang chủ CRE','Back to the CRE home page')}"><span class="mk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><path d="M12 12l5-5"/></svg></span>
       <span><b>Robinhood Chain<br><em>${TT('Rổ tín hiệu','Signal basket')}</em></b><small>${TT('Khám phá &amp; nghiên cứu','Discovery &amp; research terminal')}</small></span></a>
     ${groups}
-    <div class="sk-lbl">${TT('Trang riêng','Pages')}</div><nav class="sk-nav"><a class="sk-ni" href="robinhood.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 13h4v8H3zM10 9h4v12h-4zM17 4h4v17h-4z"/></svg><span>${TT('Danh mục','Portfolio')}</span><span class="c">↗</span></a></nav>
     <div class="sk-lbl">${TT('Tài sản','Assets')}</div><nav class="sk-nav"><a class="sk-ni" href="btc-dashboard.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M7 7h7a3 3 0 010 6H7h8a3 3 0 010 6H7"/></svg><span>Bitcoin</span><span class="c">↗</span></a><a class="sk-ni" href="ada-dashboard.html"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2"/></svg><span>Cardano</span><span class="c">↗</span></a></nav>
     <div class="sk-sp"></div>
     <div class="sk-state"><b>${TT('Dữ liệu','Data')} <span>${TT('Lịch sử','Historical')}</span></b>Close ${date} UTC</div>
     <div class="sk-btns"><a class="sk-btn" href="index.html">${TT('← Trang chủ','← Home')}</a><button class="sk-btn" type="button" data-lang>${LANG==='en'?'VI':'EN'}</button><button class="sk-btn" type="button" data-proxy="themeBtn" aria-label="${TT('Đổi giao diện sáng / tối','Toggle light / dark')}">◐</button><button class="sk-btn" type="button" data-proxy="csvBtn">↓ CSV</button></div>`;
   document.body.insertBefore(side,document.body.firstChild);
   const tabs=document.createElement('nav'); tabs.className='sk-tabs'; tabs.setAttribute('aria-label',TT('Chức năng','Sections'));
-  tabs.innerHTML='<div class="in">'+PAGES.map(link).join('')+'<a class="sk-ni" href="robinhood.html"><span>'+TT('Danh mục','Portfolio')+' ↗</span></a><a class="sk-ni" href="btc-dashboard.html"><span>BTC ↗</span></a><a class="sk-ni" href="ada-dashboard.html"><span>ADA ↗</span></a></div>';
+  tabs.innerHTML='<div class="in">'+PAGES.map(link).join('')+'<a class="sk-ni" href="btc-dashboard.html"><span>BTC ↗</span></a><a class="sk-ni" href="ada-dashboard.html"><span>ADA ↗</span></a></div>';
   q('.app>.top').appendChild(tabs);
   const lb=document.createElement('button'); lb.type='button'; lb.className='ghost sk-langm'; lb.setAttribute('data-lang',''); lb.textContent=LANG==='en'?'VI':'EN';
   lb.addEventListener('click',()=>{ const nx=LANG==='en'?'vi':'en'; try{localStorage.setItem('cre-lang',nx);}catch(err){} const u=new URL(location.href); u.searchParams.set('lang',nx); location.href=u.toString(); });
   const tl=q('.app>.top .tools'); tl&&tl.insertBefore(lb,tl.firstChild);
-  if(LANG==='en'){ const dl=q('.app>.top a[href="robinhood.html"]'); if(dl) dl.textContent='Portfolio'; }
   const ph=document.createElement('div'); ph.className='sk-ph';
   q('.app>.top').insertAdjacentElement('afterend',ph);
   side.addEventListener('click',e=>{ const b=e.target.closest('[data-proxy]'); if(b){ const t=document.getElementById(b.dataset.proxy); t&&t.click(); }

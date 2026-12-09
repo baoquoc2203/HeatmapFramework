@@ -2356,7 +2356,7 @@ new MutationObserver(()=>{window.__scReadTheme();dr();})
   side.innerHTML=`<a class="sh-brand" href="index.html" title="${TT('Về trang chủ CRE','Back to the CRE home page')}"><span class="mk">${mark}</span><span><b>${isADA?'Cardano':'Bitcoin'}<br><em>Framework</em></b><small>${TT('CRE · heatmap tháng','CRE · monthly heatmap')}</small></span></a>
     <div><div class="sh-lbl">${ASSET}</div><nav class="sh-nav">${P.map(link).join('')}${repHref?ext(repHref,isADA?'Monthly map':'Market GPS',IC.rep,'↗'):''}</nav></div>
     <div><div class="sh-lbl">${TT('Tài sản','Assets')}</div><nav class="sh-nav">${ext('btc-dashboard.html','Bitcoin',IC.btc,'',!isADA)}${ext('ada-dashboard.html','Cardano',IC.ada,'',isADA)}</nav></div>
-    <div><div class="sh-lbl">Robinhood Chain</div><nav class="sh-nav">${ext('robinhood.html',TT('Danh mục','Portfolio'),IC.pf,'↗')}${ext('ro-signals.html',TT('Rổ tín hiệu','Signal basket'),IC.sig,'↗')}</nav></div>
+    <div><div class="sh-lbl">Robinhood Chain</div><nav class="sh-nav">${ext('ro-signals.html',TT('Rổ tín hiệu','Signal basket'),IC.sig,'↗')}</nav></div>
     <div class="sh-sp"></div>
     <div class="sh-state"><b>${TT('Dữ liệu','Data')} <span>${M[mo.m]} ${mo.y} MTD</span></b>${fmt(close)} · ${KIND[block.kind]||''}</div>
     <div class="sh-btns"><a class="sh-btn" href="index.html">${TT('← Trang chủ','← Home')}</a><button class="sh-btn" type="button" data-lang>${LANG==='en'?'VI':'EN'}</button><button class="sh-btn" type="button" data-proxy="themeToggle" aria-label="${TT('Đổi giao diện sáng / tối','Toggle light / dark')}">◐</button></div>`;
@@ -2365,7 +2365,7 @@ new MutationObserver(()=>{window.__scReadTheme();dr();})
   top.innerHTML=`<strong id="shTitle"></strong><span class="ctx">${isADA?'Cardano':'Bitcoin'} · CRE framework</span><span class="sp"></span>
     <span class="sh-chip"><i></i>${M[mo.m].toUpperCase()} ${mo.y} · MTD ${fmt(close)}</span>
     <button class="sh-btn" type="button" data-lang style="flex:none">${LANG==='en'?'VI':'EN'}</button><button class="sh-btn" type="button" data-proxy="themeToggle" aria-label="${TT('Đổi giao diện sáng / tối','Toggle light / dark')}" style="flex:none">◐</button>
-    <nav class="sh-tabs" aria-label="${TT('Chức năng','Sections')}"><div class="in">${P.map(link).join('')}${ext(isADA?'btc-dashboard.html':'ada-dashboard.html',isADA?'BTC ↗':'ADA ↗',isADA?IC.btc:IC.ada,'')}${ext('robinhood.html','Robinhood ↗',IC.pf,'')}</div></nav>`;
+    <nav class="sh-tabs" aria-label="${TT('Chức năng','Sections')}"><div class="in">${P.map(link).join('')}${ext(isADA?'btc-dashboard.html':'ada-dashboard.html',isADA?'BTC ↗':'ADA ↗',isADA?IC.btc:IC.ada,'')}${ext('ro-signals.html','Robinhood ↗',IC.sig,'')}</div></nav>`;
   wrap.insertBefore(top,wrap.firstChild);
   const ph=document.createElement('div'); ph.className='sh-ph'; top.insertAdjacentElement('afterend',ph);
   document.addEventListener('click',e=>{ const b=e.target.closest('[data-proxy]'); if(b){ const t=document.getElementById(b.dataset.proxy); t&&t.click(); }
