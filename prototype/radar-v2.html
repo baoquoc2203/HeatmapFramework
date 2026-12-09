@@ -1,0 +1,1337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#0b0d0e">
+<meta name="robots" content="noindex">
+<title>Robinhood Radar · Prototype v2 (DEMO)</title>
+<!-- Telegram Mini Apps SDK. The prototype also runs in a plain browser. -->
+<script src="https://telegram.org/js/telegram-web-app.js?59" onerror="window.__TG_SDK_FAILED=true"></script>
+<style>
+/* =====================================================================================
+   ROBINHOOD RADAR — PROTOTYPE v2 · design tokens
+   Every market figure in this file is DEMO DATA. Nothing here reads the production feed.
+   ===================================================================================== */
+:root{
+  --bg:#0b0d0e; --bg2:#0f1213; --s1:#141719; --s2:#1a1e20; --s3:#22272a;
+  --line:rgba(255,255,255,.07); --line2:rgba(255,255,255,.12);
+  --tx:#f2f5f4; --tx2:#a3ada9; --tx3:#6f7975;
+  --em:#3ddc97; --em2:#1fb57a; --em-soft:rgba(61,220,151,.12); --on-em:#04140c;
+  --up:#3ddc97; --dn:#f2646f; --dn-soft:rgba(242,100,111,.12);
+  --warn:#e9b44c; --warn-soft:rgba(233,180,76,.13); --info:#6aa8ff; --info-soft:rgba(106,168,255,.13);
+  /* discovery stages */
+  --st-fresh:#6aa8ff; --st-wake:#7ee0b8; --st-build:#3ddc97; --st-hot:#f0904a;
+  --r-xl:22px; --r-lg:16px; --r-md:12px; --r-sm:9px;
+  --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","Inter","Segoe UI",Roboto,system-ui,sans-serif;
+  --mono:"SF Mono",ui-monospace,Menlo,Consolas,monospace;
+  --ease:cubic-bezier(.32,.72,0,1);
+  --sat:env(safe-area-inset-top,0px); --sab:env(safe-area-inset-bottom,0px);
+  --sal:env(safe-area-inset-left,0px); --sar:env(safe-area-inset-right,0px);
+  --tabh:64px;
+  color-scheme:dark;
+}
+:root[data-theme="light"]{
+  --bg:#f6f7f6; --bg2:#eef1ef; --s1:#ffffff; --s2:#f2f4f3; --s3:#e8ecea;
+  --line:rgba(10,20,15,.08); --line2:rgba(10,20,15,.14);
+  --tx:#0c1210; --tx2:#4f5a56; --tx3:#7d8783;
+  --em:#0f9d63; --em2:#0b8051; --em-soft:rgba(15,157,99,.1); --on-em:#ffffff;
+  --up:#0f9d63; --dn:#d9404d; --dn-soft:rgba(217,64,77,.09);
+  --warn:#b07a12; --warn-soft:rgba(176,122,18,.1); --info:#2f6fd6; --info-soft:rgba(47,111,214,.09);
+  --st-fresh:#2f6fd6; --st-wake:#16a37a; --st-build:#0f9d63; --st-hot:#d0661c;
+  color-scheme:light;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--tx);font:400 15px/1.45 var(--font);
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;overscroll-behavior:none}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+input,textarea{font:inherit;color:inherit}
+.num{font-variant-numeric:tabular-nums;font-feature-settings:"tnum"}
+.mono{font-family:var(--mono)}
+.up{color:var(--up)} .dn{color:var(--dn)} .mut{color:var(--tx2)} .dim{color:var(--tx3)}
+:focus-visible{outline:2px solid var(--em);outline-offset:2px;border-radius:8px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:.01ms!important;animation-duration:.01ms!important}}
+
+/* ---------- app shell ---------- */
+#app{position:fixed;inset:0;overflow:hidden}
+.tab-screen{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;
+  padding:0 calc(16px + var(--sar)) calc(var(--tabh) + var(--sab) + 24px) calc(16px + var(--sal));
+  opacity:0;visibility:hidden;transition:opacity .18s ease,visibility 0s linear .18s;contain:layout paint}
+.tab-screen.on{opacity:1;visibility:visible;transition:opacity .22s ease}
+.topbar{position:sticky;top:0;z-index:5;margin:0 -16px;padding:calc(var(--sat) + 10px) 16px 10px;
+  background:linear-gradient(var(--bg) 70%,color-mix(in srgb,var(--bg) 0%,transparent));display:flex;align-items:center;gap:10px}
+.topbar h1{margin:0;font-size:28px;font-weight:750;letter-spacing:-.02em;flex:1}
+.brand{display:flex;align-items:center;gap:9px;flex:1;min-width:0}
+.brand b{font-size:17px;font-weight:750;letter-spacing:-.01em;white-space:nowrap}
+.brand>div{min-width:0}
+.brand small{display:block;font-size:10.5px;color:var(--tx3);letter-spacing:.06em;text-transform:uppercase;margin-top:-1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mark{width:30px;height:30px;flex:none;color:var(--em)}
+.icon-btn{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:var(--tx);background:var(--s1);border:1px solid var(--line);flex:none;position:relative}
+.icon-btn svg{width:20px;height:20px}
+.icon-btn .badge{position:absolute;top:6px;right:7px;width:8px;height:8px;border-radius:50%;background:var(--em);box-shadow:0 0 0 2px var(--bg)}
+.demo{display:inline-flex;align-items:center;gap:5px;font:700 10px/1 var(--font);letter-spacing:.08em;color:var(--warn);
+  background:var(--warn-soft);border-radius:6px;padding:4px 6px;white-space:nowrap;vertical-align:middle}
+
+/* ---------- bottom tab bar ---------- */
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:30;display:grid;grid-template-columns:repeat(4,1fr);
+  padding:6px calc(8px + var(--sar)) calc(6px + var(--sab)) calc(8px + var(--sal));
+  background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:saturate(1.4) blur(18px);-webkit-backdrop-filter:saturate(1.4) blur(18px);
+  border-top:1px solid var(--line)}
+.tabbar button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 0 4px;min-height:52px;color:var(--tx3);
+  font-size:10.5px;font-weight:650;letter-spacing:.02em;transition:color .15s}
+.tabbar button svg{width:24px;height:24px;transition:transform .2s var(--ease)}
+.tabbar button[aria-selected="true"]{color:var(--tx)}
+.tabbar button[aria-selected="true"] svg{color:var(--em);transform:translateY(-1px)}
+.tabbar button:active svg{transform:scale(.9)}
+
+/* ---------- common blocks ---------- */
+.card{background:var(--s1);border:1px solid var(--line);border-radius:var(--r-xl);padding:16px}
+.sec-h{display:flex;align-items:baseline;justify-content:space-between;margin:26px 2px 10px;gap:10px}
+.sec-h h2{margin:0;font-size:19px;font-weight:720;letter-spacing:-.01em}
+.sec-h button,.link{color:var(--em);font-weight:650;font-size:14px}
+.pill{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 9px;border-radius:999px;font-size:11.5px;font-weight:700;letter-spacing:.04em;white-space:nowrap}
+.pill i{width:6px;height:6px;border-radius:50%;background:currentColor}
+.st-fresh{color:var(--st-fresh);background:color-mix(in srgb,var(--st-fresh) 14%,transparent)}
+.st-wake{color:var(--st-wake);background:color-mix(in srgb,var(--st-wake) 13%,transparent)}
+.st-build{color:var(--st-build);background:color-mix(in srgb,var(--st-build) 14%,transparent)}
+.st-hot{color:var(--st-hot);background:color-mix(in srgb,var(--st-hot) 14%,transparent)}
+.av{width:40px;height:40px;border-radius:50%;flex:none;display:grid;place-items:center;font:750 13px var(--font);letter-spacing:.02em;color:#fff;position:relative}
+.av.lg{width:52px;height:52px;font-size:16px}
+.av.sm{width:32px;height:32px;font-size:11px}
+.chg{display:inline-flex;align-items:center;gap:3px;font-weight:650}
+.chg svg{width:12px;height:12px}
+.fresh-dot{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;color:var(--tx2);font-weight:550}
+.fresh-dot i{width:7px;height:7px;border-radius:50%;background:var(--warn);box-shadow:0 0 0 3px var(--warn-soft)}
+.empty{text-align:center;color:var(--tx2);padding:36px 18px}
+.empty b{display:block;color:var(--tx);font-size:17px;margin-bottom:6px}
+.note{display:flex;gap:10px;align-items:flex-start;font-size:13px;color:var(--tx2);background:var(--s1);border:1px solid var(--line);border-radius:var(--r-lg);padding:12px 14px}
+.note svg{width:18px;height:18px;flex:none;color:var(--tx3);margin-top:1px}
+.note.info{background:var(--info-soft);border-color:transparent;color:var(--tx)}
+.note.info svg{color:var(--info)}
+.note.warn{background:var(--warn-soft);border-color:transparent;color:var(--tx)}
+.note.warn svg{color:var(--warn)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:50px;padding:0 20px;border-radius:999px;font-weight:700;font-size:15.5px;transition:transform .12s,opacity .15s}
+.btn:active{transform:scale(.97)}
+.btn svg{width:18px;height:18px}
+.btn.pri{background:var(--em);color:var(--on-em)}
+.btn.sec{background:var(--s2);color:var(--tx);border:1px solid var(--line2)}
+.btn.ghost{color:var(--em)}
+.btn.block{width:100%}
+.btn[disabled]{opacity:.45;pointer-events:none}
+.skel{background:linear-gradient(90deg,var(--s1) 0%,var(--s2) 50%,var(--s1) 100%);background-size:200% 100%;animation:sk 1.2s linear infinite;border-radius:var(--r-xl)}
+@keyframes sk{from{background-position:200% 0}to{background-position:-200% 0}}
+
+/* ---------- discover ---------- */
+.fresh-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:2px 2px 14px}
+.overview{display:block;width:100%;text-align:left;padding:16px 16px 14px}
+.overview .t{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.overview .t b{font-size:15px;font-weight:700}
+.overview .t svg{width:18px;height:18px;color:var(--tx3)}
+.ov-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0 14px}
+.ov-stats div small{display:block;font-size:11.5px;color:var(--tx3);font-weight:600}
+.ov-stats div b{display:block;font-size:19px;font-weight:720;letter-spacing:-.01em;margin-top:2px}
+.ov-stats div span{font-size:12px;font-weight:650}
+.breadth{display:flex;height:8px;border-radius:99px;overflow:hidden;gap:2px}
+.breadth i{display:block;height:100%}
+.breadth-l{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:9px;font-size:11.5px;color:var(--tx2)}
+.breadth-l span{display:inline-flex;align-items:center;gap:5px}
+.breadth-l i{width:7px;height:7px;border-radius:2px}
+.chips-row{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:2px 16px 4px;scroll-snap-type:x proximity}
+.chips-row::-webkit-scrollbar{display:none}
+.chip{flex:none;height:38px;padding:0 15px;border-radius:999px;border:1px solid var(--line2);font-size:14px;font-weight:650;color:var(--tx2);
+  display:inline-flex;align-items:center;gap:7px;scroll-snap-align:start;transition:background .15s,color .15s,border-color .15s}
+.chip small{font-size:12px;color:var(--tx3);font-weight:650}
+.chip[aria-pressed="true"]{background:var(--tx);color:var(--bg);border-color:var(--tx)}
+.chip[aria-pressed="true"] small{color:color-mix(in srgb,var(--bg) 65%,transparent)}
+.chip.filter svg{width:16px;height:16px}
+.chip.filter .n{min-width:18px;height:18px;border-radius:9px;background:var(--em);color:var(--on-em);font-size:11px;display:grid;place-items:center;padding:0 5px}
+.feed-tools{display:flex;align-items:center;justify-content:space-between;margin:18px 2px 10px}
+.feed-tools h2{margin:0;font-size:19px;font-weight:720}
+.seg{display:inline-flex;background:var(--s1);border:1px solid var(--line);border-radius:999px;padding:3px}
+.seg button{height:30px;padding:0 12px;border-radius:999px;font-size:13px;font-weight:650;color:var(--tx2);transition:background .15s,color .15s}
+.seg button[aria-pressed="true"]{background:var(--s3);color:var(--tx)}
+.feed{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+.tcard,.tc-h .nm{min-width:0}
+.tcard{background:var(--s1);border:1px solid var(--line);border-radius:var(--r-xl);padding:16px;display:block;width:100%;text-align:left;
+  transition:transform .14s var(--ease),border-color .15s;content-visibility:auto;contain-intrinsic-size:auto 300px;animation:rise .38s var(--ease) both}
+.tcard:active{transform:scale(.985)}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.tc-h{display:flex;align-items:center;gap:12px}
+.tc-h .nm{flex:1;min-width:0}
+.tc-h .nm b{display:block;font-size:16.5px;font-weight:720;letter-spacing:-.01em}
+.tc-h .nm small{display:block;font-size:13px;color:var(--tx2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tc-h .px{text-align:right}
+.tc-h .px b{display:block;font-size:16px;font-weight:680}
+.tc-h .px .chg{font-size:13px}
+.tc-meta{display:flex;align-items:center;gap:8px;margin-top:12px}
+.tc-meta .ago{font-size:12.5px;color:var(--tx3);flex:1}
+.tc-meta svg.spark{width:84px;height:26px;flex:none}
+.tc-what{font-size:15px;font-weight:600;margin:12px 0 0;line-height:1.4}
+.tc-lab{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--tx3);margin:14px 0 7px}
+.why{display:flex;flex-wrap:wrap;gap:6px}
+.why span{font-size:12.5px;font-weight:600;background:var(--s2);border:1px solid var(--line);border-radius:8px;padding:5px 8px;color:var(--tx)}
+.evi{display:flex;align-items:center;gap:10px}
+.evi .bars{display:flex;gap:3px}
+.evi .bars i{width:16px;height:6px;border-radius:3px;background:var(--s3)}
+.evi .bars i.on{background:var(--em)}
+.evi b{font-size:13px;font-weight:650}
+.risks{display:flex;flex-wrap:wrap;gap:6px}
+.risks span{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;font-weight:600;color:var(--warn);background:var(--warn-soft);border-radius:8px;padding:5px 8px}
+.risks span.none{color:var(--tx2);background:var(--s2)}
+.risks svg{width:13px;height:13px}
+.tc-act{display:flex;gap:8px;margin-top:16px}
+.tc-act .btn{height:42px;font-size:14px;flex:1}
+.save[aria-pressed="true"]{color:var(--em);border-color:color-mix(in srgb,var(--em) 40%,transparent);background:var(--em-soft)}
+.radar-wrap{padding:8px 0 4px}
+.radar-wrap svg{display:block;width:100%;max-width:420px;margin:0 auto}
+.radar-wrap .nd{cursor:pointer}
+.radar-wrap .nd circle{transition:r .2s}
+.radar-note{font-size:12.5px;color:var(--tx3);text-align:center;margin-top:8px}
+
+/* ---------- pages (pushed screens) ---------- */
+.page{position:fixed;inset:0;z-index:40;background:var(--bg);overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;
+  transform:translate3d(100%,0,0);transition:transform .36s var(--ease);will-change:transform;
+  padding:0 calc(16px + var(--sar)) calc(110px + var(--sab)) calc(16px + var(--sal));box-shadow:-24px 0 48px rgba(0,0,0,.35)}
+.page.in{transform:none}
+.page.under{transform:translate3d(-22%,0,0);transition:transform .36s var(--ease)}
+.pbar{position:sticky;top:0;z-index:6;margin:0 -16px;padding:calc(var(--sat) + 8px) 12px 8px;display:flex;align-items:center;gap:8px;
+  background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+.pbar .ttl{flex:1;text-align:center;font-weight:700;font-size:16px;opacity:0;transition:opacity .2s;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pbar.solid .ttl{opacity:1}
+.pbar.solid{border-bottom:1px solid var(--line)}
+.pbar.static .ttl{opacity:1}
+.pbar .icon-btn{background:transparent;border-color:transparent}
+.hero{display:flex;align-items:center;gap:12px;margin:6px 0 0}
+.hero .nm b{font-size:20px;font-weight:740;letter-spacing:-.01em;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.hero .nm small{display:block;color:var(--tx2);font-size:14px;margin-top:1px}
+.price-big{font-size:40px;font-weight:740;letter-spacing:-.03em;margin:16px 0 2px;line-height:1.05}
+.price-sub{font-size:15px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.chart{position:relative;margin:14px -16px 0;height:230px;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.chart svg{width:100%;height:100%;display:block}
+.chart .cur{position:absolute;top:0;bottom:22px;width:1px;background:var(--tx3);opacity:0;pointer-events:none}
+.chart .tip{position:absolute;top:4px;transform:translateX(-50%);font-size:12px;font-weight:650;color:var(--tx2);white-space:nowrap;opacity:0;pointer-events:none;background:var(--s2);border:1px solid var(--line);padding:3px 8px;border-radius:8px}
+.chart.scrub .cur,.chart.scrub .tip{opacity:1}
+.chart .demo{position:absolute;right:16px;bottom:30px}
+.tf{display:flex;justify-content:space-between;gap:4px;margin:6px 0 0}
+.tf button{flex:1;height:36px;border-radius:999px;font-size:13.5px;font-weight:700;color:var(--tx2);transition:background .15s,color .15s}
+.tf button[aria-pressed="true"]{background:var(--em-soft);color:var(--em)}
+.addr{display:flex;align-items:center;gap:10px;margin-top:16px;padding:12px 14px;background:var(--s1);border:1px solid var(--line);border-radius:var(--r-lg)}
+.addr .chain{display:flex;flex-direction:column;flex:1;min-width:0}
+.addr .chain small{font-size:11.5px;color:var(--tx3);font-weight:650}
+.addr code{font:600 13.5px var(--mono);color:var(--tx);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.addr button{height:34px;padding:0 12px;border-radius:999px;background:var(--s2);border:1px solid var(--line2);font-size:13px;font-weight:650;display:inline-flex;align-items:center;gap:6px}
+.addr button svg{width:15px;height:15px}
+.stabs{position:sticky;z-index:5;top:calc(var(--sat) + 56px);margin:18px -16px 0;padding:8px 16px;background:var(--bg);display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;border-bottom:1px solid var(--line)}
+.stabs::-webkit-scrollbar{display:none}
+.stabs button{flex:none;height:34px;padding:0 13px;border-radius:999px;font-size:13.5px;font-weight:650;color:var(--tx2)}
+.stabs button[aria-selected="true"]{background:var(--s2);color:var(--tx)}
+.panel{animation:fade .25s ease both}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{background:var(--s1);border:1px solid var(--line);border-radius:var(--r-lg);padding:12px 14px}
+.stat small{display:block;font-size:12px;color:var(--tx3);font-weight:600}
+.stat b{display:block;font-size:17px;font-weight:700;margin-top:3px}
+.stat span{font-size:12px}
+.blk{margin-top:22px}
+.blk>h3{margin:0 2px 10px;font-size:16.5px;font-weight:720;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.blk>h3 small{font-size:12px;color:var(--tx3);font-weight:600}
+.checks{display:grid;gap:0;background:var(--s1);border:1px solid var(--line);border-radius:var(--r-lg);overflow:hidden}
+.ck{display:flex;align-items:center;gap:12px;padding:13px 14px;border-top:1px solid var(--line)}
+.ck:first-child{border-top:0}
+.ck .ic{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;flex:none}
+.ck .ic svg{width:15px;height:15px}
+.ck .ic.ok{background:var(--em-soft);color:var(--em)}
+.ck .ic.no{background:var(--s2);color:var(--tx3)}
+.ck .ic.warn{background:var(--warn-soft);color:var(--warn)}
+.ck .ic.bad{background:var(--dn-soft);color:var(--dn)}
+.ck .tx{flex:1;min-width:0}
+.ck .tx b{display:block;font-size:14px;font-weight:650}
+.ck .tx small{display:block;font-size:12.5px;color:var(--tx2)}
+.ck .v{font-size:13.5px;font-weight:650;text-align:right;white-space:nowrap}
+.para{font-size:14px;color:var(--tx2);margin:8px 2px 0}
+.bars{display:flex;align-items:flex-end;gap:4px;height:120px;padding:10px 0 0}
+.flowchart svg{width:100%;height:150px;display:block}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--tx2);margin-top:8px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:9px;height:9px;border-radius:2px}
+.dist{display:flex;height:14px;border-radius:99px;overflow:hidden;gap:2px;margin:6px 0 10px}
+.dist i{height:100%}
+.row{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+.row:first-child{border-top:0}
+.row .tx{flex:1;min-width:0}
+.row .tx b{display:block;font-size:14.5px;font-weight:650}
+.row .tx small{display:block;font-size:12.5px;color:var(--tx2)}
+.timeline{position:relative;padding-left:22px}
+.timeline::before{content:"";position:absolute;left:6px;top:8px;bottom:8px;width:2px;background:var(--line2);border-radius:2px}
+.tl{position:relative;padding:0 0 18px}
+.tl::before{content:"";position:absolute;left:-21px;top:5px;width:12px;height:12px;border-radius:50%;background:var(--bg);border:2px solid currentColor}
+.tl b{display:block;font-size:14.5px;font-weight:680;color:var(--tx)}
+.tl small{display:block;font-size:12.5px;color:var(--tx2)}
+.stamps{margin-top:26px;font-size:12px;color:var(--tx3);display:grid;gap:4px}
+.actionbar{position:fixed;left:0;right:0;bottom:0;z-index:45;display:flex;gap:10px;padding:12px calc(16px + var(--sar)) calc(12px + var(--sab)) calc(16px + var(--sal));
+  background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-top:1px solid var(--line);
+  transform:translate3d(0,110%,0);transition:transform .36s var(--ease)}
+.actionbar.in{transform:none}
+.actionbar .btn{flex:1}
+.actionbar .btn.sec{flex:0 0 auto;width:50px;padding:0}
+
+/* ---------- bottom sheets ---------- */
+.scrim{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.5);opacity:0;transition:opacity .28s ease}
+.scrim.in{opacity:1}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:61;max-height:88vh;overflow-y:auto;background:var(--s1);border-radius:24px 24px 0 0;
+  padding:8px calc(18px + var(--sar)) calc(20px + var(--sab)) calc(18px + var(--sal));transform:translate3d(0,100%,0);transition:transform .34s var(--ease);
+  border-top:1px solid var(--line2);overscroll-behavior:contain}
+.sheet.in{transform:none}
+.sheet .grab{width:40px;height:5px;border-radius:3px;background:var(--line2);margin:4px auto 14px;touch-action:none}
+.sheet h2{margin:0 0 4px;font-size:21px;font-weight:740;letter-spacing:-.01em}
+.sheet .sub{color:var(--tx2);font-size:14px;margin:0 0 16px}
+.fgroup{margin:0 0 18px}
+.fgroup>b{display:block;font-size:13px;font-weight:700;color:var(--tx2);margin:0 0 8px}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opts button{height:38px;padding:0 14px;border-radius:999px;border:1px solid var(--line2);font-size:14px;font-weight:650;color:var(--tx2)}
+.opts button[aria-pressed="true"]{background:var(--em-soft);color:var(--em);border-color:color-mix(in srgb,var(--em) 45%,transparent)}
+.toggle{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 0}
+.toggle .tx b{display:block;font-size:14.5px;font-weight:650}
+.toggle .tx small{display:block;font-size:12.5px;color:var(--tx2)}
+.sw{width:50px;height:30px;border-radius:15px;background:var(--s3);position:relative;flex:none;transition:background .2s}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .22s var(--ease);box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.sw[aria-checked="true"]{background:var(--em)}
+.sw[aria-checked="true"]::after{transform:translateX(20px)}
+.sw[disabled]{opacity:.4}
+.steps{counter-reset:s;display:grid;gap:10px;margin:4px 0 16px;padding:0;list-style:none}
+.steps li{counter-increment:s;display:flex;gap:12px;align-items:flex-start;font-size:14px}
+.steps li::before{content:counter(s);width:24px;height:24px;border-radius:50%;background:var(--s3);display:grid;place-items:center;font-size:12px;font-weight:700;flex:none;margin-top:-1px}
+.sheet-actions{display:grid;gap:10px;margin-top:6px}
+textarea.notein{width:100%;min-height:130px;border-radius:var(--r-lg);border:1px solid var(--line2);background:var(--bg2);padding:12px 14px;resize:vertical;outline:none}
+textarea.notein:focus{border-color:var(--em)}
+
+/* ---------- search ---------- */
+.search-bar{display:flex;align-items:center;gap:10px;height:48px;padding:0 14px;border-radius:999px;background:var(--s1);border:1px solid var(--line2);flex:1}
+.search-bar svg{width:19px;height:19px;color:var(--tx3);flex:none}
+.search-bar input{flex:1;min-width:0;background:none;border:0;outline:none;font-size:16px}
+.search-bar button svg{color:var(--tx2)}
+
+/* ---------- lists (watchlist / activity / profile) ---------- */
+.list{background:var(--s1);border:1px solid var(--line);border-radius:var(--r-xl);padding:0 14px}
+.li{display:flex;align-items:center;gap:12px;padding:13px 0;border-top:1px solid var(--line);width:100%;text-align:left;min-height:60px}
+.li:first-child{border-top:0}
+.li .tx{flex:1;min-width:0}
+.li .tx b{display:flex;align-items:center;gap:8px;font-size:15.5px;font-weight:680}
+.li .tx small{display:block;font-size:13px;color:var(--tx2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.li .rt{text-align:right}
+.li .rt b{display:block;font-size:15px;font-weight:650}
+.li .seg button{padding:0 9px;font-size:12.5px}
+.li .chev{width:18px;height:18px;color:var(--tx3);flex:none}
+.li .rm{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:var(--dn);background:var(--dn-soft);flex:none}
+.li .rm svg{width:16px;height:16px}
+.li .nb{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:var(--tx2);background:var(--s2);flex:none}
+.li .nb svg{width:16px;height:16px}
+.li .ico{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;flex:none;background:var(--s2);color:var(--tx2)}
+.li .ico svg{width:19px;height:19px}
+.soon{font-size:10.5px;font-weight:700;letter-spacing:.06em;color:var(--info);background:var(--info-soft);border-radius:6px;padding:3px 6px;white-space:nowrap}
+.grp-l{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--tx3);margin:24px 4px 8px}
+.ev .ico.det{background:var(--em-soft);color:var(--em)}
+.ev .ico.stg{background:var(--info-soft);color:var(--info)}
+.ev .ico.mkt{background:var(--warn-soft);color:var(--warn)}
+.me{display:flex;align-items:center;gap:14px;padding:18px 16px}
+.me .av{background:var(--s3);color:var(--tx2)}
+.me .av svg{width:24px;height:24px}
+.me b{font-size:17px}
+.plan{display:grid;grid-template-columns:1.4fr 1fr 1fr;font-size:13.5px}
+.plan>div{padding:11px 8px;border-top:1px solid var(--line)}
+.plan>div:nth-child(-n+3){border-top:0;font-weight:700;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--tx3)}
+.plan>div:nth-child(3n+2),.plan>div:nth-child(3n){text-align:center}
+.faq details{border-top:1px solid var(--line);padding:14px 0}
+.faq details:first-child{border-top:0}
+.faq summary{list-style:none;cursor:pointer;font-weight:650;display:flex;justify-content:space-between;gap:10px}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";color:var(--tx3);font-weight:500}
+.faq details[open] summary::after{content:"–"}
+.faq p{margin:8px 0 0;color:var(--tx2);font-size:14px}
+.prose p{color:var(--tx2);font-size:14.5px;margin:0 0 12px}
+.prose h3{font-size:16px;margin:20px 0 8px}
+
+/* ---------- toast ---------- */
+.toast{position:fixed;left:50%;bottom:calc(var(--tabh) + var(--sab) + 18px);z-index:90;transform:translate(-50%,20px);opacity:0;
+  background:var(--tx);color:var(--bg);font-weight:650;font-size:14px;padding:11px 16px;border-radius:999px;transition:opacity .2s,transform .25s var(--ease);
+  pointer-events:none;white-space:nowrap;max-width:calc(100vw - 32px);overflow:hidden;text-overflow:ellipsis}
+.toast.in{opacity:1;transform:translate(-50%,0)}
+
+/* ---------- small phones ---------- */
+@media (max-width:350px){
+  .topbar h1{font-size:25px}
+  .ov-stats div b{font-size:16.5px}
+  .price-big{font-size:34px}
+  .tc-meta svg.spark{width:64px}
+  .chip{padding:0 12px;font-size:13.5px}
+}
+
+/* ---------- desktop (secondary) ---------- */
+@media (min-width:960px){
+  .tabbar{top:0;right:auto;width:88px;grid-template-columns:1fr;grid-auto-rows:72px;align-content:start;padding:calc(var(--sat) + 84px) 8px 16px;
+    border-top:0;border-right:1px solid var(--line)}
+  .tabbar::before{content:"";position:absolute;top:24px;left:29px;width:30px;height:30px;border-radius:50%;
+    background:radial-gradient(circle at 50% 50%,var(--em) 0 3px,transparent 4px),conic-gradient(from 45deg,var(--em) 0 25%,transparent 0);opacity:.9}
+  .tab-screen{left:88px;right:0;padding-left:max(32px,calc((100vw - 88px - 720px)/2));padding-right:max(32px,calc((100vw - 88px - 720px)/2));padding-bottom:40px}
+  .topbar{margin:0 -32px;padding-left:32px;padding-right:32px}
+  .feed{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .page{left:auto;width:480px;border-left:1px solid var(--line)}
+  .page.under{transform:none}
+  .actionbar{left:auto;width:480px}
+  .sheet{left:50%;right:auto;width:520px;margin-left:-260px;border-radius:24px;bottom:5vh}
+  .toast{bottom:28px}
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <section class="tab-screen on" id="t-discover" aria-label="Discover"></section>
+  <section class="tab-screen" id="t-watchlist" aria-label="Watchlist"></section>
+  <section class="tab-screen" id="t-activity" aria-label="Activity"></section>
+  <section class="tab-screen" id="t-profile" aria-label="Profile"></section>
+</div>
+<nav class="tabbar" role="tablist" aria-label="Main"></nav>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+'use strict';
+/* =====================================================================================
+   Robinhood Radar — prototype v2
+   - Standalone. Not connected to data.json or any production pipeline.
+   - Every market figure, address, wallet and event below is DEMO DATA, generated in this file.
+   - Swap is LEVEL 1: an external link to the Uniswap web app plus a copy-contract action.
+     Uniswap documents token parameters for links but no network parameter, so no prefilled
+     link is built (see the handoff doc).
+   ===================================================================================== */
+var VERSION = 'proto-2.0.0';
+var CHAIN = { name: 'Robinhood Chain', id: 4663 };
+var DEX_URL = 'https://app.uniswap.org/';          // verified: Uniswap supports Robinhood Chain (chain ID 4663)
+var SNAPSHOT = '2026-12-10T07:00:00Z';               // DEMO snapshot time
+
+/* ---------- storage (device-local only) ---------- */
+var store = {
+  get: function (k, d) { try { var v = localStorage.getItem('rr2.' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set: function (k, v) { try { localStorage.setItem('rr2.' + k, JSON.stringify(v)); } catch (e) {} }
+};
+
+/* ---------- Telegram bridge ---------- */
+var tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+var inTg = !!(tg && tg.platform && tg.platform !== 'unknown');
+var atLeast = function (v) { try { return !!(tg && tg.isVersionAtLeast && tg.isVersionAtLeast(v)); } catch (e) { return false; } };
+var prefs = store.get('prefs', { lang: null, theme: 'system', haptics: true });
+function hap(kind) {
+  if (!prefs.haptics || !inTg || !atLeast('6.1')) return;
+  try { if (kind === 'sel') tg.HapticFeedback.selectionChanged(); else if (kind === 'ok') tg.HapticFeedback.notificationOccurred('success'); else tg.HapticFeedback.impactOccurred(kind || 'light'); } catch (e) {}
+}
+function openExternal(url) { try { if (inTg) tg.openLink(url); else window.open(url, '_blank', 'noopener'); } catch (e) { location.href = url; } }
+function applySafe() {
+  if (!inTg) return;
+  var a = tg.safeAreaInset || {}, c = tg.contentSafeAreaInset || {}, r = document.documentElement.style;
+  if (a.top != null || c.top != null) r.setProperty('--sat', ((a.top || 0) + (c.top || 0)) + 'px');
+  if (a.bottom != null || c.bottom != null) r.setProperty('--sab', ((a.bottom || 0) + (c.bottom || 0)) + 'px');
+  if (a.left != null) r.setProperty('--sal', (a.left || 0) + 'px');
+  if (a.right != null) r.setProperty('--sar', (a.right || 0) + 'px');
+}
+
+/* ---------- language ---------- */
+var LANG = prefs.lang || (/^vi/i.test(navigator.language || '') ? 'vi' : 'en');
+var I = {
+  en: {
+    discover: 'Discover', watchlist: 'Watchlist', activity: 'Activity', profile: 'Profile',
+    tagline: 'Discover · Analyze · Swap · Track', demoData: 'DEMO DATA', snapshot: 'Snapshot {t}',
+    chainToday: 'Robinhood Chain today', dexVol: 'DEX volume 24h', tracked: 'Tokens tracked', newPairs: 'New pairs 24h',
+    all: 'All', filters: 'Filters', feed: 'Discovery feed', list: 'List', radar: 'Radar',
+    fresh: 'Fresh', wake: 'Waking up', build: 'Building momentum', hot: 'Overheated',
+    freshS: 'Fresh', wakeS: 'Waking up', buildS: 'Building', hotS: 'Overheated',
+    detected: 'Detected {t}', whyDetected: 'Why Radar flagged it', evidence: 'Evidence', risks: 'Risks to know',
+    noRisk: 'No flags in the checks Radar runs', save: 'Save', saved: 'Saved', details: 'Details',
+    strong: 'Strong', moderate: 'Moderate', weak: 'Weak', checksOf: '{n}/5 checks',
+    noMatch: 'No tokens match', noMatchSub: 'Try fewer filters or another stage.', reset: 'Reset filters',
+    searchPh: 'Search name, symbol or contract', recent: 'Recent', noResults: 'No results for “{q}”',
+    // filters
+    fTitle: 'Filters', fSub: 'Narrow the discovery feed. Filters stay on this device.', fLiq: 'Minimum liquidity', fTop: 'Top-10 holders own at most',
+    fHold: 'Minimum holders', fAge: 'Token age', fSort: 'Sort by', any: 'Any', lt7: 'Under 7 days', lt30: 'Under 30 days',
+    sEvi: 'Evidence', sVol: 'Volume change', sNew: 'Newest detection', sLiq: 'Liquidity', hideRisk: 'Hide tokens with high-risk flags',
+    hideRiskSub: 'Honeypot, mint still enabled, or no liquidity lock', apply: 'Show {n} tokens', clear: 'Clear',
+    // detail
+    overview: 'Overview', flow: 'Money flow', holders: 'Holders', security: 'Security', history: 'History',
+    mcap: 'Market cap', liq: 'Liquidity', vol24: 'Volume 24h', holdersN: 'Holders', age: 'Age', volLiq: 'Volume / liquidity',
+    days: '{n} days', hours: '{n} h', contract: 'Contract', copy: 'Copy', copied: 'Contract copied', copiedDemo: 'Copied · DEMO address',
+    swapOn: 'Swap on Uniswap', classification: 'Discovery classification', notRec: 'A discovery classification describes what the data shows now. It is not a recommendation to buy or sell.',
+    checksRun: 'What Radar measured', netFlow: 'Net flow, 14 days', buyers24: 'Buyers 24h', sellers24: 'Sellers 24h', buyVol: 'Buy volume', sellVol: 'Sell volume',
+    whales: 'Whale activity', whalesSub: 'Wallets with net flow above $10k in 24h', largeShare: 'Large orders share of volume',
+    dist: 'Holder distribution', top1: 'Top wallet', top2_10: 'Wallets 2–10', top11_50: 'Wallets 11–50', others: 'Everyone else',
+    participation: 'Wallet participation', newW: 'New wallets 24h', retW: 'Returning buyers 24h', uniq: 'Unique buyers 7d',
+    secNote: 'Automated checks, not an audit. A pass means the check found nothing, not that the token is safe.',
+    verified: 'Source code verified', mintOff: 'Mint function disabled', owner: 'Ownership renounced', lpLock: 'Liquidity locked',
+    honeypot: 'Sell simulation', tax: 'Buy / sell tax', pass: 'Pass', warn: 'Check', fail: 'Fail', unknown: 'Unknown',
+    stageHist: 'Discovery timeline', outcomes: 'Historical outcomes',
+    outcomesNote: 'Outcome tracking needs the production history store, which this prototype does not connect to. The prices in the timeline are DEMO and are not a track record.',
+    stamps: 'Data timestamps', stPrice: 'Price and volume', stHold: 'Holders', stSec: 'Security scan', stFlow: 'Money flow',
+    // swap
+    swapTitle: 'Swap on Uniswap', swapSub: 'The trade happens on Uniswap, outside Radar. Radar never holds funds, keys or orders.',
+    swapS1: 'Copy the token contract', swapS2: 'Open Uniswap', swapS3: 'In Uniswap, choose the network {c} (chain ID {id})', swapS4: 'Paste the contract into token search and check every character matches',
+    swapWhy: 'Uniswap documents link parameters for tokens but not for the network, so a prefilled link could open the wrong chain. Radar opens Uniswap and you pick the token yourself.',
+    swapNever: 'Radar will never ask for your seed phrase or private key. No quote, fee, slippage or output is shown here: Uniswap shows them before you confirm.',
+    swapDemo: 'This prototype uses a DEMO address that does not exist on-chain. Do not trade it.', openUni: 'Open Uniswap',
+    // watchlist
+    wlSub: 'Saved on this device', wlLocal: 'Your watchlist and notes are stored only on this device. Accounts with cloud sync are planned and not available yet.',
+    wlEmpty: 'Nothing saved yet', wlEmptySub: 'Tap Save on any discovery to research it later.', goDiscover: 'Go to Discover', edit: 'Edit', done: 'Done',
+    note: 'Note', addNote: 'Add a note', notePh: 'Your research notes for {s}…', noteSaved: 'Note saved on this device', removed: 'Removed from watchlist', added: 'Saved to watchlist',
+    sortAdded: 'Recently added', sortChg: 'Change 24h', sortStage: 'Stage',
+    // activity
+    actSub: 'Market and discovery events', actNote: 'This is the same market feed for everyone. Personal alerts are not available yet.',
+    aAll: 'All', aDet: 'Detections', aStg: 'Stage changes', aMkt: 'Market', today: 'Today', yesterday: 'Yesterday', earlier: 'Earlier',
+    evDet: '{s} detected as {st}', evStg: '{s} moved {a} → {b}', notif: 'Notification settings', notifSub: 'Concept · needs an account',
+    nNew: 'New detections in my filters', nStage: 'Stage changes on my watchlist', nMkt: 'Major market events', planned: 'PLANNED',
+    // profile
+    guest: 'Guest', notSigned: 'Not signed in · accounts are planned', prefsH: 'Preferences', language: 'Language', appearance: 'Appearance',
+    system: 'System', dark: 'Dark', light: 'Light', fullscreen: 'Full screen', fullscreenSub: 'Telegram 8.0 or later', hapticsL: 'Haptic feedback',
+    dataH: 'Data', method: 'Data & methodology', freshness: 'Data freshness', risk: 'Risk disclosure', supportH: 'Support', help: 'Help & FAQ',
+    contact: 'Contact support', accountH: 'Account', signIn: 'Sign in', pro: 'Radar Pro', proSub: 'Plan concept', protoFoot: 'Prototype · DEMO data · not connected to the production feed',
+    // market intel
+    mi: 'Market intelligence', breadth: 'Discovery breadth', breadthSub: 'Tokens in each stage now', chainVol: 'Chain DEX volume, 30 days', newTok: 'New tokens per day, 14 days',
+    btcCtx: 'BTC context', btcSub: 'Majors set the tone for small caps', leaders: 'Strongest evidence by stage',
+    // pro
+    proTitle: 'Radar Pro', proConcept: 'Concept only. Not for sale, no pricing, nothing to buy in this prototype.', feat: 'Feature', free: 'Free',
+    pf1: 'Discovery feed', pf2: 'Watchlist', pf3: 'Personal alerts', pf4: 'Discovery history', pf5: 'Intraday updates', pf6: 'Advanced filters',
+    pv1f: 'Daily', pv1p: 'Faster', pv2f: 'This device', pv2p: 'Synced', pv3f: '—', pv3p: 'Telegram', pv4f: '7 days', pv4p: 'Full', pv5f: '—', pv5p: 'Planned', pv6f: 'Basic', pv6p: 'All',
+    // methodology
+    mTitle: 'Data & methodology', riskTitle: 'Risk disclosure', helpTitle: 'Help & FAQ',
+    ago: '{t} ago', justNow: 'just now', min: '{n} min', hr: '{n} h', dy: '{n} d'
+  },
+  vi: {
+    discover: 'Khám phá', watchlist: 'Theo dõi', activity: 'Hoạt động', profile: 'Cá nhân',
+    tagline: 'Khám phá · Phân tích · Swap · Theo dõi', demoData: 'DỮ LIỆU DEMO', snapshot: 'Ảnh chụp {t}',
+    chainToday: 'Robinhood Chain hôm nay', dexVol: 'Volume DEX 24h', tracked: 'Token theo dõi', newPairs: 'Cặp mới 24h',
+    all: 'Tất cả', filters: 'Bộ lọc', feed: 'Dòng khám phá', list: 'Danh sách', radar: 'Radar',
+    fresh: 'Mới', wake: 'Đang thức dậy', build: 'Đang tạo đà', hot: 'Quá nóng',
+    freshS: 'Mới', wakeS: 'Thức dậy', buildS: 'Tạo đà', hotS: 'Quá nóng',
+    detected: 'Phát hiện {t}', whyDetected: 'Vì sao Radar chú ý', evidence: 'Bằng chứng', risks: 'Rủi ro cần biết',
+    noRisk: 'Không có cờ nào trong các kiểm tra Radar chạy', save: 'Lưu', saved: 'Đã lưu', details: 'Chi tiết',
+    strong: 'Mạnh', moderate: 'Vừa', weak: 'Yếu', checksOf: '{n}/5 kiểm tra',
+    noMatch: 'Không có token phù hợp', noMatchSub: 'Bớt bộ lọc hoặc chọn giai đoạn khác.', reset: 'Xoá bộ lọc',
+    searchPh: 'Tìm tên, ký hiệu hoặc contract', recent: 'Gần đây', noResults: 'Không có kết quả cho “{q}”',
+    fTitle: 'Bộ lọc', fSub: 'Thu hẹp dòng khám phá. Bộ lọc lưu trên máy này.', fLiq: 'Thanh khoản tối thiểu', fTop: 'Top-10 ví nắm tối đa',
+    fHold: 'Số holder tối thiểu', fAge: 'Tuổi token', fSort: 'Sắp xếp', any: 'Bất kỳ', lt7: 'Dưới 7 ngày', lt30: 'Dưới 30 ngày',
+    sEvi: 'Bằng chứng', sVol: 'Volume tăng', sNew: 'Mới phát hiện', sLiq: 'Thanh khoản', hideRisk: 'Ẩn token có cờ rủi ro cao',
+    hideRiskSub: 'Honeypot, còn quyền mint, hoặc thanh khoản chưa khoá', apply: 'Xem {n} token', clear: 'Xoá',
+    overview: 'Tổng quan', flow: 'Dòng tiền', holders: 'Holder', security: 'Bảo mật', history: 'Lịch sử',
+    mcap: 'Vốn hoá', liq: 'Thanh khoản', vol24: 'Volume 24h', holdersN: 'Holder', age: 'Tuổi', volLiq: 'Volume / thanh khoản',
+    days: '{n} ngày', hours: '{n} giờ', contract: 'Contract', copy: 'Sao chép', copied: 'Đã sao chép contract', copiedDemo: 'Đã sao chép · địa chỉ DEMO',
+    swapOn: 'Swap trên Uniswap', classification: 'Phân loại khám phá', notRec: 'Phân loại khám phá mô tả dữ liệu đang cho thấy gì. Đây không phải khuyến nghị mua hay bán.',
+    checksRun: 'Radar đã đo gì', netFlow: 'Dòng tiền ròng, 14 ngày', buyers24: 'Ví mua 24h', sellers24: 'Ví bán 24h', buyVol: 'Volume mua', sellVol: 'Volume bán',
+    whales: 'Hoạt động cá voi', whalesSub: 'Ví có dòng tiền ròng trên $10k trong 24h', largeShare: 'Tỷ trọng lệnh lớn',
+    dist: 'Phân bổ holder', top1: 'Ví lớn nhất', top2_10: 'Ví 2–10', top11_50: 'Ví 11–50', others: 'Còn lại',
+    participation: 'Mức tham gia của ví', newW: 'Ví mới 24h', retW: 'Ví mua lại 24h', uniq: 'Ví mua khác nhau 7 ngày',
+    secNote: 'Kiểm tra tự động, không phải audit. "Đạt" nghĩa là không tìm thấy vấn đề, không có nghĩa token an toàn.',
+    verified: 'Mã nguồn đã xác minh', mintOff: 'Đã tắt quyền mint', owner: 'Đã từ bỏ quyền owner', lpLock: 'Thanh khoản đã khoá',
+    honeypot: 'Mô phỏng lệnh bán', tax: 'Thuế mua / bán', pass: 'Đạt', warn: 'Xem lại', fail: 'Không đạt', unknown: 'Chưa rõ',
+    stageHist: 'Dòng thời gian khám phá', outcomes: 'Kết quả lịch sử',
+    outcomesNote: 'Theo dõi kết quả cần kho lịch sử của hệ thống chính, nguyên mẫu này chưa kết nối. Giá trong dòng thời gian là DEMO, không phải thành tích.',
+    stamps: 'Thời điểm dữ liệu', stPrice: 'Giá và volume', stHold: 'Holder', stSec: 'Quét bảo mật', stFlow: 'Dòng tiền',
+    swapTitle: 'Swap trên Uniswap', swapSub: 'Giao dịch diễn ra trên Uniswap, bên ngoài Radar. Radar không giữ tiền, khoá hay lệnh của bạn.',
+    swapS1: 'Sao chép contract của token', swapS2: 'Mở Uniswap', swapS3: 'Trong Uniswap, chọn mạng {c} (chain ID {id})', swapS4: 'Dán contract vào ô tìm token và so khớp từng ký tự',
+    swapWhy: 'Uniswap có tham số link cho token nhưng không có cho mạng, nên link điền sẵn có thể mở sai chain. Radar chỉ mở Uniswap, bạn tự chọn token.',
+    swapNever: 'Radar không bao giờ hỏi seed phrase hay private key. Ở đây không hiện báo giá, phí, trượt giá hay số nhận được: Uniswap hiện trước khi bạn xác nhận.',
+    swapDemo: 'Nguyên mẫu dùng địa chỉ DEMO, không tồn tại trên chain. Đừng giao dịch nó.', openUni: 'Mở Uniswap',
+    wlSub: 'Lưu trên máy này', wlLocal: 'Danh sách và ghi chú chỉ lưu trên máy này. Tài khoản đồng bộ đám mây đang lên kế hoạch, chưa có.',
+    wlEmpty: 'Chưa lưu token nào', wlEmptySub: 'Bấm Lưu ở token bất kỳ để nghiên cứu sau.', goDiscover: 'Đến Khám phá', edit: 'Sửa', done: 'Xong',
+    note: 'Ghi chú', addNote: 'Thêm ghi chú', notePh: 'Ghi chú nghiên cứu về {s}…', noteSaved: 'Đã lưu ghi chú trên máy này', removed: 'Đã bỏ khỏi danh sách', added: 'Đã lưu vào danh sách',
+    sortAdded: 'Mới lưu', sortChg: 'Biến động 24h', sortStage: 'Giai đoạn',
+    actSub: 'Sự kiện thị trường và khám phá', actNote: 'Đây là cùng một dòng thị trường cho mọi người. Cảnh báo cá nhân chưa có.',
+    aAll: 'Tất cả', aDet: 'Phát hiện', aStg: 'Đổi giai đoạn', aMkt: 'Thị trường', today: 'Hôm nay', yesterday: 'Hôm qua', earlier: 'Trước đó',
+    evDet: '{s} được phát hiện: {st}', evStg: '{s} chuyển {a} → {b}', notif: 'Cài đặt thông báo', notifSub: 'Ý tưởng · cần tài khoản',
+    nNew: 'Phát hiện mới theo bộ lọc của tôi', nStage: 'Đổi giai đoạn trong danh sách của tôi', nMkt: 'Sự kiện thị trường lớn', planned: 'KẾ HOẠCH',
+    guest: 'Khách', notSigned: 'Chưa đăng nhập · tài khoản đang lên kế hoạch', prefsH: 'Tuỳ chọn', language: 'Ngôn ngữ', appearance: 'Giao diện',
+    system: 'Hệ thống', dark: 'Tối', light: 'Sáng', fullscreen: 'Toàn màn hình', fullscreenSub: 'Telegram 8.0 trở lên', hapticsL: 'Rung phản hồi',
+    dataH: 'Dữ liệu', method: 'Dữ liệu & phương pháp', freshness: 'Độ mới dữ liệu', risk: 'Công bố rủi ro', supportH: 'Hỗ trợ', help: 'Trợ giúp & hỏi đáp',
+    contact: 'Liên hệ hỗ trợ', accountH: 'Tài khoản', signIn: 'Đăng nhập', pro: 'Radar Pro', proSub: 'Ý tưởng gói', protoFoot: 'Nguyên mẫu · dữ liệu DEMO · chưa nối với dữ liệu thật',
+    mi: 'Tình hình thị trường', breadth: 'Độ rộng khám phá', breadthSub: 'Số token ở mỗi giai đoạn', chainVol: 'Volume DEX của chain, 30 ngày', newTok: 'Token mới mỗi ngày, 14 ngày',
+    btcCtx: 'Bối cảnh BTC', btcSub: 'Coin lớn định nhịp cho coin nhỏ', leaders: 'Bằng chứng mạnh nhất theo giai đoạn',
+    proTitle: 'Radar Pro', proConcept: 'Chỉ là ý tưởng. Chưa bán, chưa có giá, không có gì để mua trong nguyên mẫu.', feat: 'Tính năng', free: 'Miễn phí',
+    pf1: 'Dòng khám phá', pf2: 'Danh sách theo dõi', pf3: 'Cảnh báo cá nhân', pf4: 'Lịch sử khám phá', pf5: 'Cập nhật trong ngày', pf6: 'Bộ lọc nâng cao',
+    pv1f: 'Hằng ngày', pv1p: 'Nhanh hơn', pv2f: 'Máy này', pv2p: 'Đồng bộ', pv3f: '—', pv3p: 'Telegram', pv4f: '7 ngày', pv4p: 'Đầy đủ', pv5f: '—', pv5p: 'Kế hoạch', pv6f: 'Cơ bản', pv6p: 'Tất cả',
+    mTitle: 'Dữ liệu & phương pháp', riskTitle: 'Công bố rủi ro', helpTitle: 'Trợ giúp & hỏi đáp',
+    ago: '{t} trước', justNow: 'vừa xong', min: '{n} phút', hr: '{n} giờ', dy: '{n} ngày'
+  }
+};
+function T(k, v) { var s = (I[LANG] && I[LANG][k]) || I.en[k] || k; if (v) s = s.replace(/\{(\w+)\}/g, function (_, x) { return v[x] != null ? v[x] : ''; }); return s; }
+
+/* ---------- DEMO dataset (fictional tokens, deterministic) ---------- */
+function rng(seed) { var s = seed >>> 0; return function () { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; }
+function demoAddr(i) { var R = rng(4663 + i * 9973), h = ''; while (h.length < 40) h += Math.floor(R() * 16).toString(16); return '0x' + h; }   // fake, not on-chain
+var STAGES = ['fresh', 'wake', 'build', 'hot'];
+var STAGE_CLS = { fresh: 'st-fresh', wake: 'st-wake', build: 'st-build', hot: 'st-hot' };
+var STAGE_VAR = { fresh: 'var(--st-fresh)', wake: 'var(--st-wake)', build: 'var(--st-build)', hot: 'var(--st-hot)' };
+var RAW = [
+  // sym, name, stage, price, ch24, mcap, liq, vol24, holders, top10%, ageDays, detected(min ago), volX, hue
+  ['ORBX', 'Orbitfox', 'fresh', 0.0004127, 38.2, 412000, 96000, 388000, 1840, 31, 3, 42, 0, 158],
+  ['KELP', 'Kelpline', 'fresh', 0.01893, 12.4, 1890000, 241000, 512000, 3120, 27, 5, 190, 0, 200],
+  ['NIMB', 'Nimbo', 'fresh', 0.000088, -6.1, 88000, 21000, 64000, 410, 58, 1, 25, 0, 265],
+  ['MOSS', 'Mossbit', 'wake', 0.002415, 21.7, 2415000, 312000, 1440000, 6020, 24, 64, 75, 6.2, 120],
+  ['TIDE', 'Tidepool', 'wake', 0.0712, 9.3, 7120000, 880000, 2650000, 11400, 19, 140, 320, 4.1, 190],
+  ['WREN', 'Wrenly', 'wake', 0.000519, 4.8, 519000, 54000, 236000, 1290, 44, 38, 610, 3.4, 30],
+  ['QRTZ', 'Quartzy', 'build', 0.1384, 7.9, 13840000, 1650000, 4210000, 18800, 21, 96, 1440, 2.6, 280],
+  ['DEW', 'Sundew', 'build', 0.00731, 14.2, 3655000, 402000, 1980000, 7350, 26, 51, 900, 3.0, 60],
+  ['GLNT', 'Glintr', 'build', 0.0261, 5.6, 2610000, 288000, 790000, 5210, 33, 77, 2200, 2.1, 330],
+  ['HUSH', 'Hushmoth', 'hot', 0.00412, 61.5, 4120000, 205000, 3880000, 4980, 39, 22, 130, 9.8, 0],
+  ['FRCT', 'Ferrocat', 'hot', 0.0957, 33.8, 9570000, 640000, 6120000, 9900, 35, 45, 260, 7.4, 20],
+  ['PBTN', 'Pebbleton', 'hot', 0.000301, 88.9, 301000, 31000, 410000, 870, 52, 9, 55, 12.5, 300]
+];
+var TOK = RAW.map(function (r, i) {
+  var R = rng(1000 + i * 77), stage = r[2];
+  var t = { i: i, id: r[0].toLowerCase(), sym: r[0], name: r[1], stage: stage, price: r[3], ch24: r[4], mcap: r[5], liq: r[6], vol24: r[7],
+    holders: r[8], top10: r[9], age: r[10], detMin: r[11], volX: r[12], hue: r[13], addr: demoAddr(i + 1) };
+  t.buyers = Math.round(t.holders * (0.05 + R() * 0.08)); t.sellers = Math.round(t.buyers * (stage === 'hot' ? 0.9 + R() * 0.5 : 0.45 + R() * 0.4));
+  t.buyVol = Math.round(t.vol24 * (stage === 'hot' ? 0.52 : 0.56 + R() * 0.1)); t.sellVol = t.vol24 - t.buyVol;
+  t.largeShare = Math.round(18 + R() * 30);
+  t.newW = Math.round(t.buyers * (stage === 'fresh' ? 0.7 : 0.35 + R() * 0.2)); t.retW = Math.round(t.buyers * (0.2 + R() * 0.2)); t.uniq7 = Math.round(t.buyers * (3 + R() * 2.5));
+  var top1 = Math.max(3, Math.round(t.top10 * (0.25 + R() * 0.2))), t2 = t.top10 - top1, t3 = Math.round((100 - t.top10) * (0.3 + R() * 0.15));
+  t.dist = [top1, t2, t3, 100 - t.top10 - t3];
+  t.sec = { verified: R() > 0.15 ? 'pass' : 'warn', mint: (stage === 'hot' && i === 11) ? 'fail' : (R() > 0.2 ? 'pass' : 'warn'), owner: R() > 0.4 ? 'pass' : 'warn',
+    lp: (i === 2 || i === 11) ? 'fail' : (R() > 0.3 ? 'pass' : 'warn'), honeypot: 'pass', tax: R() > 0.8 ? 'warn' : 'pass', taxV: R() > 0.8 ? '2% / 3%' : '0% / 0%' };
+  t.whales = [0, 1, 2].map(function (k) { var net = Math.round((R() - (stage === 'hot' ? 0.6 : 0.3)) * 60) * 1000; return { w: '0x' + Math.floor(R() * 0xffff).toString(16).padStart(4, '0') + '…' + Math.floor(R() * 0xffff).toString(16).padStart(4, '0'), net: net === 0 ? 12000 : net }; });
+  t.flow14 = []; for (var d = 0; d < 14; d++) { var b = t.vol24 * (0.35 + R() * 0.7) * (d > 9 ? 1.4 : 1), s = b * (0.6 + R() * 0.7); t.flow14.push([Math.round(b), Math.round(s)]); }
+  t.highRisk = t.sec.mint === 'fail' || t.sec.lp === 'fail' || t.sec.honeypot === 'fail';
+  // evidence checks (5)
+  var ev = [];
+  ev.push({ k: 'vol', ok: stage !== 'fresh' ? t.volX >= 3 : t.vol24 > t.liq * 1.5, v: stage !== 'fresh' ? t.volX + '×' : (t.vol24 / t.liq).toFixed(1) + '×' });
+  ev.push({ k: 'buyers', ok: t.buyers > t.sellers * 1.2, v: t.buyers + ' / ' + t.sellers });
+  ev.push({ k: 'liq', ok: t.liq >= 50000, v: '$' + short(t.liq) });
+  ev.push({ k: 'conc', ok: t.top10 < 40, v: t.top10 + '%' });
+  ev.push({ k: 'trend', ok: stage === 'build' || stage === 'wake' || (stage === 'fresh' && t.ch24 > 0), v: (t.ch24 > 0 ? '+' : '') + t.ch24.toFixed(1) + '%' });
+  t.ev = ev; t.score = ev.filter(function (e) { return e.ok; }).length;
+  // risks
+  var rk = [];
+  if (t.top10 >= 40) rk.push('rConc'); if (t.liq < 50000) rk.push('rLiq'); if (t.age < 7) rk.push('rNew');
+  if (stage === 'hot') rk.push('rExt'); if (t.sec.lp === 'fail') rk.push('rLp'); if (t.sec.mint === 'fail') rk.push('rMint'); if (t.sec.tax === 'warn') rk.push('rTax');
+  t.risks = rk;
+  // stage history (DEMO)
+  var hist = [], p = t.price;
+  var path = stage === 'fresh' ? ['fresh'] : stage === 'wake' ? ['wake'] : stage === 'build' ? ['wake', 'build'] : ['wake', 'build', 'hot'];
+  var dts = [t.detMin + 60 * 24 * (path.length - 1) * 2]; for (var q = 1; q < path.length; q++) dts.push(Math.max(t.detMin, dts[q - 1] - 60 * 24 * 2));
+  for (var h = path.length - 1; h >= 0; h--) { p = p / (1 + (0.25 + R() * 0.6) * (h === path.length - 1 ? 0 : 1)); }
+  var pp = p; path.forEach(function (st, q) { hist.push({ st: st, min: q === path.length - 1 ? t.detMin : dts[q], price: pp }); pp = pp * (1.2 + R() * 0.7); });
+  t.hist = hist;
+  return t;
+});
+var BYID = {}; TOK.forEach(function (t) { BYID[t.id] = t; });
+TOK.forEach(function (t) { t.hist[t.hist.length - 1].price = t.price / (1 + t.ch24 / 100 * 0.6); });
+
+var REASONS = {
+  en: { vol: 'Volume {v} its 7-day median', volF: 'Volume {v} its liquidity on day {a}', buyers: 'Buyers outnumber sellers ({v})', liq: 'Liquidity {v}', conc: 'Top-10 own {v}', trend: 'Price {v} in 24h',
+        rConc: 'Concentrated: top-10 own {c}%', rLiq: 'Thin liquidity under $50k', rNew: 'Very new: {a} days old', rExt: 'Extended: price far above its 7-day average', rLp: 'Liquidity not locked', rMint: 'Mint still enabled', rTax: 'Has a buy/sell tax',
+        cVol: 'Volume vs normal', cBuy: 'Buyers vs sellers, 24h', cLiq: 'Liquidity depth', cConc: 'Holder concentration', cTrend: 'Price direction, 24h',
+        hFresh: 'New token gaining its first holders: {h} wallets in {a} days.', hWake: 'Quiet token waking up: volume {x} its normal pace.', hBuild: 'Steady buying: holders and higher closes for several sessions.', hHot: 'Running hot: +{c}% in 24h with sellers catching up.',
+        dFresh: 'Listed within the last 7 days with real liquidity and a growing holder base. Early and unproven.', dWake: 'An older token that was quiet, now trading well above its usual volume while price stops making new lows.', dBuild: 'Net buying over several sessions, rising holders and higher closes. A trend is forming, not confirmed.', dHot: 'Price extended far above its recent average, often with heavy buying and sellers arriving. Reversal risk is elevated.' },
+  vi: { vol: 'Volume gấp {v} trung vị 7 ngày', volF: 'Volume gấp {v} thanh khoản ở ngày thứ {a}', buyers: 'Ví mua nhiều hơn ví bán ({v})', liq: 'Thanh khoản {v}', conc: 'Top-10 nắm {v}', trend: 'Giá {v} trong 24h',
+        rConc: 'Tập trung: top-10 nắm {c}%', rLiq: 'Thanh khoản mỏng dưới $50k', rNew: 'Rất mới: {a} ngày tuổi', rExt: 'Đi quá xa: giá cao hơn nhiều trung bình 7 ngày', rLp: 'Thanh khoản chưa khoá', rMint: 'Còn quyền mint', rTax: 'Có thuế mua/bán',
+        cVol: 'Volume so với bình thường', cBuy: 'Ví mua so với ví bán, 24h', cLiq: 'Độ sâu thanh khoản', cConc: 'Độ tập trung holder', cTrend: 'Hướng giá, 24h',
+        hFresh: 'Token mới đang có những holder đầu tiên: {h} ví trong {a} ngày.', hWake: 'Token im lặng đang thức dậy: volume gấp {x} nhịp thường.', hBuild: 'Mua đều đặn: holder tăng và close cao dần qua nhiều phiên.', hHot: 'Đang quá nóng: +{c}% trong 24h, ví bán bắt đầu nhiều lên.',
+        dFresh: 'Niêm yết trong 7 ngày gần đây, có thanh khoản thật và số holder đang tăng. Còn sớm, chưa được kiểm chứng.', dWake: 'Token cũ từng im lặng, nay giao dịch cao hơn hẳn volume thường và giá ngừng lập đáy mới.', dBuild: 'Mua ròng nhiều phiên, holder tăng, close cao dần. Xu hướng đang hình thành, chưa xác nhận.', dHot: 'Giá đi xa trên trung bình gần đây, thường kèm mua mạnh và ví bán xuất hiện. Rủi ro đảo chiều cao.' }
+};
+function R_(k, v) { var s = REASONS[LANG][k] || REASONS.en[k] || k; return s.replace(/\{(\w+)\}/g, function (_, x) { return v && v[x] != null ? v[x] : ''; }); }
+function whatHappening(t) {
+  return t.stage === 'fresh' ? R_('hFresh', { h: num(t.holders), a: t.age }) : t.stage === 'wake' ? R_('hWake', { x: t.volX + '×' }) : t.stage === 'build' ? R_('hBuild') : R_('hHot', { c: t.ch24.toFixed(0) });
+}
+function reasonChips(t) {
+  return t.ev.filter(function (e) { return e.ok; }).slice(0, 3).map(function (e) {
+    if (e.k === 'vol') return t.stage === 'fresh' ? R_('volF', { v: e.v, a: t.age }) : R_('vol', { v: e.v });
+    return R_(e.k, { v: e.v });
+  });
+}
+function riskChips(t) { return t.risks.map(function (k) { return R_(k, { c: t.top10, a: t.age }); }); }
+
+/* price series per timeframe (DEMO) */
+var TFS = ['1h', '24h', '7d', '30d'], TF_N = { '1h': 60, '24h': 96, '7d': 84, '30d': 90 };
+var seriesCache = {};
+function series(t, tf) {
+  var key = t.id + tf; if (seriesCache[key]) return seriesCache[key];
+  var n = 64, R = rng(t.i * 131 + TFS.indexOf(tf) * 17 + 5), vol = { '1h': 0.006, '24h': 0.025, '7d': 0.06, '30d': 0.1 }[tf] * (t.stage === 'hot' ? 1.6 : t.stage === 'fresh' ? 1.3 : 1);
+  var drift = { '1h': t.ch24 / 2400, '24h': t.ch24 / 100, '7d': (t.stage === 'wake' ? 0.5 : t.stage === 'build' ? 0.7 : t.stage === 'hot' ? 1.6 : 0.4), '30d': (t.stage === 'fresh' ? 0.4 : t.stage === 'hot' ? 2.2 : 0.9) }[tf];
+  var raw = [0]; for (var i = 1; i < n; i++) raw.push(raw[i - 1] + (R() - 0.5) * vol * 2 + drift / n);
+  if (t.stage === 'wake' && (tf === '7d' || tf === '30d')) for (var j = 0; j < n * 0.7; j++) raw[j] *= 0.3;
+  if (tf === '24h') { var want = -Math.log(1 + t.ch24 / 100), off = (raw[0] - raw[n - 1]) - want; raw = raw.map(function (x, i) { return x - off * (1 - i / (n - 1)); }); }   // 24H chart agrees with the card's 24h change
+  var end = raw[n - 1], out = raw.map(function (x) { return t.price * Math.exp(x - end); });
+  return (seriesCache[key] = out);
+}
+
+/* ---------- formatting ---------- */
+function short(v) { var a = Math.abs(v); return a >= 1e9 ? (v / 1e9).toFixed(2) + 'B' : a >= 1e6 ? (v / 1e6).toFixed(2) + 'M' : a >= 1e3 ? (v / 1e3).toFixed(a >= 1e5 ? 0 : 1) + 'k' : String(Math.round(v)); }
+function usd(v) { return (v < 0 ? '−$' : '$') + short(Math.abs(v)); }
+function num(v) { return Math.round(v).toLocaleString(LANG === 'vi' ? 'vi-VN' : 'en-US'); }
+function fp(v) { if (v == null) return '—'; if (v >= 1) return '$' + v.toFixed(v >= 100 ? 2 : 4); var d = Math.max(2, 3 - Math.floor(Math.log10(v))); return '$' + v.toFixed(Math.min(d + 1, 10)).replace(/0+$/, '').replace(/\.$/, ''); }
+function pct(v) { return (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(Math.abs(v) < 10 ? 2 : 1) + '%'; }
+function agoMin(m) { if (m < 2) return T('justNow'); var t = m < 60 ? T('min', { n: Math.round(m) }) : m < 1440 ? T('hr', { n: Math.round(m / 60) }) : T('dy', { n: Math.round(m / 1440) }); return T('ago', { t: t }); }
+function snapTime() { var d = new Date(SNAPSHOT); return d.toLocaleString(LANG === 'vi' ? 'vi-VN' : 'en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'UTC' }) + ' UTC'; }
+function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+function shortAddr(a) { return a.slice(0, 6) + '…' + a.slice(-4); }
+
+/* ---------- icons ---------- */
+var ICON = {
+  discover: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 12l5-5"/><circle cx="12" cy="12" r="4.5" opacity=".55"/></svg>',
+  watchlist: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9 6.8 19.6l1-5.8L3.5 9.7l5.9-.9z"/></svg>',
+  activity: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg>',
+  profile: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="8.5" r="4"/><path d="M4.5 20c1.4-3.6 4.2-5.2 7.5-5.2s6.1 1.6 7.5 5.2"/></svg>',
+  search: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>',
+  bell: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16V11a6 6 0 0112 0v5l1.5 2h-15z"/><path d="M10 20.5a2.2 2.2 0 004 0"/></svg>',
+  back: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>',
+  close: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+  chev: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>',
+  upA: '<svg viewBox="0 0 12 12" fill="currentColor"><path d="M6 2l4 6H2z"/></svg>',
+  dnA: '<svg viewBox="0 0 12 12" fill="currentColor"><path d="M6 10L2 4h8z"/></svg>',
+  star: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9 6.8 19.6l1-5.8L3.5 9.7l5.9-.9z"/></svg>',
+  starF: '<svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9 6.8 19.6l1-5.8L3.5 9.7l5.9-.9z"/></svg>',
+  copy: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><rect x="8.5" y="8.5" width="11" height="11" rx="2.5"/><path d="M15.5 8.5V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7.5a2 2 0 002 2h2.5"/></svg>',
+  ext: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9M18 14v4a2 2 0 01-2 2H6a2 2 0 01-2-2V8a2 2 0 012-2h4"/></svg>',
+  swap: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4L3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7"/></svg>',
+  filter: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M7 12h10M10 17h4"/></svg>',
+  info: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5v.5"/></svg>',
+  warn: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17v.5"/></svg>',
+  check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+  minus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 12h12"/></svg>',
+  x: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M7 7l10 10M17 7L7 17"/></svg>',
+  q: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9.5 9a2.5 2.5 0 114 2c-.9.6-1.5 1.1-1.5 2.2M12 17v.4"/></svg>',
+  note: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h10l4 4v12H5z"/><path d="M9 12h6M9 16h4"/></svg>',
+  trash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 7h14M10 7V5h4v2M7 7l1 13h8l1-13"/></svg>',
+  globe: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/></svg>',
+  sun: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6L6 6M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4L6 18M18 6l1.4-1.4"/></svg>',
+  book: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 016.5 3H20v15H6.5A2.5 2.5 0 004 20.5z"/><path d="M4 20.5A2.5 2.5 0 016.5 18H20v3H6.5"/></svg>',
+  clock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+  shield: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"/></svg>',
+  chat: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/></svg>',
+  user: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8.5" r="4"/><path d="M4.5 20c1.4-3.6 4.2-5.2 7.5-5.2s6.1 1.6 7.5 5.2"/></svg>',
+  crown: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 18h16l1-10-5 4-4-7-4 7-5-4z"/></svg>',
+  expand: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>',
+  pulse: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l2-5 4 10 2-5h6"/></svg>',
+  spark2: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5L18 18M6 18l2.5-2.5M15.5 8.5L18 6"/></svg>',
+  layers: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M12 4l9 5-9 5-9-5z"/><path d="M3 14l9 5 9-5"/></svg>',
+  mark: '<svg class="mark" viewBox="0 0 32 32" fill="none" aria-hidden="true"><circle cx="16" cy="16" r="14" stroke="currentColor" stroke-opacity=".28" stroke-width="1.6"/><circle cx="16" cy="16" r="8.5" stroke="currentColor" stroke-opacity=".5" stroke-width="1.6"/><path d="M16 16L26 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M16 2a14 14 0 0110 4.1" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><circle cx="16" cy="16" r="2.6" fill="currentColor"/></svg>'
+};
+function avatar(t, cls) { return '<span class="av ' + (cls || '') + '" style="background:linear-gradient(135deg,hsl(' + t.hue + ' 55% 42%),hsl(' + ((t.hue + 40) % 360) + ' 60% 30%))" aria-hidden="true">' + t.sym.slice(0, 2) + '</span>'; }
+function chg(v) { return '<span class="chg ' + (v >= 0 ? 'up' : 'dn') + '">' + (v >= 0 ? ICON.upA : ICON.dnA) + pct(v).replace(/^[+−]/, '') + '</span>'; }
+function stagePill(st) { return '<span class="pill ' + STAGE_CLS[st] + '"><i></i>' + esc(T(st === 'build' ? 'buildS' : st === 'wake' ? 'wakeS' : st)) + '</span>'; }
+function demo() { return '<span class="demo">DEMO</span>'; }
+function sparkSvg(arr, up, w, h) {
+  w = w || 84; h = h || 26; var mn = Math.min.apply(null, arr), mx = Math.max.apply(null, arr), r = mx - mn || 1;
+  var pts = arr.map(function (v, i) { return (i / (arr.length - 1) * w).toFixed(1) + ',' + (h - 2 - (v - mn) / r * (h - 4)).toFixed(1); }).join(' ');
+  return '<svg class="spark" viewBox="0 0 ' + w + ' ' + h + '" preserveAspectRatio="none" aria-hidden="true"><polyline points="' + pts + '" fill="none" stroke="' + (up ? 'var(--up)' : 'var(--dn)') + '" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>';
+}
+
+/* ---------- state ---------- */
+var state = {
+  tab: 'discover', stage: 'all', view: store.get('view', 'list'),
+  filters: store.get('filters', { liq: 0, top: 0, hold: 0, age: 0, hideRisk: false, sort: 'evi' }),
+  wl: store.get('wl', []),                 // [{id, at}]
+  notes: store.get('notes', {}),           // {id: text}
+  wlEdit: false, wlSort: 'added', act: 'all', recent: store.get('recent', []), loading: true
+};
+function saveWL() { store.set('wl', state.wl); }
+function inWL(id) { return state.wl.some(function (x) { return x.id === id; }); }
+function toggleWL(id) {
+  if (inWL(id)) { state.wl = state.wl.filter(function (x) { return x.id !== id; }); toast(T('removed')); hap('light'); }
+  else { state.wl.unshift({ id: id, at: Date.now() }); toast(T('added')); hap('ok'); }
+  saveWL(); refreshSaveButtons(id);
+}
+function refreshSaveButtons(id) {
+  document.querySelectorAll('[data-save="' + id + '"]').forEach(function (b) {
+    var on = inWL(id); b.setAttribute('aria-pressed', String(on));
+    if (b.classList.contains('icon-btn')) { b.innerHTML = on ? ICON.starF : ICON.star; b.style.color = on ? 'var(--em)' : ''; }
+    else b.innerHTML = (on ? ICON.starF : ICON.star) + '<span>' + T(on ? 'saved' : 'save') + '</span>';
+  });
+  if (state.tab === 'watchlist') renderWatchlist();
+}
+
+/* ---------- filtering ---------- */
+var LIQ_OPTS = [0, 25000, 100000, 250000], TOP_OPTS = [0, 40, 25], HOLD_OPTS = [0, 500, 2000], AGE_OPTS = [0, 7, 30];
+function filtered(f, stage) {
+  f = f || state.filters; stage = stage || state.stage;
+  var out = TOK.filter(function (t) {
+    if (stage !== 'all' && t.stage !== stage) return false;
+    if (f.liq && t.liq < f.liq) return false;
+    if (f.top && t.top10 >= f.top) return false;
+    if (f.hold && t.holders < f.hold) return false;
+    if (f.age && t.age >= f.age) return false;
+    if (f.hideRisk && t.highRisk) return false;
+    return true;
+  });
+  var key = { evi: function (t) { return -t.score * 1e6 - t.vol24 / 1e3; }, vol: function (t) { return -(t.volX || t.vol24 / t.liq); }, new: function (t) { return t.detMin; }, liq: function (t) { return -t.liq; } }[f.sort] || function () { return 0; };
+  return out.sort(function (a, b) { return key(a) - key(b); });
+}
+function activeFilterCount() { var f = state.filters; return (f.liq ? 1 : 0) + (f.top ? 1 : 0) + (f.hold ? 1 : 0) + (f.age ? 1 : 0) + (f.hideRisk ? 1 : 0) + (f.sort !== 'evi' ? 1 : 0); }
+
+/* ---------- tab bar ---------- */
+var TABS = ['discover', 'watchlist', 'activity', 'profile'];
+function renderTabbar() {
+  document.querySelector('.tabbar').innerHTML = TABS.map(function (k) {
+    return '<button role="tab" data-tab="' + k + '" aria-selected="' + (state.tab === k) + '" aria-controls="t-' + k + '">' + ICON[k] + '<span>' + esc(T(k)) + '</span></button>';
+  }).join('');
+}
+function setTab(k) {
+  if (k === state.tab) { var el = document.getElementById('t-' + k); el.scrollTo({ top: 0, behavior: 'smooth' }); return; }
+  state.tab = k; hap('sel');
+  TABS.forEach(function (x) { document.getElementById('t-' + x).classList.toggle('on', x === k); });
+  renderTabbar(); renderTab(k);
+}
+function renderTab(k) { ({ discover: renderDiscover, watchlist: renderWatchlist, activity: renderActivity, profile: renderProfile })[k](); }
+
+/* ---------- DISCOVER ---------- */
+function stageCounts(list) { var c = { fresh: 0, wake: 0, build: 0, hot: 0 }; list.forEach(function (t) { c[t.stage]++; }); return c; }
+function breadthBar(c, total) {
+  return '<div class="breadth" aria-hidden="true">' + STAGES.map(function (s) { return c[s] ? '<i style="flex:' + c[s] + ';background:' + STAGE_VAR[s] + '"></i>' : ''; }).join('') + '</div>' +
+    '<div class="breadth-l">' + STAGES.map(function (s) { return '<span><i style="background:' + STAGE_VAR[s] + '"></i>' + esc(T(s + (s === 'fresh' || s === 'hot' ? '' : 'S'))) + ' ' + c[s] + '</span>'; }).join('') + '</div>';
+}
+function tokenCard(t, k) {
+  var s = series(t, '24h'), why = reasonChips(t), rk = riskChips(t), on = inWL(t.id);
+  var lvl = t.score >= 4 ? 'strong' : t.score >= 3 ? 'moderate' : 'weak';
+  return '<article class="tcard" role="button" tabindex="0" data-open="' + t.id + '" style="animation-delay:' + Math.min(k, 8) * 40 + 'ms" aria-label="' + esc(t.name + ', ' + T(t.stage)) + '">' +
+    '<div class="tc-h">' + avatar(t) + '<div class="nm"><b>' + esc(t.sym) + '</b><small>' + esc(t.name) + '</small></div>' +
+      '<div class="px num"><b>' + fp(t.price) + '</b>' + chg(t.ch24) + '</div></div>' +
+    '<div class="tc-meta">' + stagePill(t.stage) + '<span class="ago">' + esc(T('detected', { t: agoMin(t.detMin) })) + '</span>' + sparkSvg(s, t.ch24 >= 0) + '</div>' +
+    '<p class="tc-what">' + esc(whatHappening(t)) + '</p>' +
+    '<div class="tc-lab">' + esc(T('whyDetected')) + '</div><div class="why">' + why.map(function (w) { return '<span>' + esc(w) + '</span>'; }).join('') + '</div>' +
+    '<div class="tc-lab">' + esc(T('evidence')) + '</div><div class="evi"><span class="bars" aria-hidden="true">' + [0, 1, 2, 3, 4].map(function (i) { return '<i class="' + (i < t.score ? 'on' : '') + '"></i>'; }).join('') + '</span><b>' + esc(T(lvl)) + ' · ' + esc(T('checksOf', { n: t.score })) + '</b></div>' +
+    '<div class="tc-lab">' + esc(T('risks')) + '</div><div class="risks">' + (rk.length ? rk.slice(0, 3).map(function (r) { return '<span>' + ICON.warn + esc(r) + '</span>'; }).join('') : '<span class="none">' + esc(T('noRisk')) + '</span>') + '</div>' +
+    '<div class="tc-act"><button type="button" class="btn sec save" data-save="' + t.id + '" aria-pressed="' + on + '">' + (on ? ICON.starF : ICON.star) + '<span>' + esc(T(on ? 'saved' : 'save')) + '</span></button>' +
+      '<button type="button" class="btn sec" data-open="' + t.id + '"><span>' + esc(T('details')) + '</span>' + ICON.chev + '</button></div>' +
+  '</article>';
+}
+function radarView(list) {
+  // secondary view: lightweight SVG radar. Quadrant = stage, distance from centre = weaker evidence.
+  var W = 320, C = W / 2, Rr = 140, h = '<svg viewBox="0 0 ' + W + ' ' + W + '" role="group" aria-label="' + esc(T('radar')) + '">';
+  [1, 0.66, 0.33].forEach(function (k) { h += '<circle cx="' + C + '" cy="' + C + '" r="' + (Rr * k) + '" fill="none" stroke="var(--line2)"/>'; });
+  h += '<path d="M' + C + ' ' + (C - Rr) + 'V' + (C + Rr) + 'M' + (C - Rr) + ' ' + C + 'H' + (C + Rr) + '" stroke="var(--line)"/>';
+  var Q = { fresh: [-1, -1], wake: [1, -1], build: [1, 1], hot: [-1, 1] };
+  STAGES.forEach(function (s) { var q = Q[s]; h += '<text x="' + (C + q[0] * (Rr - 6)) + '" y="' + (C + q[1] * (Rr + 2) + (q[1] < 0 ? 8 : -2)) + '" text-anchor="' + (q[0] < 0 ? 'start' : 'end') + '" font-size="10" font-weight="700" letter-spacing=".08em" fill="' + STAGE_VAR[s] + '">' + esc(T(s + (s === 'fresh' || s === 'hot' ? '' : 'S')).toUpperCase()) + '</text>'; });
+  var per = {}; list.forEach(function (t) { (per[t.stage] = per[t.stage] || []).push(t); });
+  Object.keys(per).forEach(function (s) {
+    var arr = per[s], q = Q[s];
+    arr.forEach(function (t, k) {
+      var ang = (Math.PI / 2) * ((k + 1) / (arr.length + 1)), d = Rr * (0.22 + (5 - t.score) * 0.15);
+      var x = C + q[0] * Math.cos(ang) * d, y = C + q[1] * Math.sin(ang) * d;
+      h += '<g class="nd" data-open="' + t.id + '" tabindex="0" role="button" aria-label="' + esc(t.sym) + '"><circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="' + (5 + t.score) + '" fill="' + STAGE_VAR[s] + '" fill-opacity=".9"/>' +
+        '<text x="' + (x + 9 + t.score).toFixed(1) + '" y="' + (y + 4).toFixed(1) + '" font-size="10.5" font-weight="700" fill="var(--tx)">' + esc(t.sym) + '</text></g>';
+    });
+  });
+  h += '<circle cx="' + C + '" cy="' + C + '" r="3" fill="var(--em)"/></svg>';
+  return '<div class="card radar-wrap">' + h + '<p class="radar-note">' + esc(LANG === 'vi' ? 'Gần tâm = bằng chứng mạnh hơn. Radar 3D vẫn ở trang tín hiệu web.' : 'Closer to the centre = stronger evidence. The 3D radar stays on the web signal page.') + '</p></div>';
+}
+function renderDiscover() {
+  var el = document.getElementById('t-discover');
+  var all = TOK, c = stageCounts(all), list = filtered(), nf = activeFilterCount();
+  var vol = all.reduce(function (a, t) { return a + t.vol24; }, 0);
+  var h = '<header class="topbar"><div class="brand">' + ICON.mark + '<div><b>Robinhood Radar</b><small>' + esc(T('tagline')) + '</small></div></div>' +
+    '<button class="icon-btn" type="button" data-act="search" aria-label="' + esc(T('searchPh')) + '">' + ICON.search + '</button>' +
+    '<button class="icon-btn" type="button" data-tab="activity" aria-label="' + esc(T('activity')) + '">' + ICON.bell + '<span class="badge"></span></button></header>';
+  h += '<div class="fresh-row"><span class="fresh-dot"><i></i>' + esc(T('snapshot', { t: snapTime() })) + '</span><span class="demo">' + esc(T('demoData')) + '</span></div>';
+  if (state.loading) {
+    h += '<div class="skel" style="height:150px"></div><div style="display:flex;gap:8px;margin:18px 0"><div class="skel" style="height:38px;flex:1;border-radius:99px"></div><div class="skel" style="height:38px;flex:1;border-radius:99px"></div><div class="skel" style="height:38px;flex:1;border-radius:99px"></div></div>' +
+      '<div class="skel" style="height:300px;margin-bottom:12px"></div><div class="skel" style="height:300px"></div>';
+    el.innerHTML = h; return;
+  }
+  h += '<button type="button" class="card overview" data-act="market"><div class="t"><b>' + esc(T('chainToday')) + '</b>' + ICON.chev + '</div>' +
+    '<div class="ov-stats num"><div><small>' + esc(T('dexVol')) + '</small><b>$48.6M</b><span class="up">+18.4%</span></div>' +
+    '<div><small>' + esc(T('tracked')) + '</small><b>1,462</b><span class="mut">' + all.length + ' ' + esc(LANG === 'vi' ? 'đang nổi' : 'flagged') + '</span></div>' +
+    '<div><small>' + esc(T('newPairs')) + '</small><b>37</b><span class="dn">−12%</span></div></div>' + breadthBar(c) + '</button>';
+  h += '<div class="feed-tools"><h2>' + esc(T('feed')) + '</h2><div class="seg" role="group" aria-label="View"><button type="button" data-view="list" aria-pressed="' + (state.view === 'list') + '">' + esc(T('list')) + '</button><button type="button" data-view="radar" aria-pressed="' + (state.view === 'radar') + '">' + esc(T('radar')) + '</button></div></div>';
+  h += '<div class="chips-row" role="group" aria-label="Stage">' +
+    '<button type="button" class="chip filter" data-act="filters" aria-pressed="false">' + ICON.filter + esc(T('filters')) + (nf ? '<span class="n">' + nf + '</span>' : '') + '</button>' +
+    ['all'].concat(STAGES).map(function (s) { var n = s === 'all' ? all.length : c[s]; return '<button type="button" class="chip" data-stage="' + s + '" aria-pressed="' + (state.stage === s) + '">' + esc(T(s)) + '<small>' + n + '</small></button>'; }).join('') + '</div>';
+  h += '<div style="height:12px"></div>';
+  if (!list.length) h += '<div class="card empty"><b>' + esc(T('noMatch')) + '</b>' + esc(T('noMatchSub')) + '<div style="margin-top:14px"><button class="btn sec" type="button" data-act="reset">' + esc(T('reset')) + '</button></div></div>';
+  else if (state.view === 'radar') h += radarView(list);
+  else h += '<div class="feed">' + list.map(tokenCard).join('') + '</div>';
+  h += '<p class="para dim" style="text-align:center;margin:22px 8px 0;font-size:12.5px">' + esc(T('notRec')) + '</p>';
+  el.innerHTML = h;
+}
+
+/* ---------- page / sheet stack (Telegram BackButton follows it) ---------- */
+var stack = [];
+function syncBack() {
+  if (!inTg || !atLeast('6.1')) return;
+  try { if (stack.length) tg.BackButton.show(); else tg.BackButton.hide(); } catch (e) {}
+}
+function pushPage(render, opts) {
+  opts = opts || {};
+  var p = document.createElement('div'); p.className = 'page'; p.setAttribute('role', 'dialog'); p.setAttribute('aria-modal', 'true');
+  document.body.appendChild(p);
+  var entry = { type: 'page', el: p, render: render, opts: opts }; stack.push(entry);
+  render(p);
+  var prev = stack.length > 1 ? stack[stack.length - 2] : null;
+  void p.offsetWidth; p.classList.add('in'); if (prev && prev.type === 'page') prev.el.classList.add('under');   // reflow, then animate (works in background tabs too)
+  p.addEventListener('scroll', function () { var b = p.querySelector('.pbar'); if (b && !b.classList.contains('static')) b.classList.toggle('solid', p.scrollTop > 70); }, { passive: true });
+  hap('light'); syncBack();
+  return entry;
+}
+function openSheet(render) {
+  var scrim = document.createElement('div'); scrim.className = 'scrim';
+  var sh = document.createElement('div'); sh.className = 'sheet'; sh.setAttribute('role', 'dialog'); sh.setAttribute('aria-modal', 'true');
+  document.body.appendChild(scrim); document.body.appendChild(sh);
+  var entry = { type: 'sheet', el: sh, scrim: scrim, render: render }; stack.push(entry);
+  render(sh);
+  scrim.addEventListener('click', goBack);
+  dragToClose(sh);
+  void sh.offsetWidth; scrim.classList.add('in'); sh.classList.add('in');
+  hap('light'); syncBack();
+  return entry;
+}
+function dragToClose(sh) {
+  var y0 = null, dy = 0;
+  sh.addEventListener('touchstart', function (e) { if (sh.scrollTop > 0) return; y0 = e.touches[0].clientY; dy = 0; sh.style.transition = 'none'; }, { passive: true });
+  sh.addEventListener('touchmove', function (e) { if (y0 == null) return; dy = Math.max(0, e.touches[0].clientY - y0); if (dy > 0) sh.style.transform = 'translate3d(0,' + dy + 'px,0)'; }, { passive: true });
+  sh.addEventListener('touchend', function () { if (y0 == null) return; sh.style.transition = ''; sh.style.transform = ''; if (dy > 90) goBack(); y0 = null; });
+}
+function goBack() {
+  var e = stack.pop(); if (!e) return false;
+  if (e.type === 'page') {
+    e.el.classList.remove('in'); if (e.bar) { e.bar.classList.remove('in'); setTimeout(function () { e.bar.remove(); }, 380); }
+    var prev = stack[stack.length - 1]; if (prev && prev.type === 'page') prev.el.classList.remove('under');
+    setTimeout(function () { e.el.remove(); }, 380);
+  } else {
+    e.el.classList.remove('in'); e.scrim.classList.remove('in');
+    setTimeout(function () { e.el.remove(); e.scrim.remove(); }, 360);
+  }
+  hap('light'); syncBack(); return true;
+}
+function rerenderStack() { stack.forEach(function (e) { e.render(e.el); }); }
+function pbar(title, right, isStatic) {
+  return '<div class="pbar' + (isStatic ? ' static' : '') + '"><button class="icon-btn" type="button" data-act="back" aria-label="Back">' + ICON.back + '</button><div class="ttl">' + esc(title) + '</div>' + (right || '<span style="width:40px"></span>') + '</div>';
+}
+
+/* ---------- TOKEN DETAIL ---------- */
+function openToken(id) {
+  var t = BYID[id]; if (!t) return;
+  var st = { tf: '24h', sec: 'overview' };
+  var entry = pushPage(function (p) { renderToken(p, t, st); });
+  var bar = document.createElement('div'); bar.className = 'actionbar';
+  bar.innerHTML = '<button type="button" class="btn sec" data-copy="' + t.addr + '" aria-label="' + esc(T('copy') + ' ' + T('contract')) + '">' + ICON.copy + '</button>' +
+    '<button type="button" class="btn pri" data-act="swap" data-id="' + t.id + '">' + ICON.swap + '<span>' + esc(T('swapOn')) + '</span>' + ICON.ext + '</button>';
+  document.body.appendChild(bar); entry.bar = bar;
+  void bar.offsetWidth; bar.classList.add('in');
+  var prevRender = entry.render;
+  entry.render = function (p) { prevRender(p); bar.querySelector('.btn.pri span').textContent = T('swapOn'); };
+}
+function renderToken(p, t, st) {
+  var on = inWL(t.id), s = series(t, st.tf), chP = (s[s.length - 1] / s[0] - 1) * 100;
+  var h = pbar(t.sym + ' · ' + fp(t.price), '<button class="icon-btn" type="button" data-save="' + t.id + '" aria-pressed="' + on + '" aria-label="' + esc(T('save')) + '" style="' + (on ? 'color:var(--em)' : '') + '">' + (on ? ICON.starF : ICON.star) + '</button>');
+  h += '<div class="hero">' + avatar(t, 'lg') + '<div class="nm"><b>' + esc(t.name) + ' ' + stagePill(t.stage) + '</b><small>' + esc(t.sym) + ' · ' + esc(CHAIN.name) + ' ' + demo() + '</small></div></div>';
+  h += '<div class="price-big num" id="pxbig">' + fp(t.price) + '</div><div class="price-sub num" id="pxsub">' + chg(chP) + '<span class="mut">' + esc(st.tf.toUpperCase()) + '</span></div>';
+  h += '<div class="chart" id="chart"><svg viewBox="0 0 400 230" preserveAspectRatio="none" aria-label="Price chart (DEMO)"><defs><linearGradient id="cg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="' + (chP >= 0 ? 'var(--up)' : 'var(--dn)') + '" stop-opacity=".22"/><stop offset="1" stop-color="' + (chP >= 0 ? 'var(--up)' : 'var(--dn)') + '" stop-opacity="0"/></linearGradient></defs>' +
+    '<path id="ca" fill="url(#cg)"/><path id="cl" fill="none" stroke="' + (chP >= 0 ? 'var(--up)' : 'var(--dn)') + '" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>' +
+    '<div class="cur"></div><div class="tip num"></div>' + demo() + '</div>';
+  h += '<div class="tf" role="group" aria-label="Timeframe">' + TFS.map(function (k) { return '<button type="button" data-tf="' + k + '" aria-pressed="' + (st.tf === k) + '">' + k.toUpperCase() + '</button>'; }).join('') + '</div>';
+  h += '<div class="addr"><div class="chain"><small>' + esc(T('contract')) + ' · ' + esc(CHAIN.name) + ' · ' + CHAIN.id + ' ' + demo() + '</small><code title="' + t.addr + '">' + t.addr + '</code></div><button type="button" data-copy="' + t.addr + '">' + ICON.copy + esc(T('copy')) + '</button></div>';
+  var secs = ['overview', 'flow', 'holders', 'security', 'history'];
+  h += '<div class="stabs" role="tablist">' + secs.map(function (k) { return '<button type="button" role="tab" data-sec="' + k + '" aria-selected="' + (st.sec === k) + '">' + esc(T(k)) + '</button>'; }).join('') + '</div>';
+  h += '<div class="panel" id="panel">' + tokenPanel(t, st.sec) + '</div>';
+  h += '<div class="stamps"><b style="color:var(--tx2);font-size:12.5px">' + esc(T('stamps')) + ' ' + demo() + '</b>' +
+    '<span>' + esc(T('stPrice')) + ': ' + snapTime() + '</span><span>' + esc(T('stFlow')) + ': ' + snapTime() + '</span><span>' + esc(T('stHold')) + ': 10 Dec, 06:40 UTC</span><span>' + esc(T('stSec')) + ': 9 Dec, 22:00 UTC</span></div>';
+  p.innerHTML = h;
+  p._t = t; p._st = st;
+  drawChart(p, t, st, false);
+  bindChart(p, t, st);
+}
+function tokenPanel(t, k) {
+  var h = '';
+  if (k === 'overview') {
+    h += '<div class="blk"><div class="grid2 num">' +
+      stat(T('mcap'), usd(t.mcap)) + stat(T('liq'), usd(t.liq)) + stat(T('vol24'), usd(t.vol24)) + stat(T('holdersN'), num(t.holders)) +
+      stat(T('age'), T('days', { n: t.age })) + stat(T('volLiq'), (t.vol24 / t.liq).toFixed(1) + '×') + '</div></div>';
+    h += '<div class="blk"><h3>' + esc(T('whyDetected')) + '<small>' + esc(T('checksOf', { n: t.score })) + '</small></h3><div class="checks">' +
+      t.ev.map(function (e) {
+        var lab = { vol: 'cVol', buyers: 'cBuy', liq: 'cLiq', conc: 'cConc', trend: 'cTrend' }[e.k];
+        var txt = e.k === 'vol' ? (t.stage === 'fresh' ? R_('volF', { v: e.v, a: t.age }) : R_('vol', { v: e.v })) : R_(e.k, { v: e.v });
+        return '<div class="ck"><span class="ic ' + (e.ok ? 'ok' : 'no') + '">' + (e.ok ? ICON.check : ICON.minus) + '</span><div class="tx"><b>' + esc(R_(lab)) + '</b><small>' + esc(txt) + '</small></div></div>';
+      }).join('') + '</div></div>';
+    var rk = riskChips(t);
+    h += '<div class="blk"><h3>' + esc(T('risks')) + '</h3>' + (rk.length ? '<div class="checks">' + rk.map(function (r) { return '<div class="ck"><span class="ic warn">' + ICON.warn + '</span><div class="tx"><b>' + esc(r) + '</b></div></div>'; }).join('') + '</div>' : '<div class="note">' + ICON.info + '<span>' + esc(T('noRisk')) + '</span></div>') + '</div>';
+    h += '<div class="blk"><h3>' + esc(T('classification')) + '</h3><div class="card">' + stagePill(t.stage) + '<p class="para" style="margin:10px 0 0;color:var(--tx)">' + esc(R_('d' + { fresh: 'Fresh', wake: 'Wake', build: 'Build', hot: 'Hot' }[t.stage])) + '</p><p class="para" style="margin-top:10px">' + esc(T('notRec')) + '</p></div></div>';
+  } else if (k === 'flow') {
+    var net = t.buyVol - t.sellVol;
+    h += '<div class="blk"><div class="grid2 num">' + stat(T('buyVol'), usd(t.buyVol), '') + stat(T('sellVol'), usd(t.sellVol)) + stat(T('buyers24'), num(t.buyers)) + stat(T('sellers24'), num(t.sellers)) + '</div></div>';
+    h += '<div class="blk"><h3>' + esc(T('netFlow')) + ' ' + demo() + '<small class="num ' + (net >= 0 ? 'up' : 'dn') + '">' + usd(net) + ' 24h</small></h3><div class="card flowchart">' + flowChart(t) +
+      '<div class="legend"><span><i style="background:var(--up)"></i>' + esc(T('buyVol')) + '</span><span><i style="background:var(--dn)"></i>' + esc(T('sellVol')) + '</span><span><i style="background:var(--tx)"></i>' + esc(LANG === 'vi' ? 'Ròng' : 'Net') + '</span></div></div></div>';
+    h += '<div class="blk"><h3>' + esc(T('whales')) + '<small>' + esc(T('whalesSub')) + '</small></h3><div class="list">' + t.whales.map(function (w) {
+      return '<div class="li"><span class="ico">' + ICON.user + '</span><div class="tx"><b class="mono" style="font-size:14px">' + esc(w.w) + '</b><small>DEMO wallet</small></div><div class="rt num"><b class="' + (w.net >= 0 ? 'up' : 'dn') + '">' + (w.net >= 0 ? '+' : '') + usd(w.net) + '</b></div></div>';
+    }).join('') + '</div></div>';
+    h += '<div class="blk"><div class="stat num"><small>' + esc(T('largeShare')) + '</small><b>' + t.largeShare + '%</b></div></div>';
+  } else if (k === 'holders') {
+    var D = t.dist, cols = ['var(--dn)', 'var(--warn)', 'var(--info)', 'var(--em)'], labs = ['top1', 'top2_10', 'top11_50', 'others'];
+    h += '<div class="blk"><h3>' + esc(T('dist')) + ' ' + demo() + '<small>' + num(t.holders) + ' ' + esc(T('holdersN').toLowerCase()) + '</small></h3><div class="card"><div class="dist">' + D.map(function (v, i) { return '<i style="flex:' + v + ';background:' + cols[i] + '"></i>'; }).join('') + '</div>' +
+      D.map(function (v, i) { return '<div class="row"><span style="width:10px;height:10px;border-radius:3px;background:' + cols[i] + '"></span><div class="tx"><b>' + esc(T(labs[i])) + '</b></div><b class="num">' + v + '%</b></div>'; }).join('') + '</div></div>';
+    h += '<div class="blk"><h3>' + esc(T('participation')) + '</h3><div class="grid2 num">' + stat(T('newW'), num(t.newW)) + stat(T('retW'), num(t.retW)) + stat(T('uniq'), num(t.uniq7)) + stat(T('holdersN'), num(t.holders)) + '</div></div>';
+  } else if (k === 'security') {
+    var S = t.sec, rows = [['verified', S.verified], ['mintOff', S.mint], ['owner', S.owner], ['lpLock', S.lp], ['honeypot', S.honeypot], ['tax', S.tax, S.taxV]];
+    h += '<div class="blk"><h3>' + esc(T('security')) + ' ' + demo() + '</h3><div class="checks">' + rows.map(function (r) {
+      var cls = { pass: 'ok', warn: 'warn', fail: 'bad' }[r[1]] || 'no', ic = { pass: ICON.check, warn: ICON.warn, fail: ICON.x }[r[1]] || ICON.q;
+      return '<div class="ck"><span class="ic ' + cls + '">' + ic + '</span><div class="tx"><b>' + esc(T(r[0])) + '</b>' + (r[2] ? '<small>' + esc(r[2]) + '</small>' : '') + '</div><span class="v ' + (r[1] === 'fail' ? 'dn' : r[1] === 'warn' ? '' : 'mut') + '">' + esc(T(r[1])) + '</span></div>';
+    }).join('') + '</div><div class="note" style="margin-top:12px">' + ICON.shield + '<span>' + esc(T('secNote')) + '</span></div></div>';
+  } else {
+    h += '<div class="blk"><h3>' + esc(T('stageHist')) + ' ' + demo() + '</h3><div class="card"><div class="timeline">' + t.hist.slice().reverse().map(function (e) {
+      return '<div class="tl" style="color:' + STAGE_VAR[e.st] + '"><b>' + esc(T(e.st)) + '</b><small class="num">' + esc(agoMin(e.min)) + ' · ' + fp(e.price) + '</small></div>';
+    }).join('') + '</div></div></div>';
+    h += '<div class="blk"><h3>' + esc(T('outcomes')) + '</h3><div class="note warn">' + ICON.info + '<span>' + esc(T('outcomesNote')) + '</span></div></div>';
+  }
+  return h;
+}
+function stat(l, v, sub) { return '<div class="stat"><small>' + esc(l) + '</small><b>' + v + '</b>' + (sub ? '<span>' + sub + '</span>' : '') + '</div>'; }
+function flowChart(t) {
+  var W = 340, H = 150, n = t.flow14.length, mx = 0; t.flow14.forEach(function (d) { mx = Math.max(mx, d[0], d[1]); });
+  var bw = W / n, mid = H / 2, s = '<svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" aria-hidden="true"><line x1="0" x2="' + W + '" y1="' + mid + '" y2="' + mid + '" stroke="var(--line2)"/>';
+  var pts = [];
+  t.flow14.forEach(function (d, i) {
+    var x = i * bw + bw * 0.18, w = bw * 0.64, hb = d[0] / mx * (mid - 6), hs = d[1] / mx * (mid - 6);
+    s += '<rect x="' + x.toFixed(1) + '" y="' + (mid - hb).toFixed(1) + '" width="' + w.toFixed(1) + '" height="' + hb.toFixed(1) + '" rx="2" fill="var(--up)" opacity=".75"/>';
+    s += '<rect x="' + x.toFixed(1) + '" y="' + mid + '" width="' + w.toFixed(1) + '" height="' + hs.toFixed(1) + '" rx="2" fill="var(--dn)" opacity=".75"/>';
+    pts.push((i * bw + bw / 2).toFixed(1) + ',' + (mid - (d[0] - d[1]) / mx * (mid - 6)).toFixed(1));
+  });
+  return s + '<polyline points="' + pts.join(' ') + '" fill="none" stroke="var(--tx)" stroke-width="1.6" stroke-linejoin="round"/></svg>';
+}
+/* chart drawing with animated transitions between timeframes (rAF interpolation, iOS-safe) */
+function chartPts(arr) {
+  var W = 400, H = 230, top = 16, bot = 30, mn = Math.min.apply(null, arr), mx = Math.max.apply(null, arr), r = mx - mn || mx * 0.01 || 1;
+  return arr.map(function (v, i) { return [i / (arr.length - 1) * W, top + (1 - (v - mn) / r) * (H - top - bot)]; });
+}
+function pathOf(P) { return P.map(function (q, i) { return (i ? 'L' : 'M') + q[0].toFixed(1) + ' ' + q[1].toFixed(1); }).join(''); }
+function drawChart(p, t, st, animate) {
+  var to = chartPts(series(t, st.tf)), line = p.querySelector('#cl'), area = p.querySelector('#ca'); if (!line) return;
+  var set = function (P) { var d = pathOf(P); line.setAttribute('d', d); area.setAttribute('d', d + 'L400 230L0 230Z'); };
+  var from = p._pts;
+  if (!animate || !from || matchMedia('(prefers-reduced-motion: reduce)').matches) { set(to); p._pts = to; return; }
+  var t0 = performance.now(), D = 420, ease = function (x) { return 1 - Math.pow(1 - x, 3); };
+  cancelAnimationFrame(p._raf);
+  (function step(now) {
+    var k = ease(Math.min(1, (now - t0) / D));
+    set(to.map(function (q, i) { return [q[0], from[i][1] + (q[1] - from[i][1]) * k]; }));
+    if (k < 1) p._raf = requestAnimationFrame(step); else p._pts = to;
+  })(t0);
+}
+function bindChart(p, t, st) {
+  var box = p.querySelector('#chart'); if (!box) return;
+  var cur = box.querySelector('.cur'), tip = box.querySelector('.tip'), big = p.querySelector('#pxbig'), sub = p.querySelector('#pxsub'), last = -1;
+  function at(x) {
+    var r = box.getBoundingClientRect(), s = series(t, st.tf), i = Math.max(0, Math.min(s.length - 1, Math.round((x - r.left) / r.width * (s.length - 1))));
+    if (i === last) return; last = i; hap('sel');
+    var px = (i / (s.length - 1)) * r.width; cur.style.left = px + 'px'; tip.style.left = Math.max(40, Math.min(r.width - 40, px)) + 'px';
+    var span = { '1h': 60, '24h': 1440, '7d': 10080, '30d': 43200 }[st.tf], mAgo = Math.round((s.length - 1 - i) / (s.length - 1) * span);
+    tip.textContent = mAgo ? agoMin(mAgo) : T('justNow');
+    big.textContent = fp(s[i]); sub.innerHTML = chg((s[i] / s[0] - 1) * 100) + '<span class="mut">' + esc(st.tf.toUpperCase()) + '</span>';
+  }
+  function end() { box.classList.remove('scrub'); last = -1; var s = series(t, st.tf); big.textContent = fp(t.price); sub.innerHTML = chg((s[s.length - 1] / s[0] - 1) * 100) + '<span class="mut">' + esc(st.tf.toUpperCase()) + '</span>'; }
+  box.addEventListener('pointerdown', function (e) { box.classList.add('scrub'); at(e.clientX); box.setPointerCapture && box.setPointerCapture(e.pointerId); });
+  box.addEventListener('pointermove', function (e) { if (box.classList.contains('scrub') || e.pointerType === 'mouse') { box.classList.add('scrub'); at(e.clientX); } });
+  box.addEventListener('pointerup', end); box.addEventListener('pointercancel', end); box.addEventListener('pointerleave', end);
+}
+
+/* ---------- SWAP (level 1, external) ---------- */
+function openSwap(id) {
+  var t = BYID[id];
+  openSheet(function (sh) {
+    sh.innerHTML = '<div class="grab"></div><h2>' + esc(T('swapTitle')) + '</h2><p class="sub">' + esc(T('swapSub')) + '</p>' +
+      '<div class="addr" style="margin:0 0 16px">' + avatar(t, 'sm') + '<div class="chain"><small>' + esc(t.sym) + ' · ' + esc(CHAIN.name) + ' · ' + CHAIN.id + ' ' + demo() + '</small><code>' + t.addr + '</code></div><button type="button" data-copy="' + t.addr + '">' + ICON.copy + esc(T('copy')) + '</button></div>' +
+      '<ol class="steps"><li>' + esc(T('swapS1')) + '</li><li>' + esc(T('swapS2')) + '</li><li>' + esc(T('swapS3', { c: CHAIN.name, id: CHAIN.id })) + '</li><li>' + esc(T('swapS4')) + '</li></ol>' +
+      '<div class="note info" style="margin-bottom:10px">' + ICON.info + '<span>' + esc(T('swapWhy')) + '</span></div>' +
+      '<div class="note" style="margin-bottom:10px">' + ICON.shield + '<span>' + esc(T('swapNever')) + '</span></div>' +
+      '<div class="note warn" style="margin-bottom:16px">' + ICON.warn + '<span>' + esc(T('swapDemo')) + '</span></div>' +
+      '<div class="sheet-actions"><button type="button" class="btn sec block" data-copy="' + t.addr + '">' + ICON.copy + esc(T('copy') + ' ' + T('contract')) + '</button>' +
+      '<button type="button" class="btn pri block" data-ext="' + DEX_URL + '">' + esc(T('openUni')) + ICON.ext + '</button>' +
+      '<p class="dim" style="font-size:12px;text-align:center;margin:2px 0 0">app.uniswap.org</p></div>';
+  });
+}
+
+/* ---------- FILTERS sheet (edits a working copy; applies only on "Show") ---------- */
+function openFilters() { var f = JSON.parse(JSON.stringify(state.filters)); openSheet(function (sh) { openFiltersRender(sh, f); }); }
+
+/* ---------- SEARCH ---------- */
+function openSearch() {
+  pushPage(function (p) {
+    var q = p._q || '';
+    p.innerHTML = '<div class="pbar static" style="gap:10px"><button class="icon-btn" type="button" data-act="back" aria-label="Back">' + ICON.back + '</button><label class="search-bar">' + ICON.search +
+      '<input id="sq" type="search" inputmode="search" autocomplete="off" placeholder="' + esc(T('searchPh')) + '" value="' + esc(q) + '" aria-label="' + esc(T('searchPh')) + '"></label></div><div id="sres"></div>';
+    var inp = p.querySelector('#sq'), res = p.querySelector('#sres');
+    var draw = function () {
+      var v = inp.value.trim().toLowerCase(); p._q = inp.value;
+      var hits = v ? TOK.filter(function (t) { return t.sym.toLowerCase().indexOf(v) >= 0 || t.name.toLowerCase().indexOf(v) >= 0 || t.addr.toLowerCase().indexOf(v) >= 0; }) : state.recent.map(function (id) { return BYID[id]; }).filter(Boolean);
+      if (!v && !hits.length) hits = TOK.slice(0, 5);
+      res.innerHTML = (v ? '' : '<div class="grp-l">' + esc(state.recent.length ? T('recent') : T('feed')) + '</div>') +
+        (hits.length ? '<div class="list" style="margin-top:' + (v ? 14 : 0) + 'px">' + hits.map(listRow).join('') + '</div>' : '<div class="empty">' + esc(T('noResults', { q: inp.value })) + '</div>');
+    };
+    inp.addEventListener('input', draw); draw();
+    setTimeout(function () { inp.focus(); }, 380);
+  });
+}
+function listRow(t, opts) {
+  opts = opts || {};
+  var note = state.notes[t.id];
+  return '<div class="li" role="button" tabindex="0" data-open="' + t.id + '">' + avatar(t) + '<div class="tx"><b>' + esc(t.sym) + ' ' + stagePill(t.stage) + '</b><small>' + esc(opts.note && note ? '“' + note + '”' : t.name) + '</small></div>' +
+    '<div class="rt num"><b>' + fp(t.price) + '</b>' + chg(t.ch24) + '</div>' + (opts.edit ? '<button type="button" class="nb" data-note="' + t.id + '" aria-label="' + esc(T('note')) + '">' + ICON.note + '</button><button type="button" class="rm" data-save="' + t.id + '" aria-label="Remove">' + ICON.trash + '</button>' : '') + '</div>';
+}
+
+/* ---------- WATCHLIST ---------- */
+function renderWatchlist() {
+  var el = document.getElementById('t-watchlist');
+  var items = state.wl.map(function (x) { return BYID[x.id]; }).filter(Boolean);
+  if (state.wlSort === 'chg') items.sort(function (a, b) { return b.ch24 - a.ch24; });
+  if (state.wlSort === 'stage') items.sort(function (a, b) { return STAGES.indexOf(a.stage) - STAGES.indexOf(b.stage); });
+  var h = '<header class="topbar"><h1>' + esc(T('watchlist')) + '</h1>' + (items.length ? '<button type="button" class="link" data-act="wledit" style="padding:8px">' + esc(T(state.wlEdit ? 'done' : 'edit')) + '</button>' : '') + '</header>';
+  h += '<div class="note info" style="margin:0 0 14px">' + ICON.info + '<span>' + esc(T('wlLocal')) + '</span></div>';
+  if (!items.length) {
+    h += '<div class="card empty">' + '<div style="width:56px;height:56px;margin:0 auto 12px;border-radius:50%;background:var(--em-soft);color:var(--em);display:grid;place-items:center">' + ICON.star.replace('<svg', '<svg width="26" height="26"') + '</div><b>' + esc(T('wlEmpty')) + '</b>' + esc(T('wlEmptySub')) +
+      '<div style="margin-top:16px"><button type="button" class="btn pri" data-tab="discover">' + esc(T('goDiscover')) + '</button></div></div>';
+  } else {
+    h += '<div class="chips-row" style="margin-bottom:12px">' + ['added', 'chg', 'stage'].map(function (k) { return '<button type="button" class="chip" data-wls="' + k + '" aria-pressed="' + (state.wlSort === k) + '">' + esc(T({ added: 'sortAdded', chg: 'sortChg', stage: 'sortStage' }[k])) + '</button>'; }).join('') + '</div>';
+    h += '<div class="list">' + items.map(function (t) { return listRow(t, { note: true, edit: state.wlEdit }); }).join('') + '</div>';
+    h += '<p class="dim" style="font-size:12.5px;margin:12px 4px 0">' + esc(LANG === 'vi' ? 'Giá trong danh sách là DEMO.' : 'Prices in this list are DEMO.') + '</p>';
+  }
+  el.innerHTML = h;
+}
+function openNote(id) {
+  var t = BYID[id];
+  openSheet(function (sh) {
+    sh.innerHTML = '<div class="grab"></div><h2>' + esc(T('note')) + ' · ' + esc(t.sym) + '</h2><p class="sub">' + esc(T('wlSub')) + '</p>' +
+      '<textarea class="notein" id="notein" maxlength="2000" placeholder="' + esc(T('notePh', { s: t.sym })) + '">' + esc(state.notes[id] || '') + '</textarea>' +
+      '<div class="sheet-actions" style="margin-top:14px"><button type="button" class="btn pri block" data-act="notesave" data-id="' + id + '">' + esc(T('done')) + '</button></div>';
+  });
+}
+
+/* ---------- ACTIVITY ---------- */
+var EVENTS = (function () {
+  var ev = [];
+  TOK.forEach(function (t) {
+    ev.push({ type: 'det', id: t.id, min: t.detMin, st: t.stage });
+    if (t.hist.length > 1) for (var i = 1; i < t.hist.length; i++) ev.push({ type: 'stg', id: t.id, min: t.hist[i].min + 5, a: t.hist[i - 1].st, b: t.hist[i].st });
+  });
+  ev.push({ type: 'mkt', min: 95, en: 'Chain DEX volume is 42% above its 7-day average', vi: 'Volume DEX của chain cao hơn 42% so với trung bình 7 ngày' });
+  ev.push({ type: 'mkt', min: 610, en: 'BTC fell 3.1% in 6 hours; small caps usually follow', vi: 'BTC giảm 3,1% trong 6 giờ; coin nhỏ thường đi theo' });
+  ev.push({ type: 'mkt', min: 1900, en: '37 new pairs launched yesterday, down 12% from the week before', vi: 'Hôm qua có 37 cặp mới, ít hơn 12% so với tuần trước' });
+  ev.push({ type: 'mkt', min: 4300, en: 'Discovery breadth widened: 4 tokens entered Building momentum this week', vi: 'Độ rộng khám phá tăng: 4 token vào giai đoạn Tạo đà trong tuần' });
+  return ev.sort(function (a, b) { return a.min - b.min; });
+})();
+function renderActivity() {
+  var el = document.getElementById('t-activity');
+  var h = '<header class="topbar"><h1>' + esc(T('activity')) + '</h1><span class="demo">DEMO</span></header>';
+  h += '<div class="note" style="margin:0 0 14px">' + ICON.info + '<span>' + esc(T('actNote')) + '</span></div>';
+  h += '<div class="chips-row" style="margin-bottom:4px">' + ['all', 'det', 'stg', 'mkt'].map(function (k) { return '<button type="button" class="chip" data-actf="' + k + '" aria-pressed="' + (state.act === k) + '">' + esc(T({ all: 'aAll', det: 'aDet', stg: 'aStg', mkt: 'aMkt' }[k])) + '</button>'; }).join('') + '</div>';
+  var list = EVENTS.filter(function (e) { return state.act === 'all' || e.type === state.act; });
+  var groups = [['today', function (m) { return m < 600; }], ['yesterday', function (m) { return m >= 600 && m < 2040; }], ['earlier', function (m) { return m >= 2040; }]];
+  groups.forEach(function (g) {
+    var rows = list.filter(function (e) { return g[1](e.min); }); if (!rows.length) return;
+    h += '<div class="grp-l">' + esc(T(g[0])) + '</div><div class="list">' + rows.map(evRow).join('') + '</div>';
+  });
+  h += '<div class="grp-l">' + esc(T('notif')) + '</div><div class="list"><div class="li" role="button" tabindex="0" data-act="notif"><span class="ico">' + ICON.bell + '</span><div class="tx"><b>' + esc(T('notif')) + '</b><small>' + esc(T('notifSub')) + '</small></div><span class="soon">' + esc(T('planned')) + '</span>' + ICON.chev.replace('<svg', '<svg class="chev"') + '</div></div>';
+  el.innerHTML = h;
+}
+function evRow(e) {
+  var t = e.id ? BYID[e.id] : null, ic = e.type === 'det' ? ICON.spark2 : e.type === 'stg' ? ICON.layers : ICON.pulse;
+  var txt = e.type === 'det' ? T('evDet', { s: t.sym, st: T(e.st) }) : e.type === 'stg' ? T('evStg', { s: t.sym, a: T(e.a), b: T(e.b) }) : e[LANG] || e.en;
+  return '<div class="li ev"' + (t ? ' role="button" tabindex="0" data-open="' + t.id + '"' : '') + '><span class="ico ' + e.type + '">' + ic + '</span><div class="tx"><b style="font-size:14.5px;font-weight:620;white-space:normal">' + esc(txt) + '</b><small>' + esc(agoMin(e.min)) + '</small></div>' + (t ? ICON.chev.replace('<svg', '<svg class="chev"') : '') + '</div>';
+}
+function openNotif() {
+  openSheet(function (sh) {
+    var row = function (k) { return '<div class="toggle"><div class="tx"><b>' + esc(T(k)) + '</b><small>' + esc(T('notifSub')) + '</small></div><button type="button" class="sw" role="switch" aria-checked="false" disabled aria-label="' + esc(T(k)) + '"></button></div>'; };
+    sh.innerHTML = '<div class="grab"></div><h2>' + esc(T('notif')) + ' <span class="soon">' + esc(T('planned')) + '</span></h2><p class="sub">' + esc(T('actNote')) + '</p>' + row('nNew') + row('nStage') + row('nMkt') +
+      '<div class="note" style="margin-top:10px">' + ICON.info + '<span>' + esc(LANG === 'vi' ? 'Cảnh báo cá nhân cần tài khoản và máy chủ gửi tin. Hiện bot chỉ gửi thay đổi tín hiệu chung cho một kênh.' : 'Personal alerts need accounts and a server that sends them. Today the bot only posts shared signal changes to one chat.') + '</span></div>';
+  });
+}
+
+/* ---------- PROFILE ---------- */
+function renderProfile() {
+  var el = document.getElementById('t-profile');
+  var segBtns = function (key, vals) { return '<div class="seg">' + vals.map(function (v) { return '<button type="button" data-pref="' + key + '" data-v="' + v[0] + '" aria-pressed="' + ((key === 'lang' ? LANG : prefs[key]) === v[0]) + '">' + esc(v[1]) + '</button>'; }).join('') + '</div>'; };
+  var item = function (icon, title, sub, act, extra) { return '<div class="li" role="button" tabindex="0" data-act="' + act + '"><span class="ico">' + icon + '</span><div class="tx"><b>' + esc(title) + '</b>' + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</div>' + (extra || '') + ICON.chev.replace('<svg', '<svg class="chev"') + '</div>'; };
+  var fsOK = inTg && atLeast('8.0');
+  var h = '<header class="topbar"><h1>' + esc(T('profile')) + '</h1></header>';
+  h += '<div class="card me"><span class="av lg">' + ICON.user + '</span><div><b>' + esc(T('guest')) + '</b><div class="mut" style="font-size:13px">' + esc(T('notSigned')) + '</div></div></div>';
+  h += '<div class="grp-l">' + esc(T('prefsH')) + '</div><div class="list">' +
+    '<div class="li"><span class="ico">' + ICON.globe + '</span><div class="tx"><b>' + esc(T('language')) + '</b></div>' + segBtns('lang', [['en', 'EN'], ['vi', 'VI']]) + '</div>' +
+    '<div class="li"><span class="ico">' + ICON.sun + '</span><div class="tx"><b>' + esc(T('appearance')) + '</b></div>' + segBtns('theme', [['system', T('system')], ['dark', T('dark')], ['light', T('light')]]) + '</div>' +
+    '<div class="li"><span class="ico">' + ICON.expand + '</span><div class="tx"><b>' + esc(T('fullscreen')) + '</b><small>' + esc(T('fullscreenSub')) + '</small></div><button type="button" class="sw" role="switch" data-act="fullscreen" aria-checked="' + !!(tg && tg.isFullscreen) + '"' + (fsOK ? '' : ' disabled') + ' aria-label="' + esc(T('fullscreen')) + '"></button></div>' +
+    '<div class="li"><span class="ico">' + ICON.pulse + '</span><div class="tx"><b>' + esc(T('hapticsL')) + '</b><small>Telegram</small></div><button type="button" class="sw" role="switch" data-act="haptics" aria-checked="' + prefs.haptics + '" aria-label="' + esc(T('hapticsL')) + '"></button></div></div>';
+  h += '<div class="grp-l">' + esc(T('dataH')) + '</div><div class="list">' + item(ICON.book, T('method'), '', 'method') + item(ICON.clock, T('freshness'), T('snapshot', { t: snapTime() }) + ' · DEMO', 'market') + item(ICON.warn, T('risk'), '', 'risk') + '</div>';
+  h += '<div class="grp-l">' + esc(T('supportH')) + '</div><div class="list">' + item(ICON.q, T('help'), '', 'help') + item(ICON.chat, T('contact'), LANG === 'vi' ? 'Ý tưởng · chưa có kênh' : 'Concept · no channel yet', 'contact', '<span class="soon">' + esc(T('planned')) + '</span>') + '</div>';
+  h += '<div class="grp-l">' + esc(T('accountH')) + '</div><div class="list">' + item(ICON.user, T('signIn'), 'Telegram · email', 'signin', '<span class="soon">' + esc(T('planned')) + '</span>') + item(ICON.crown, T('pro'), T('proSub'), 'pro', '<span class="soon">' + esc(T('planned')) + '</span>') + '</div>';
+  h += '<p class="dim" style="text-align:center;font-size:12px;margin:26px 0 0">Robinhood Radar · ' + VERSION + '<br>' + esc(T('protoFoot')) + '</p>';
+  el.innerHTML = h;
+}
+
+/* ---------- INFO PAGES ---------- */
+function openMarket() {
+  pushPage(function (p) {
+    var c = stageCounts(TOK), R = rng(9), vol = [], nt = [];
+    for (var i = 0; i < 30; i++) vol.push(30 + R() * 20 + i * 0.6); for (var j = 0; j < 14; j++) nt.push(Math.round(25 + R() * 25));
+    var bars = function (arr, col) { var mx = Math.max.apply(null, arr); return '<svg viewBox="0 0 ' + arr.length * 10 + ' 100" preserveAspectRatio="none" style="width:100%;height:110px;display:block" aria-hidden="true">' + arr.map(function (v, i) { var hh = v / mx * 92; return '<rect x="' + (i * 10 + 1.5) + '" y="' + (100 - hh) + '" width="7" height="' + hh + '" rx="2" fill="' + col + '" opacity="' + (i === arr.length - 1 ? 1 : .55) + '"/>'; }).join('') + '</svg>'; };
+    var h = pbar(T('mi'), '', true) + '<h1 style="font-size:28px;margin:8px 2px 4px;letter-spacing:-.02em">' + esc(T('mi')) + '</h1><div class="fresh-row"><span class="fresh-dot"><i></i>' + esc(T('snapshot', { t: snapTime() })) + '</span><span class="demo">' + esc(T('demoData')) + '</span></div>';
+    h += '<div class="blk"><h3>' + esc(T('breadth')) + '<small>' + esc(T('breadthSub')) + '</small></h3><div class="card">' + breadthBar(c) + '</div></div>';
+    h += '<div class="blk"><h3>' + esc(T('chainVol')) + '<small class="num">$48.6M</small></h3><div class="card">' + bars(vol, 'var(--em)') + '</div></div>';
+    h += '<div class="blk"><h3>' + esc(T('newTok')) + '<small class="num">37</small></h3><div class="card">' + bars(nt, 'var(--info)') + '</div></div>';
+    h += '<div class="blk"><h3>' + esc(T('btcCtx')) + '<small>' + esc(T('btcSub')) + '</small></h3><div class="grid2 num">' + stat('BTC', '$47,333', '<span class="dn">−0.21%</span>') + stat(LANG === 'vi' ? 'Chế độ' : 'Regime', LANG === 'vi' ? 'Thận trọng' : 'Cautious') + '</div></div>';
+    h += '<div class="blk"><h3>' + esc(T('leaders')) + '</h3><div class="list">' + STAGES.map(function (s) { var t = filtered({ liq: 0, top: 0, hold: 0, age: 0, hideRisk: false, sort: 'evi' }, s)[0]; return t ? listRow(t) : ''; }).join('') + '</div></div>';
+    p.innerHTML = h;
+  });
+}
+function openMethod() {
+  pushPage(function (p) {
+    var st = function (s) { return '<div class="ck"><span class="pill ' + STAGE_CLS[s] + '" style="flex:none"><i></i>' + esc(T(s)) + '</span><div class="tx"><small style="color:var(--tx)">' + esc(R_('d' + { fresh: 'Fresh', wake: 'Wake', build: 'Build', hot: 'Hot' }[s])) + '</small></div></div>'; };
+    var vi = LANG === 'vi';
+    p.innerHTML = pbar(T('mTitle'), '', true) + '<div class="prose"><h1 style="font-size:28px;margin:8px 2px 14px;letter-spacing:-.02em">' + esc(T('mTitle')) + '</h1>' +
+      '<div class="note warn" style="margin-bottom:16px">' + ICON.info + '<span>' + esc(vi ? 'Định nghĩa dưới đây là đề xuất cho nguyên mẫu. Ngưỡng thật cần được chốt trước khi dùng dữ liệu thật.' : 'These definitions are a proposal for the prototype. Production thresholds must be agreed before real data is used.') + '</span></div>' +
+      '<h3>' + esc(vi ? 'Bốn giai đoạn khám phá' : 'Four discovery stages') + '</h3><div class="checks">' + STAGES.map(st).join('') + '</div>' +
+      '<h3>' + esc(vi ? 'Năm kiểm tra bằng chứng' : 'Five evidence checks') + '</h3><p>' + esc(vi ? 'Volume so với bình thường, ví mua so với ví bán, độ sâu thanh khoản, độ tập trung holder và hướng giá. Mỗi kiểm tra đạt cộng một vạch; 4–5 là mạnh, 3 là vừa, dưới 3 là yếu.' : 'Volume against normal, buyers against sellers, liquidity depth, holder concentration and price direction. Each check that passes adds a bar: 4–5 is strong, 3 moderate, under 3 weak.') + '</p>' +
+      '<h3>' + esc(vi ? 'Nguồn và độ mới' : 'Sources and freshness') + '</h3><p>' + esc(vi ? 'Nguyên mẫu chỉ dùng dữ liệu DEMO tạo sẵn. Bản thật sẽ ghi thời điểm cho từng khối dữ liệu (giá, dòng tiền, holder, bảo mật) và cảnh báo khi dữ liệu cũ.' : 'The prototype uses generated DEMO data only. The production version will timestamp each data block (price, flow, holders, security) and warn when data is stale.') + '</p>' +
+      '<h3>' + esc(vi ? 'Không phải khuyến nghị' : 'Not a recommendation') + '</h3><p>' + esc(T('notRec')) + '</p></div>';
+  });
+}
+function openRisk() {
+  pushPage(function (p) {
+    var vi = LANG === 'vi';
+    var P = vi ? ['Robinhood Radar cung cấp thông tin và phân loại dựa trên dữ liệu thị trường. Đây không phải lời khuyên đầu tư, tài chính hay thuế.', 'Token trên Robinhood Chain có thể biến động 10–40% mỗi ngày và có thể mất toàn bộ giá trị. Thanh khoản mỏng có thể khiến bạn không bán được.', 'Kiểm tra bảo mật là tự động và không đầy đủ. Token có thể có rủi ro mà kiểm tra không phát hiện.', 'Swap diễn ra trên sàn bên ngoài (Uniswap). Radar không giữ tiền, không thực hiện lệnh và không chịu trách nhiệm cho giao dịch của bạn.', 'Robinhood Radar không liên kết, không được tài trợ hay xác nhận bởi Robinhood Markets, Inc.', 'Văn bản này là bản nháp cho nguyên mẫu và cần luật sư xem trước khi phát hành.']
+      : ['Robinhood Radar provides information and classifications based on market data. It is not investment, financial or tax advice.', 'Tokens on Robinhood Chain can move 10–40% in a day and can lose all of their value. Thin liquidity can make a token impossible to sell.', 'Security checks are automated and incomplete. A token can carry risks the checks do not detect.', 'Swaps happen on an external exchange (Uniswap). Radar holds no funds, executes no orders and is not responsible for your trades.', 'Robinhood Radar is not affiliated with, sponsored or endorsed by Robinhood Markets, Inc.', 'This text is a draft for the prototype and needs legal review before release.'];
+    p.innerHTML = pbar(T('riskTitle'), '', true) + '<div class="prose"><h1 style="font-size:28px;margin:8px 2px 14px;letter-spacing:-.02em">' + esc(T('riskTitle')) + '</h1>' + P.map(function (x) { return '<p>' + esc(x) + '</p>'; }).join('') + '</div>';
+  });
+}
+function openHelp() {
+  pushPage(function (p) {
+    var vi = LANG === 'vi';
+    var Q = vi ? [['Radar là gì?', 'Công cụ khám phá on-chain cho Robinhood Chain: tìm token sớm, giải thích vì sao chúng nổi lên và rủi ro đi kèm.'], ['Bốn giai đoạn nghĩa là gì?', 'Mới, Đang thức dậy, Đang tạo đà, Quá nóng mô tả dữ liệu hiện tại của token. Xem Dữ liệu & phương pháp.'], ['Đây có phải lời khuyên mua bán?', 'Không. Phân loại không phải khuyến nghị.'], ['Swap hoạt động thế nào?', 'Radar mở Uniswap và cho bạn sao chép contract. Giao dịch diễn ra trên Uniswap.'], ['Danh sách của tôi lưu ở đâu?', 'Chỉ trên máy này. Tài khoản đồng bộ đang lên kế hoạch.']]
+      : [['What is Radar?', 'An on-chain discovery tool for Robinhood Chain: it finds tokens early and explains why they stand out and what the risks are.'], ['What do the four stages mean?', 'Fresh, Waking up, Building momentum and Overheated describe what a token\'s data shows now. See Data & methodology.'], ['Is this advice to buy or sell?', 'No. A classification is not a recommendation.'], ['How does Swap work?', 'Radar opens Uniswap and lets you copy the contract. The trade happens on Uniswap.'], ['Where is my watchlist stored?', 'Only on this device. Accounts with sync are planned.']];
+    p.innerHTML = pbar(T('helpTitle'), '', true) + '<h1 style="font-size:28px;margin:8px 2px 14px;letter-spacing:-.02em">' + esc(T('helpTitle')) + '</h1><div class="card faq">' + Q.map(function (q) { return '<details><summary>' + esc(q[0]) + '</summary><p>' + esc(q[1]) + '</p></details>'; }).join('') + '</div>';
+  });
+}
+function openPro() {
+  pushPage(function (p) {
+    var rows = [1, 2, 3, 4, 5, 6].map(function (i) { return '<div>' + esc(T('pf' + i)) + '</div><div class="mut">' + esc(T('pv' + i + 'f')) + '</div><div style="color:var(--em);font-weight:650">' + esc(T('pv' + i + 'p')) + '</div>'; }).join('');
+    p.innerHTML = pbar(T('proTitle'), '', true) + '<h1 style="font-size:28px;margin:8px 2px 6px;letter-spacing:-.02em;display:flex;align-items:center;gap:10px">' + esc(T('proTitle')) + ' <span class="soon">' + esc(T('planned')) + '</span></h1>' +
+      '<div class="note warn" style="margin:12px 0 16px">' + ICON.info + '<span>' + esc(T('proConcept')) + '</span></div>' +
+      '<div class="card"><div class="plan"><div>' + esc(T('feat')) + '</div><div>' + esc(T('free')) + '</div><div>Pro</div>' + rows + '</div></div>' +
+      '<div style="margin-top:18px"><button type="button" class="btn pri block" disabled>' + esc(LANG === 'vi' ? 'Chưa có' : 'Not available yet') + '</button></div>';
+  });
+}
+
+/* ---------- toast & copy ---------- */
+var toastTimer;
+function toast(msg) { var t = document.getElementById('toast'); t.textContent = msg; t.classList.add('in'); clearTimeout(toastTimer); toastTimer = setTimeout(function () { t.classList.remove('in'); }, 1900); }
+function copyText(v) {
+  var ok = function () { toast(T('copiedDemo')); hap('ok'); };
+  if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(v).then(ok, fallback); else fallback();
+  function fallback() { var ta = document.createElement('textarea'); ta.value = v; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); ok(); } catch (e) { toast(v); } ta.remove(); }
+}
+
+/* ---------- theme ---------- */
+function applyTheme() {
+  var mode = prefs.theme === 'system' ? (inTg && tg.colorScheme ? tg.colorScheme : (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark')) : prefs.theme;
+  document.documentElement.setAttribute('data-theme', mode);
+  var bg = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim();
+  document.querySelector('meta[name="theme-color"]').setAttribute('content', bg);
+  if (inTg) { try { if (atLeast('6.1')) { tg.setHeaderColor(bg); tg.setBackgroundColor(bg); } if (atLeast('7.10')) tg.setBottomBarColor(bg); } catch (e) {} }
+}
+function savePrefs() { store.set('prefs', prefs); }
+
+/* ---------- events ---------- */
+document.addEventListener('click', function (ev) {
+  var el = ev.target.closest('[data-act],[data-tab],[data-open],[data-save],[data-stage],[data-view],[data-copy],[data-ext],[data-tf],[data-sec],[data-f],[data-pref],[data-wls],[data-actf],[data-note]');
+  if (!el) return;
+  if (el.hasAttribute('data-save')) { ev.stopPropagation(); return toggleWL(el.getAttribute('data-save')); }
+  if (el.hasAttribute('data-note')) { ev.stopPropagation(); return openNote(el.getAttribute('data-note')); }
+  if (el.hasAttribute('data-copy')) return copyText(el.getAttribute('data-copy'));
+  if (el.hasAttribute('data-ext')) { hap('medium'); return openExternal(el.getAttribute('data-ext')); }
+  if (el.hasAttribute('data-tab') && !el.closest('.page')) { if (stack.length) while (stack.length) goBack(); return setTab(el.getAttribute('data-tab')); }
+  if (el.hasAttribute('data-open')) {
+    var id = el.getAttribute('data-open');
+    state.recent = [id].concat(state.recent.filter(function (x) { return x !== id; })).slice(0, 6); store.set('recent', state.recent);
+    return openToken(id);
+  }
+  if (el.hasAttribute('data-stage')) { state.stage = el.getAttribute('data-stage'); hap('sel'); return renderDiscover(); }
+  if (el.hasAttribute('data-view')) { state.view = el.getAttribute('data-view'); store.set('view', state.view); hap('sel'); return renderDiscover(); }
+  if (el.hasAttribute('data-wls')) { state.wlSort = el.getAttribute('data-wls'); hap('sel'); return renderWatchlist(); }
+  if (el.hasAttribute('data-actf')) { state.act = el.getAttribute('data-actf'); hap('sel'); return renderActivity(); }
+  if (el.hasAttribute('data-tf')) {
+    var p = el.closest('.page'); if (!p || !p._st) return;
+    p._st.tf = el.getAttribute('data-tf'); hap('sel');
+    p.querySelectorAll('[data-tf]').forEach(function (b) { b.setAttribute('aria-pressed', String(b === el)); });
+    var s = series(p._t, p._st.tf), c = (s[s.length - 1] / s[0] - 1) * 100;
+    p.querySelector('#pxsub').innerHTML = chg(c) + '<span class="mut">' + esc(p._st.tf.toUpperCase()) + '</span>';
+    var col = c >= 0 ? 'var(--up)' : 'var(--dn)'; p.querySelector('#cl').setAttribute('stroke', col); p.querySelectorAll('#cg stop').forEach(function (x) { x.setAttribute('stop-color', col); });
+    return drawChart(p, p._t, p._st, true);
+  }
+  if (el.hasAttribute('data-sec')) {
+    var pg = el.closest('.page'); pg._st.sec = el.getAttribute('data-sec'); hap('sel');
+    pg.querySelectorAll('[data-sec]').forEach(function (b) { b.setAttribute('aria-selected', String(b === el)); });
+    var panel = pg.querySelector('#panel'); panel.innerHTML = tokenPanel(pg._t, pg._st.sec); panel.style.animation = 'none'; void panel.offsetWidth; panel.style.animation = '';
+    var tabs = pg.querySelector('.stabs'); if (pg.scrollTop > tabs.offsetTop - 60) pg.scrollTo({ top: tabs.offsetTop - 60, behavior: 'smooth' });
+    return;
+  }
+  if (el.hasAttribute('data-f')) {
+    var sh = el.closest('.sheet'), f = sh._f, k = el.getAttribute('data-f');
+    if (k === 'hideRisk') f.hideRisk = !f.hideRisk; else f[k] = k === 'sort' ? el.getAttribute('data-v') : +el.getAttribute('data-v');
+    hap('sel'); var top = sh.scrollTop; openFiltersRender(sh, f); sh.scrollTop = top; return;
+  }
+  if (el.hasAttribute('data-pref')) {
+    var key = el.getAttribute('data-pref'), v = el.getAttribute('data-v'); hap('sel');
+    if (key === 'lang') { LANG = v; prefs.lang = v; document.documentElement.lang = v; savePrefs(); renderTabbar(); renderTab(state.tab); rerenderStack(); return; }
+    prefs[key] = v; savePrefs(); applyTheme(); return renderProfile();
+  }
+  var a = el.getAttribute('data-act');
+  if (a === 'back') return goBack();
+  if (a === 'search') return openSearch();
+  if (a === 'filters') return openFilters();
+  if (a === 'reset') { state.filters = { liq: 0, top: 0, hold: 0, age: 0, hideRisk: false, sort: 'evi' }; state.stage = 'all'; store.set('filters', state.filters); return renderDiscover(); }
+  if (a === 'fclear') { var s3 = el.closest('.sheet'); s3._f = { liq: 0, top: 0, hold: 0, age: 0, hideRisk: false, sort: 'evi' }; return openFiltersRender(s3, s3._f); }
+  if (a === 'fapply') { state.filters = el.closest('.sheet')._f; store.set('filters', state.filters); goBack(); hap('ok'); return renderDiscover(); }
+  if (a === 'swap') return openSwap(el.getAttribute('data-id'));
+  if (a === 'market') return openMarket();
+  if (a === 'method') return openMethod();
+  if (a === 'risk') return openRisk();
+  if (a === 'help') return openHelp();
+  if (a === 'pro') return openPro();
+  if (a === 'notif') return openNotif();
+  if (a === 'contact' || a === 'signin') { hap('light'); return toast(LANG === 'vi' ? 'Chưa có trong nguyên mẫu' : 'Not available in the prototype'); }
+  if (a === 'wledit') { state.wlEdit = !state.wlEdit; hap('sel'); return renderWatchlist(); }
+  if (a === 'notesave') { var id2 = el.getAttribute('data-id'), txt = el.closest('.sheet').querySelector('#notein').value.trim(); if (txt) state.notes[id2] = txt; else delete state.notes[id2]; store.set('notes', state.notes); goBack(); toast(T('noteSaved')); renderWatchlist(); return; }
+  if (a === 'haptics') { prefs.haptics = !prefs.haptics; savePrefs(); return renderProfile(); }
+  if (a === 'fullscreen') { try { if (tg.isFullscreen) tg.exitFullscreen(); else tg.requestFullscreen(); } catch (e) {} return; }
+});
+function openFiltersRender(sh, f) {
+  // re-render the open filter sheet with its working copy (filters apply only on "Show")
+  var entry = stack[stack.length - 1];
+  openFiltersBody(sh, f, filtered(f).length); sh._f = f;
+  entry.render = function (s2) { openFiltersRender(s2, f); };
+}
+function openFiltersBody(sh, f, n) {
+  var opt = function (key, vals, lab) { return '<div class="opts">' + vals.map(function (v, i) { return '<button type="button" data-f="' + key + '" data-v="' + v + '" aria-pressed="' + (f[key] === v) + '">' + esc(lab(v, i)) + '</button>'; }).join('') + '</div>'; };
+  sh.innerHTML = '<div class="grab"></div><h2>' + esc(T('fTitle')) + '</h2><p class="sub">' + esc(T('fSub')) + '</p>' +
+    '<div class="fgroup"><b>' + esc(T('fLiq')) + '</b>' + opt('liq', LIQ_OPTS, function (v) { return v ? '$' + short(v) + '+' : T('any'); }) + '</div>' +
+    '<div class="fgroup"><b>' + esc(T('fTop')) + '</b>' + opt('top', TOP_OPTS, function (v) { return v ? '< ' + v + '%' : T('any'); }) + '</div>' +
+    '<div class="fgroup"><b>' + esc(T('fHold')) + '</b>' + opt('hold', HOLD_OPTS, function (v) { return v ? num(v) + '+' : T('any'); }) + '</div>' +
+    '<div class="fgroup"><b>' + esc(T('fAge')) + '</b>' + opt('age', AGE_OPTS, function (v) { return v === 7 ? T('lt7') : v === 30 ? T('lt30') : T('any'); }) + '</div>' +
+    '<div class="fgroup"><b>' + esc(T('fSort')) + '</b>' + opt('sort', ['evi', 'vol', 'new', 'liq'], function (v) { return T({ evi: 'sEvi', vol: 'sVol', new: 'sNew', liq: 'sLiq' }[v]); }) + '</div>' +
+    '<div class="toggle"><div class="tx"><b>' + esc(T('hideRisk')) + '</b><small>' + esc(T('hideRiskSub')) + '</small></div><button type="button" class="sw" role="switch" data-f="hideRisk" aria-checked="' + f.hideRisk + '" aria-label="' + esc(T('hideRisk')) + '"></button></div>' +
+    '<div class="sheet-actions" style="grid-template-columns:auto 1fr;margin-top:14px"><button type="button" class="btn sec" data-act="fclear">' + esc(T('clear')) + '</button><button type="button" class="btn pri" data-act="fapply">' + esc(T('apply', { n: n })) + '</button></div>';
+}
+document.addEventListener('keydown', function (ev) {
+  if (ev.key === 'Escape') { goBack(); return; }
+  if ((ev.key === 'Enter' || ev.key === ' ') && ev.target.matches && ev.target.matches('[role="button"][data-open],[role="button"][data-act]')) { ev.preventDefault(); ev.target.click(); }
+});
+
+/* ---------- boot ---------- */
+document.documentElement.lang = LANG;
+if (tg) {
+  try {
+    tg.ready(); tg.expand();
+    if (inTg) {
+      if (atLeast('7.7')) tg.disableVerticalSwipes();
+      tg.onEvent('themeChanged', function () { if (prefs.theme === 'system') applyTheme(); });
+      if (atLeast('6.1')) tg.BackButton.onClick(goBack);
+      tg.onEvent('safeAreaChanged', applySafe); tg.onEvent('contentSafeAreaChanged', applySafe);
+      tg.onEvent('fullscreenChanged', function () { applySafe(); if (state.tab === 'profile') renderProfile(); });
+      applySafe();
+    }
+  } catch (e) {}
+}
+matchMedia('(prefers-color-scheme: light)').addEventListener('change', function () { if (prefs.theme === 'system') applyTheme(); });
+applyTheme(); renderTabbar(); renderDiscover();
+setTimeout(function () { state.loading = false; renderDiscover(); }, 520);   // skeleton concept: real loading replaces this delay
+</script>
+</body>
+</html>
