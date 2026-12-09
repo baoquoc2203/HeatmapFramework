@@ -124,6 +124,24 @@ class TestMiniApp(unittest.TestCase):
         self.assertIn('__TG_SDK_FAILED', self.app)       # SDK load failure handled
         self.assertNotIn('initDataUnsafe', self.app)     # no identity is trusted client-side
 
+    def test_english_version(self):
+        app = self.app
+        self.assertIn('<html lang="vi" data-auto-lang>', app)        # first visit follows the device language
+        self.assertLess(app.index('<script id="cre-i18n">'), app.index("'use strict';"))   # site dictionary loads first
+        self.assertIn('data-act="lang"', app)
+        # every Vietnamese string the app script writes is wrapped in T('vi', 'en')
+        js = app[app.index("'use strict';"):]
+        js = js[:js.index('</script>')]
+        vi = re.compile(r'[ăâđêôơưạảấầẩẫậắằẳẵặẹẻẽếềểễệỉịọỏốồổỗộớờởỡợụủứừửữựỳỵỷỹáàãéèíìóòõúùýĐ]|XANH', re.I)
+        left = []
+        for line in js.split('\n'):
+            t = line.strip()
+            if t.startswith(('//', '/*', '*')):
+                continue
+            t = re.sub(r"T\('(?:[^'\\]|\\.)*', '(?:[^'\\]|\\.)*'\)", 'T()', t)
+            left += [m.group(1) for m in re.finditer(r"'((?:[^'\\]|\\.)*)'", t) if vi.search(m.group(1))]
+        self.assertEqual(left, [], 'untranslated app strings')
+
     def test_workflows_point_at_this_pages_site(self):
         for wf in ('telegram-notify.yml', 'telegram-setup.yml'):
             y = read('.github/workflows/' + wf)

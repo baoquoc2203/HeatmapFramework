@@ -35,6 +35,13 @@ RULES = [
     (r'Danh mục [−+-][\d.]+% ngày [^"]*?\.\s(?=[A-ZĐ])', ''),
     # cash share
     (r'\s*(?:vì|,)\s*\d+% là tiền mặt', ''),
+    # the portfolio's beta to BTC (measured on the owner's own NAV history): the BTC panel's tile,
+    # the value itself (so data.json carries null) and its notes in the BTC reasons
+    (r'\s*<div><span class="bz-beta">×\$\{B\.beta\}</span><b>Danh mục giảm so với BTC</b><small>[^<]*</small></div>', ''),
+    (r'\.bz-k\{display:grid;grid-template-columns:repeat\(3,', '.bz-k{display:grid;grid-template-columns:repeat(2,'),   # two tiles left
+    (r'"beta": "[^"]*"', '"beta": null'),
+    (r'"Hệ số [^"]*", ', ''),
+    (r', "Hệ số [^"]*"', ''),
 ]
 
 LEAKS = [
@@ -43,6 +50,7 @@ LEAKS = [
     (r'\(vốn \$\d', 'capital put into a position'),
     (r'(?i)danh mục [−+-]\d', 'portfolio move'),
     (r'\d+% là tiền mặt', 'cash share'),
+    (r'"beta": "\d|bz-beta">×\$|Danh mục giảm so với BTC</b>|"Hệ số (?:danh mục|chỉ tính)', 'portfolio beta to BTC'),
     (r'(?:Portfolio value|Giá trị danh mục)[^"]{0,120}?\$\d', 'portfolio value'),
     (r'href="[^"]*(?:robinhood|ro-desk)[^"]*\.html', 'link to the private desk'),
 ]

@@ -21,10 +21,18 @@ Idempotent: re-running replaces the previous block.
 import json, pathlib, re
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-PAGES = ['index.html', 'ro-signals.html', 'btc-dashboard.html', 'ada-dashboard.html']
+PAGES = ['index.html', 'ro-signals.html', 'btc-dashboard.html', 'ada-dashboard.html', 'miniapp/index.html']
 
 # ── VI → EN (shown when the page is in English) ──────────────────────────────────────────
 EN = {
+  # Telegram Mini App (miniapp/index.html): static markup; its generated text goes through T() in the app
+  'Trạng thái dữ liệu': 'Data status', 'Ngôn ngữ / Language': 'Language', 'Màn hình': 'Screens',
+  'Chi tiết tín hiệu': 'Signal details', 'DÒNG TIỀN': 'FLOW', 'Dòng tiền': 'Money flow',
+  # labels that arrive in data.json and the Mini App shows on their own (detail titles, LMI reasons)
+  'Giá vào gợi ý': 'Suggested entry', 'Vì sao chỉ theo dõi': 'Why watch only', 'Thang mua': 'Buy ladder',
+  'Cảnh báo dữ liệu': 'Data warning', 'mua ròng, giá chưa lên': 'net buying, price not up yet',
+  'chưa đủ 24 giờ để đo giá': 'under 24h to measure the price', 'mua ròng chưa xác nhận': 'net buying, unconfirmed',
+  'lệnh lớn quá ít': 'too few large orders',
   # shared chrome / attributes
   'Điều hướng': 'Navigation', 'Về trang chủ CRE': 'Back to the CRE home page', 'Chức năng': 'Sections',
   'Đổi giao diện sáng / tối': 'Toggle light / dark', 'Giá trị danh mục theo phiên': 'Portfolio value by session',
@@ -337,6 +345,9 @@ EN = {
 }
 
 EN_RULES = [
+  # Mini App: generated labels from data.json
+  ['^Kiểm tra (\\d\\d/\\d\\d)$', 'Check $1'],
+  ['^Theo dõi: vào radar khi close ≤ (\\S+) \\(−(\\d+)% từ đỉnh close\\) và có close không in đáy mới$', 'Watch: enters the radar when close ≤ $1 (−$2% from the closing high) and a close makes no new low'],
   # LMI 2.0 generated
   ['^Kiểm trong mẫu: (\\d+) token × (\\d+) phiên \\((\\S+)\\)$', 'In-sample check: $1 tokens × $2 sessions ($3)'],
   ['^Lệnh lớn: mua (\\S+), bán (\\S+) → ròng (\\S+) \\((\\S+) tổng\\)$', 'Large orders: buy $1, sell $2 → net $3 ($4 of gross)'],
@@ -397,6 +408,9 @@ EN_RULES = [
 ]
 
 EN_PHRASE = [
+  # Mini App: token sub-labels from data.json
+  ['theo dõi · chưa đạt chuẩn', 'watching · below standard'], ['KHÔNG MUA', 'DO NOT BUY'], [' · mới', ' · new'],
+  ['người mới', 'newcomer'], ['mua lại', 're-buy'], ['meme vừa', 'mid meme'],
   # LMI 2.0 generated
   ['” (dữ liệu đã lọc ví hai chiều và lệnh vòng). Khi bất đồng, coi như chưa xác nhận: không dùng cả hai để vào lệnh.', '” (data with two-sided wallets and round-trips removed). When they disagree, treat it as unconfirmed: use neither to enter a trade.'],
   ['XANH (dữ liệu chưa lọc, luật FL-001) và “', 'GREEN (unfiltered data, rule FL-001) and “'],
@@ -527,7 +541,9 @@ JS = r'''<script id="cre-i18n">
 /* CRE i18n pass — see tools/i18n_pack.py. Translates what the page's own TT()/data-en hooks miss:
    embedded-panel labels, canvas text, hover tooltips, aria-labels, generated signal labels. */
 (function(){
-  var L; try{ var u=new URLSearchParams(location.search).get('lang'); L=(u==='en'||u==='vi')?u:(localStorage.getItem('cre-lang')==='en'?'en':'vi'); }catch(e){ L='vi'; }
+  // ?lang= override, then the stored choice; with none, pages marked data-auto-lang (the Mini App) follow the device language
+  var L; try{ var u=new URLSearchParams(location.search).get('lang'), k=localStorage.getItem('cre-lang');
+    L=(u==='en'||u==='vi')?u:(k==='en'||k==='vi')?k:(document.documentElement.hasAttribute('data-auto-lang')&&!/^vi/i.test(navigator.language||''))?'en':'vi'; }catch(e){ L='vi'; }
   var D=__DATA__, M=D[L].map, R=D[L].rules.map(function(r){return [new RegExp(r[0]),r[1]];}), S=D[L].sub, F=D[L].phrase||[], C=new Map();
   var VIR=/[ăâđêôơưạảấầẩẫậắằẳẵặẹẻẽếềểễệỉịọỏốồổỗộớờởỡợụủứừửữựỳỵỷỹáàãéèíìóòõúùýĂÂĐÊÔƠƯ]/i;
   function tr(s,attr){

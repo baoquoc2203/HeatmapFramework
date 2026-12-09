@@ -48,7 +48,7 @@ ro-signals.html  ──(tools/ro_data.js: chạy script của trang, chỉ CHỌ
 
 ## 2. Mini App (`miniapp/index.html`)
 
-Một file HTML tự chứa (không build, không CDN ngoài SDK Telegram), mobile-first, dark/light. Bản 3.0 (Intelligence Radar).
+Một file HTML tự chứa (không build, không CDN ngoài SDK Telegram), mobile-first, dark/light. Bản 3.1 (Intelligence Radar, EN / VI).
 
 - **RADAR** — radar tròn SVG dựng từ dữ liệu thật, theo đúng hình học của trang `ro-signals.html`:
   góc = nhóm (Có thể mua / Đang nắm / Theo dõi), khoảng cách tới tâm = % giá còn phải đi tới mức hành
@@ -67,7 +67,16 @@ Một file HTML tự chứa (không build, không CDN ngoài SDK Telegram), mobi
   dải kết luận LMI từng ngày, MFI 14N (chạm để xem từng ngày); lệnh lớn ròng (khung, 7N), số ngày cá voi
   mua/bán ròng + cá voi ròng, MFI; 4 trụ LMI 2.0; ví cá voi mua ròng / bán ròng nhiều nhất 30N.
 
-Header chỉ có chấm trạng thái + ngày close (xanh: mới; vàng: close cũ hơn 2 ngày hoặc lần tải gần nhất
+**Ngôn ngữ (EN / VI).** Nút ở góc phải header đổi ngôn ngữ (tải lại với `?lang=en|vi` và lưu khoá
+`cre-lang`, dùng chung với các trang web). Lần mở đầu chưa có lựa chọn: máy để tiếng Việt → VI, còn
+lại → EN. Chữ của app đi qua `T('vi', 'en')`; nhãn đến từ `data.json` (nhóm, hành động, LMI, mức BTC,
+thanh khoản, tiêu đề mục chi tiết) được dịch một lần lúc tải bằng từ điển chung của site
+(`tools/i18n_pack.py`, khối `cre-i18n`). Ghi chú viết theo từng phiên (dòng trạng thái, lead, lý do BTC,
+ghi chú breakout) giữ nguyên ngôn ngữ đã xuất bản, như các trang web. Thêm nhãn mới vào từ điển rồi chạy
+`python3 tools/i18n_pack.py`. Test `test_english_version` báo lỗi nếu script của app có chuỗi tiếng Việt
+nằm ngoài `T()`.
+
+Header có chấm trạng thái + ngày close và nút ngôn ngữ (xanh: mới; vàng: close cũ hơn 2 ngày hoặc lần tải gần nhất
 lỗi; đỏ: không có dữ liệu). Chạm chấm → bảng trạng thái dữ liệu (close, lần tải, lỗi gần nhất, phiên
 bản, nút tải lại). Một dòng cảnh báo ngắn hiện khi dữ liệu cũ, đang dùng bản lưu, hoặc không tải được.
 

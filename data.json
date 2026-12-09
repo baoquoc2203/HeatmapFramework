@@ -1531,7 +1531,7 @@
    "up": "0/2",
    "down": "2/2"
   },
-  "beta": "1.21",
+  "beta": null,
   "closes": [
    [
     "19/11",
@@ -1622,7 +1622,6 @@
    "Sổ lệnh cân bằng (bid 53.9%). Dữ liệu đòn bẩy vẫn tối (phiên thứ 75). WAIT, rủi ro HIGH, aggressiveness 2/10. ATR(14) 8.25%",
    "Quay lại Rủi ro cần 2 close liên tiếp ≥ $74,951 (+58.3%). Lên Trung lập cần 2 close ≥ $76,206 (+61.0%). Read B′ vô hiệu khi 2 close ≥ $80,255.76 (+69.6%)",
    "Sự kiện vĩ mô: quyết định FOMC ngày 09/12 (nằm trong close 09/12), CPI tháng 11 ngày 10/12. ETF theo ngày từ 02/12 chưa lấy được",
-   "Hệ số chỉ tính trên ngày BTC giảm ≥ 2%: vẫn ×1.21 (12 ngày)",
    "Mức “quay lại Rủi ro” của lớp phủ vẫn là $74,951. Đề xuất đổi sang mốc cấu trúc (SCL-B011: $41,786 / $53,955) vẫn chờ bạn quyết"
   ],
   "source": "Crypto.com close 08/12; cấu trúc theo báo cáo BTC S152 (09/12, CRE v3.2, engine kết nối)"
