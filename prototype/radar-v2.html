@@ -400,13 +400,23 @@ textarea.notein:focus{border-color:var(--em)}
    Robinhood Radar — prototype v2
    - Standalone. Not connected to data.json or any production pipeline.
    - Every market figure, address, wallet and event below is DEMO DATA, generated in this file.
-   - Swap is LEVEL 1: an external link to the Uniswap web app plus a copy-contract action.
-     Uniswap documents token parameters for links but no network parameter, so no prefilled
-     link is built (see the handoff doc).
+   - Swap is LEVEL 1: a prefilled link that opens the Uniswap web app on Robinhood Chain with
+     ETH -> token, plus a copy-contract action. Radar never builds a transaction (see the handoff doc).
    ===================================================================================== */
 var VERSION = 'proto-2.0.0';
 var CHAIN = { name: 'Robinhood Chain', id: 4663 };
-var DEX_URL = 'https://app.uniswap.org/';          // verified: Uniswap supports Robinhood Chain (chain ID 4663)
+/* Uniswap link, verified 10 Dec 2026:
+   - inputCurrency / outputCurrency: Uniswap "Custom Linking" docs
+   - chain: Uniswap embed docs ("Interface chain name"); the value 'robinhood' is Robinhood Chain's
+     interfaceName in Uniswap's interface source, and app.uniswap.org/swap?chain=robinhood opened
+     Robinhood Chain with the token prefilled (tested with a live Robinhood Chain token).
+   Robinhood Chain is the only chain Radar supports, so the chain is fixed here. */
+var UNI = { base: 'https://app.uniswap.org/swap', chain: 'robinhood', input: 'ETH' };
+function swapUrl(addr) {
+  var q = 'chain=' + UNI.chain + '&inputCurrency=' + UNI.input;
+  if (/^0x[0-9a-fA-F]{40}$/.test(addr || '')) q += '&outputCurrency=' + addr.toLowerCase();   // only a well-formed address is passed on
+  return UNI.base + '?' + q;
+}
 var SNAPSHOT = '2026-12-10T07:00:00Z';               // DEMO snapshot time
 
 /* ---------- storage (device-local only) ---------- */
@@ -471,10 +481,11 @@ var I = {
     stamps: 'Data timestamps', stPrice: 'Price and volume', stHold: 'Holders', stSec: 'Security scan', stFlow: 'Money flow',
     // swap
     swapTitle: 'Swap on Uniswap', swapSub: 'The trade happens on Uniswap, outside Radar. Radar never holds funds, keys or orders.',
-    swapS1: 'Copy the token contract', swapS2: 'Open Uniswap', swapS3: 'In Uniswap, choose the network {c} (chain ID {id})', swapS4: 'Paste the contract into token search and check every character matches',
-    swapWhy: 'Uniswap documents link parameters for tokens but not for the network, so a prefilled link could open the wrong chain. Radar opens Uniswap and you pick the token yourself.',
+    swapS1: 'Open Uniswap: it starts on {c} with ETH → {s} filled in', swapS2: 'Check the network badge shows {c} and the token contract matches the one above', swapS3: 'Connect your wallet in Uniswap, enter an amount and review the quote there', swapS4: 'If Uniswap shows another network or token, stop and paste the contract yourself',
+    swapWhy: 'The link only fills in the network ({c}, chain ID {id}) and the two tokens. Uniswap computes the quote, fees and slippage; nothing is signed until you confirm in your own wallet.',
+    swapRoute: 'Prefilled route', swapPay: 'You pay', swapGet: 'You get', swapNet: 'Network',
     swapNever: 'Radar will never ask for your seed phrase or private key. No quote, fee, slippage or output is shown here: Uniswap shows them before you confirm.',
-    swapDemo: 'This prototype uses a DEMO address that does not exist on-chain. Do not trade it.', openUni: 'Open Uniswap',
+    swapDemo: 'This prototype uses a DEMO address that does not exist on-chain, so Uniswap will open with the token empty. Real tokens fill in.', openUni: 'Open Uniswap',
     // watchlist
     wlSub: 'Saved on this device', wlLocal: 'Your watchlist and notes are stored only on this device. Accounts with cloud sync are planned and not available yet.',
     wlEmpty: 'Nothing saved yet', wlEmptySub: 'Tap Save on any discovery to research it later.', goDiscover: 'Go to Discover', edit: 'Edit', done: 'Done',
@@ -532,10 +543,11 @@ var I = {
     outcomesNote: 'Theo dõi kết quả cần kho lịch sử của hệ thống chính, nguyên mẫu này chưa kết nối. Giá trong dòng thời gian là DEMO, không phải thành tích.',
     stamps: 'Thời điểm dữ liệu', stPrice: 'Giá và volume', stHold: 'Holder', stSec: 'Quét bảo mật', stFlow: 'Dòng tiền',
     swapTitle: 'Swap trên Uniswap', swapSub: 'Giao dịch diễn ra trên Uniswap, bên ngoài Radar. Radar không giữ tiền, khoá hay lệnh của bạn.',
-    swapS1: 'Sao chép contract của token', swapS2: 'Mở Uniswap', swapS3: 'Trong Uniswap, chọn mạng {c} (chain ID {id})', swapS4: 'Dán contract vào ô tìm token và so khớp từng ký tự',
-    swapWhy: 'Uniswap có tham số link cho token nhưng không có cho mạng, nên link điền sẵn có thể mở sai chain. Radar chỉ mở Uniswap, bạn tự chọn token.',
+    swapS1: 'Mở Uniswap: mở sẵn mạng {c} với ETH → {s}', swapS2: 'Kiểm tra huy hiệu mạng là {c} và contract token khớp với địa chỉ ở trên', swapS3: 'Kết nối ví trong Uniswap, nhập số lượng và xem báo giá ở đó', swapS4: 'Nếu Uniswap hiện mạng hoặc token khác, dừng lại và tự dán contract',
+    swapWhy: 'Link chỉ điền sẵn mạng ({c}, chain ID {id}) và hai token. Uniswap tự tính báo giá, phí và trượt giá; không có gì được ký cho đến khi bạn xác nhận trong ví của mình.',
+    swapRoute: 'Tuyến điền sẵn', swapPay: 'Bạn trả', swapGet: 'Bạn nhận', swapNet: 'Mạng',
     swapNever: 'Radar không bao giờ hỏi seed phrase hay private key. Ở đây không hiện báo giá, phí, trượt giá hay số nhận được: Uniswap hiện trước khi bạn xác nhận.',
-    swapDemo: 'Nguyên mẫu dùng địa chỉ DEMO, không tồn tại trên chain. Đừng giao dịch nó.', openUni: 'Mở Uniswap',
+    swapDemo: 'Nguyên mẫu dùng địa chỉ DEMO, không tồn tại trên chain, nên Uniswap sẽ mở với ô token trống. Token thật sẽ được điền sẵn.', openUni: 'Mở Uniswap',
     wlSub: 'Lưu trên máy này', wlLocal: 'Danh sách và ghi chú chỉ lưu trên máy này. Tài khoản đồng bộ đám mây đang lên kế hoạch, chưa có.',
     wlEmpty: 'Chưa lưu token nào', wlEmptySub: 'Bấm Lưu ở token bất kỳ để nghiên cứu sau.', goDiscover: 'Đến Khám phá', edit: 'Sửa', done: 'Xong',
     note: 'Ghi chú', addNote: 'Thêm ghi chú', notePh: 'Ghi chú nghiên cứu về {s}…', noteSaved: 'Đã lưu ghi chú trên máy này', removed: 'Đã bỏ khỏi danh sách', added: 'Đã lưu vào danh sách',
@@ -1027,17 +1039,22 @@ function bindChart(p, t, st) {
 
 /* ---------- SWAP (level 1, external) ---------- */
 function openSwap(id) {
-  var t = BYID[id];
+  var t = BYID[id], url = swapUrl(t.addr);
   openSheet(function (sh) {
+    var row = function (k, v) { return '<div class="row"><div class="tx"><small>' + esc(T(k)) + '</small></div><b style="font-size:14.5px">' + v + '</b></div>'; };
     sh.innerHTML = '<div class="grab"></div><h2>' + esc(T('swapTitle')) + '</h2><p class="sub">' + esc(T('swapSub')) + '</p>' +
-      '<div class="addr" style="margin:0 0 16px">' + avatar(t, 'sm') + '<div class="chain"><small>' + esc(t.sym) + ' · ' + esc(CHAIN.name) + ' · ' + CHAIN.id + ' ' + demo() + '</small><code>' + t.addr + '</code></div><button type="button" data-copy="' + t.addr + '">' + ICON.copy + esc(T('copy')) + '</button></div>' +
-      '<ol class="steps"><li>' + esc(T('swapS1')) + '</li><li>' + esc(T('swapS2')) + '</li><li>' + esc(T('swapS3', { c: CHAIN.name, id: CHAIN.id })) + '</li><li>' + esc(T('swapS4')) + '</li></ol>' +
-      '<div class="note info" style="margin-bottom:10px">' + ICON.info + '<span>' + esc(T('swapWhy')) + '</span></div>' +
+      '<div class="tc-lab" style="margin-top:0">' + esc(T('swapRoute')) + '</div>' +
+      '<div class="card" style="padding:4px 16px;margin-bottom:12px;background:var(--bg2)">' +
+        row('swapNet', '<span style="display:inline-flex;align-items:center;gap:6px">' + esc(CHAIN.name) + ' <span class="dim num" style="font-weight:600">· ' + CHAIN.id + '</span></span>') +
+        row('swapPay', 'ETH') + row('swapGet', esc(t.sym) + ' ' + demo()) + '</div>' +
+      '<div class="addr" style="margin:0 0 16px">' + avatar(t, 'sm') + '<div class="chain"><small>' + esc(T('contract')) + ' · ' + esc(t.sym) + '</small><code>' + t.addr + '</code></div><button type="button" data-copy="' + t.addr + '">' + ICON.copy + esc(T('copy')) + '</button></div>' +
+      '<ol class="steps">' + [1, 2, 3, 4].map(function (i) { return '<li>' + esc(T('swapS' + i, { c: CHAIN.name, s: t.sym })) + '</li>'; }).join('') + '</ol>' +
+      '<div class="note info" style="margin-bottom:10px">' + ICON.info + '<span>' + esc(T('swapWhy', { c: CHAIN.name, id: CHAIN.id })) + '</span></div>' +
       '<div class="note" style="margin-bottom:10px">' + ICON.shield + '<span>' + esc(T('swapNever')) + '</span></div>' +
       '<div class="note warn" style="margin-bottom:16px">' + ICON.warn + '<span>' + esc(T('swapDemo')) + '</span></div>' +
-      '<div class="sheet-actions"><button type="button" class="btn sec block" data-copy="' + t.addr + '">' + ICON.copy + esc(T('copy') + ' ' + T('contract')) + '</button>' +
-      '<button type="button" class="btn pri block" data-ext="' + DEX_URL + '">' + esc(T('openUni')) + ICON.ext + '</button>' +
-      '<p class="dim" style="font-size:12px;text-align:center;margin:2px 0 0">app.uniswap.org</p></div>';
+      '<div class="sheet-actions"><button type="button" class="btn pri block" data-ext="' + esc(url) + '">' + esc(T('openUni')) + ICON.ext + '</button>' +
+      '<button type="button" class="btn sec block" data-copy="' + t.addr + '">' + ICON.copy + esc(T('copy') + ' ' + T('contract')) + '</button>' +
+      '<p class="dim mono" style="font-size:11px;text-align:center;margin:2px 0 0;word-break:break-all">' + esc(url.replace('https://', '')) + '</p></div>';
   });
 }
 
@@ -1194,8 +1211,8 @@ function openRisk() {
 function openHelp() {
   pushPage(function (p) {
     var vi = LANG === 'vi';
-    var Q = vi ? [['Radar là gì?', 'Công cụ khám phá on-chain cho Robinhood Chain: tìm token sớm, giải thích vì sao chúng nổi lên và rủi ro đi kèm.'], ['Bốn giai đoạn nghĩa là gì?', 'Mới, Đang thức dậy, Đang tạo đà, Quá nóng mô tả dữ liệu hiện tại của token. Xem Dữ liệu & phương pháp.'], ['Đây có phải lời khuyên mua bán?', 'Không. Phân loại không phải khuyến nghị.'], ['Swap hoạt động thế nào?', 'Radar mở Uniswap và cho bạn sao chép contract. Giao dịch diễn ra trên Uniswap.'], ['Danh sách của tôi lưu ở đâu?', 'Chỉ trên máy này. Tài khoản đồng bộ đang lên kế hoạch.']]
-      : [['What is Radar?', 'An on-chain discovery tool for Robinhood Chain: it finds tokens early and explains why they stand out and what the risks are.'], ['What do the four stages mean?', 'Fresh, Waking up, Building momentum and Overheated describe what a token\'s data shows now. See Data & methodology.'], ['Is this advice to buy or sell?', 'No. A classification is not a recommendation.'], ['How does Swap work?', 'Radar opens Uniswap and lets you copy the contract. The trade happens on Uniswap.'], ['Where is my watchlist stored?', 'Only on this device. Accounts with sync are planned.']];
+    var Q = vi ? [['Radar là gì?', 'Công cụ khám phá on-chain cho Robinhood Chain: tìm token sớm, giải thích vì sao chúng nổi lên và rủi ro đi kèm.'], ['Bốn giai đoạn nghĩa là gì?', 'Mới, Đang thức dậy, Đang tạo đà, Quá nóng mô tả dữ liệu hiện tại của token. Xem Dữ liệu & phương pháp.'], ['Đây có phải lời khuyên mua bán?', 'Không. Phân loại không phải khuyến nghị.'], ['Swap hoạt động thế nào?', 'Radar mở Uniswap trên Robinhood Chain với ETH → token đã điền sẵn. Bạn xem báo giá và xác nhận trong ví của mình, trên Uniswap.'], ['Danh sách của tôi lưu ở đâu?', 'Chỉ trên máy này. Tài khoản đồng bộ đang lên kế hoạch.']]
+      : [['What is Radar?', 'An on-chain discovery tool for Robinhood Chain: it finds tokens early and explains why they stand out and what the risks are.'], ['What do the four stages mean?', 'Fresh, Waking up, Building momentum and Overheated describe what a token\'s data shows now. See Data & methodology.'], ['Is this advice to buy or sell?', 'No. A classification is not a recommendation.'], ['How does Swap work?', 'Radar opens Uniswap on Robinhood Chain with ETH → the token filled in. You review the quote and confirm in your own wallet, on Uniswap.'], ['Where is my watchlist stored?', 'Only on this device. Accounts with sync are planned.']];
     p.innerHTML = pbar(T('helpTitle'), '', true) + '<h1 style="font-size:28px;margin:8px 2px 14px;letter-spacing:-.02em">' + esc(T('helpTitle')) + '</h1><div class="card faq">' + Q.map(function (q) { return '<details><summary>' + esc(q[0]) + '</summary><p>' + esc(q[1]) + '</p></details>'; }).join('') + '</div>';
   });
 }

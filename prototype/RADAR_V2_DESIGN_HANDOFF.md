@@ -131,7 +131,7 @@ Token detail (page): hero · price · chart · 1H 24H 7D 30D · contract + Copy
 - token detail with all five sections;
 - the chart with scrubbing and four timeframes;
 - copy contract;
-- the Swap sheet and the external Uniswap link;
+- the Swap sheet and a prefilled Uniswap link (Robinhood Chain, ETH → token);
 - watchlist add and remove, sort, and notes;
 - activity feed filters;
 - language (EN/VI), theme (system/dark/light) and haptics toggles;
@@ -150,23 +150,40 @@ Token detail (page): hero · price · chart · 1H 24H 7D 30D · contract + Copy
 
 ---
 
-## 5. Swap, level 1: what was verified
+## 5. Swap, level 1: prefilled Uniswap link (Robinhood Chain only)
 
-These facts were checked on 10 Dec 2026:
+Radar supports one chain, Robinhood Chain (chain ID 4663). The network is therefore fixed in the link and is not a user choice.
 
-- **Uniswap supports Robinhood Chain**, chain ID **4663**, with v2, v3, v4 and UniswapX on the web app, wallet and API (Uniswap blog, “Uniswap is Live on Robinhood Chain”). The supported-chains table in the developer docs also lists chain 4663.
-- **Uniswap's link docs** ("Custom Linking", developers.uniswap.org) document these parameters only: `inputCurrency`, `outputCurrency`, `value`, `field`, and `theme`. The documented base is `https://app.uniswap.org/#/swap`. **No network/chain parameter is documented.** A link with only `outputCurrency` could therefore open on the user's last network, where that address may be a different token or nothing at all.
+**The link:**
 
-The prototype does the following as a result:
-- The "Open Uniswap" button opens `https://app.uniswap.org/` with **no parameters**.
-- A separate Copy action, plus four steps, tell the user to choose Robinhood Chain (4663), paste the contract and check it.
-- The sheet says the trade happens on Uniswap. It says Radar never asks for a seed phrase or private key and holds no funds.
-- It shows **no quote, gas, slippage or output**. Uniswap shows those itself.
-- It assumes no fee or referral.
+```
+https://app.uniswap.org/swap?chain=robinhood&inputCurrency=ETH&outputCurrency=<token contract>
+```
 
-**To revisit later.** If Uniswap documents a chain parameter, or confirms that `outputCurrency` plus a chain value selects Robinhood Chain, add a prefilled link behind a test that opens it. Do not guess the value.
+It is built by `swapUrl(addr)` with constants in `UNI`. A contract that is not a well-formed `0x` + 40-hex address is dropped, and the link then opens Robinhood Chain with only ETH filled in.
 
----
+**What each part rests on** (checked 10 Dec 2026):
+
+| Part | Source |
+|---|---|
+| Uniswap supports Robinhood Chain, chain ID 4663 | Uniswap blog “Uniswap is Live on Robinhood Chain”; the supported-chains table in the developer docs |
+| `inputCurrency`, `outputCurrency` | Uniswap developer docs, “Custom Linking” |
+| `chain` parameter | Uniswap developer docs, “Embed the Uniswap App”: “Interface chain name, for example ethereum, base, arbitrum, or unichain”. The page says swap parameters are the same as Custom Linking. |
+| The value `robinhood` | Uniswap interface source: `interfaceName: 'robinhood'` in `packages/uniswap/src/features/chains/evm/info/robinhood.ts`. The docs give examples only, so this value comes from the source code, not the docs. |
+| It works | Live test on app.uniswap.org with a real Robinhood Chain token from `data.json` (PRISM, `0x2002…7777`). Uniswap opened the swap with ETH → PRISM, and both tokens carried the Robinhood Chain network badge. With a fake (DEMO) address it opened Robinhood Chain with an empty token field: nothing is selected wrongly. |
+| `/swap` path | The current app uses `/swap`, which was used in the live test. The older docs show `/#/swap`. |
+
+**What the sheet shows.**
+- **Route:** network Robinhood Chain · 4663, you pay ETH, you get the token.
+- **Contract:** the address with a copy action.
+- **Four steps:** open; check the network badge and the contract; connect the wallet and review the quote in Uniswap; stop if the network or token differ.
+- **Safety notes:** the link only fills in the network and tokens; the quote, fees and slippage come from Uniswap; nothing is signed until the user confirms in their own wallet; Radar never asks for a seed phrase or key.
+- **The link itself** in small type, so the user can see where they are going.
+- **What it does not show:** no quote, gas, slippage, output, amount (`value`/`field` are not used) or fee. No wallet connection happens inside Radar.
+
+**Risks to keep watching.**
+- `chain=robinhood` is not on Uniswap's documented example list. Re-test it whenever the link stops prefilling.
+- The contract check (step 2) stays in the sheet even with a prefilled link, because the link can only carry the address it was given.
 
 ## 6. Needs backend or production data later
 
@@ -201,11 +218,11 @@ The prototype does the following as a result:
    - Use the site-wide `cre-lang` key in place of `rr2.prefs.lang`.
 6. **Telegram.** Keep the BackButton ↔ stack link, `openLink` for external URLs, the version guards (`isVersionAtLeast`), the safe-area events and the theme sync. Test in the Telegram iOS and Android clients at 320–430 px.
 7. **Self-host.** Before launch, serve the Telegram SDK from the repo or pin it, in line with roadmap task 9.
-8. **Swap.** Keep the level-1 behaviour in section 5 until a chain parameter is documented by Uniswap.
+8. **Swap.** Use `swapUrl()` from the prototype with the token's real contract from the feed (`signals[].contract`). Keep the network fixed to Robinhood Chain. Add an automated check that the link opens on Robinhood Chain (section 5).
 9. **Tests to add when it ships:**
    - no Vietnamese string outside `T()`;
    - no `demo()` badge next to production-fed blocks, and DEMO present where data is generated;
-   - the Swap URL has no undocumented parameters;
+   - the Swap URL is exactly `chain=robinhood&inputCurrency=ETH&outputCurrency=<address>`, and a malformed address is dropped;
    - no horizontal overflow at 320 px (check in the browser).
 10. **No deploy without approval.** Commit and push only when the user says so.
 
@@ -218,7 +235,7 @@ The prototype does the following as a result:
   - filter sheet, with a live count, the badge, clear and apply;
   - radar view;
   - save;
-  - token detail: chart morph, all five sections, copy, Swap sheet, external URL `https://app.uniswap.org/`;
+  - token detail: chart morph, all five sections, copy, Swap sheet, external URL `https://app.uniswap.org/swap?chain=robinhood&inputCurrency=ETH&outputCurrency=<address>`;
   - Esc closing the stack;
   - search, with hits and no results;
   - watchlist: save three, sort, note, remove;
@@ -227,4 +244,5 @@ The prototype does the following as a result:
   - theme and language switching.
 - **Console:** no JavaScript errors.
 - **Layout:** no horizontal overflow at 320 px on any tab, the detail page or the Swap sheet. The desktop layout was checked at 1280 px.
+- **Uniswap link:** tested live, with ETH → PRISM on Robinhood Chain (section 5).
 - **Not tested:** inside the Telegram clients (BackButton, haptics, safe areas, full screen). These paths are guarded and are no-ops in a browser.
