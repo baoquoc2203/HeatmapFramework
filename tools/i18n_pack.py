@@ -526,6 +526,8 @@ VI = {
   'Nov 25 Levels': 'Mức 25/11', 'Nov 25 Levels + Zones': 'Mức + vùng 25/11', "Live (Nov'26)": 'Hiện tại (11/26)',
   'Dec 3 Levels': 'Mức 3/12', 'Dec 3 Levels + Zones': 'Mức + vùng 3/12', "Live (Dec'26)": 'Hiện tại (12/26)',
   'Dec 3 cone:': 'Cone 3/12:', 'Dec 3 cone': 'Cone 3/12',
+  'Dec 10 Levels': 'Mức 10/12', 'Dec 10 Levels + Zones': 'Mức + vùng 10/12',
+  'Dec 10 cone:': 'Cone 10/12:', 'Dec 10 cone': 'Cone 10/12',
   '2017–Now': '2017–nay', '2014–Now': '2014–nay',
 }
 

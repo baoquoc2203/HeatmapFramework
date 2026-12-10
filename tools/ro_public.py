@@ -25,6 +25,7 @@ RULES = [
     # "Lệnh thật: …" / "LỆNH THẬT 04/12: …" — the label goes, the date stays
     (r'(?i)lệnh thật (\d\d/\d\d): ', r'\1: '),
     (r'(?i)lệnh thật: ', ''),
+    (r'Không có lệnh thật\b', 'Không có lệnh mới'),   # 'no real order today' -> neutral
     # order sizes: "T3 $25", "mua T2 $25", "Mua 1 lần $10", "Đã mua $100"
     (r'(?i)\b((?:mua )?T[1-4]|mua(?: \d+ lần)?|đã mua) ' + AMT, r'\1'),
     # capital put into a position: "Giá vốn 0.0037705 (vốn $75)"
