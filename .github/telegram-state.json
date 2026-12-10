@@ -2,8 +2,11 @@
  "sent": [
   "2026-12-08|NEW|prism|None|Có thể mua",
   "2026-12-08|NEW|shrub|None|Có thể mua",
-  "2026-12-08|ACTION|hmm-new|Mua thêm|Chốt lời"
+  "2026-12-08|ACTION|hmm-new|Mua thêm|Chốt lời",
+  "2026-12-09|FLOW|juggernaut|Dòng tiền —|Dòng tiền XANH",
+  "2026-12-09|FLOW|hmm|Dòng tiền —|Dòng tiền XANH",
+  "2026-12-09|FLOW|hmm-new|Dòng tiền —|Dòng tiền XANH"
  ],
- "last_asof": "2026-12-08",
- "last_digest": "8cd74a057b5f82cc"
+ "last_asof": "2026-12-09",
+ "last_digest": "34edb715dc6bb78a"
 }
