@@ -528,6 +528,7 @@ VI = {
   'Dec 3 cone:': 'Cone 3/12:', 'Dec 3 cone': 'Cone 3/12',
   'Dec 10 Levels': 'Mức 10/12', 'Dec 10 Levels + Zones': 'Mức + vùng 10/12',
   'Dec 10 cone:': 'Cone 10/12:', 'Dec 10 cone': 'Cone 10/12',
+  'Dec 12 Levels': 'Mức 12/12', 'Dec 12 Levels + Zones': 'Mức + vùng 12/12',
   '2017–Now': '2017–nay', '2014–Now': '2014–nay',
 }
 

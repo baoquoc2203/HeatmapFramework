@@ -253,7 +253,7 @@ JS = r'''<script id="cre-shell-js">
   const side=document.createElement('aside'); side.className='sh-side'; side.setAttribute('aria-label',TT('Điều hướng','Navigation'));
   const mark=isADA?'<img src="cardano-logo.svg" alt="">':'₿';
   side.innerHTML=`<a class="sh-brand" href="index.html" title="${TT('Về trang chủ CRE','Back to the CRE home page')}"><span class="mk">${mark}</span><span><b>${isADA?'Cardano':'Bitcoin'}<br><em>Framework</em></b><small>${TT('CRE · heatmap tháng','CRE · monthly heatmap')}</small></span></a>
-    <div><div class="sh-lbl">${ASSET}</div><nav class="sh-nav">${P.map(link).join('')}${repHref?ext(repHref,isADA?'Monthly map':'Market GPS',IC.rep,'↗'):''}</nav></div>
+    <div><div class="sh-lbl">${ASSET}</div><nav class="sh-nav">${P.map(link).join('')}${repHref?ext(repHref,/monthly_map/.test(repHref)?'Monthly map':'Market GPS',IC.rep,'↗'):''}</nav></div>
     <div><div class="sh-lbl">${TT('Tài sản','Assets')}</div><nav class="sh-nav">${ext('btc-dashboard.html','Bitcoin',IC.btc,'',!isADA)}${ext('ada-dashboard.html','Cardano',IC.ada,'',isADA)}</nav></div>
     <div><div class="sh-lbl">Robinhood Chain</div><nav class="sh-nav">${ext('ro-signals.html',TT('Rổ tín hiệu','Signal basket'),IC.sig,'↗')}</nav></div>
     <div class="sh-sp"></div>
@@ -321,7 +321,7 @@ body{padding-top:52px!important}
   a.addEventListener('click',function(e){ var r=document.referrer; if(history.length>1&&r&&r.indexOf(location.origin)===0){ e.preventDefault(); history.back(); } });
 })();
 </script></div>"""
-for f in sorted(ROOT.glob('BTC_report_*.html')) + sorted(ROOT.glob('ADA_monthly_map_*.html')):
+for f in sorted(ROOT.glob('BTC_report_*.html')) + sorted(ROOT.glob('ADA_report_*.html')) + sorted(ROOT.glob('ADA_monthly_map_*.html')):
     t = f.read_text(encoding='utf-8')
     t = re.sub(r'<div id="cre-back-wrap">[\s\S]*?</script></div>', '', t)
     home = 'btc-dashboard.html' if f.name.startswith('BTC') else 'ada-dashboard.html'
