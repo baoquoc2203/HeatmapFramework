@@ -1,0 +1,87 @@
+# Robinhood Radar database — shadow load into Supabase Postgres.
+#
+# After "Telegram signal notify" finishes successfully on main, load the published data.json into the database
+# (tools/radar_db.py load). SHADOW MODE: nothing reads from the database yet. This workflow is separate from the
+# Telegram workflow and cannot change data.json, Pages or Telegram: it has read-only repository permission and
+# commits nothing. If it fails, only this run turns red.
+#
+# OFF until both are set (Settings -> Secrets and variables -> Actions):
+#   Variable  RADAR_DB_SHADOW = on
+#   Secret    SUPABASE_INGEST_DB_URL = connection string of the radar_ingest role (session pooler, port 5432)
+# Turning it off again: delete the variable or set it to anything but "on".
+#
+# Manual run (Actions tab -> "Radar DB shadow load" -> Run workflow):
+#   dry-run    load data.json inside a transaction and roll it back; prints the checks; writes nothing
+#   load       load data.json at main (same as the automatic run)
+#   backfill   load every ro-signals.html version in git history (idempotent), then the sent Telegram keys
+#   reconcile  export every stored close and compare it byte for byte with what was loaded, and with data.json
+
+name: Radar DB shadow load
+run-name: "${{ format('radar-db: {0}', github.event_name == 'workflow_dispatch' && inputs.mode || 'load') }}"
+
+on:
+  workflow_run:
+    workflows: ["Telegram signal notify"]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: dry-run = check only · load = load data.json · backfill = git history · reconcile = compare
+        type: choice
+        options: [dry-run, load, backfill, reconcile]
+        default: dry-run
+
+permissions:
+  contents: read
+
+concurrency:
+  group: radar-db
+  cancel-in-progress: false
+
+jobs:
+  shadow:
+    if: >-
+      vars.RADAR_DB_SHADOW == 'on' &&
+      (github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+          fetch-depth: 0   # backfill reads every version of ro-signals.html
+
+      - name: Install the Postgres driver (pinned)
+        run: |
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install --quiet --disable-pip-version-check "psycopg[binary]==3.2.13"
+
+      - name: Run
+        env:
+          RADAR_DB_URL: ${{ secrets.SUPABASE_INGEST_DB_URL }}
+          MODE: ${{ github.event_name == 'workflow_dispatch' && inputs.mode || 'load' }}
+        run: |
+          if [ -z "$RADAR_DB_URL" ]; then
+            echo "::error::Secret SUPABASE_INGEST_DB_URL is not set (Settings > Secrets and variables > Actions > Repository secrets)."
+            exit 1
+          fi
+          PY="$RUNNER_TEMP/venv/bin/python"
+          head="$(git rev-parse HEAD)"; when="$(git log -1 --format=%cI)"
+          echo "main is at $head ($when); mode: $MODE"
+          case "$MODE" in
+            dry-run)
+              "$PY" tools/radar_db.py load --feed data.json --page ro-signals.html --git-commit "$head" \
+                --committed-at "$when" --state .github/telegram-state.json --dry-run ;;
+            load)
+              "$PY" tools/radar_db.py load --feed data.json --page ro-signals.html --git-commit "$head" \
+                --committed-at "$when" --state .github/telegram-state.json
+              "$PY" tools/radar_db.py import-state --state .github/telegram-state.json --git-commit "$head" ;;
+            backfill)
+              "$PY" tools/radar_db.py backfill --repo .
+              "$PY" tools/radar_db.py import-state --state .github/telegram-state.json --git-commit "$head"
+              "$PY" tools/radar_db.py reconcile --feed data.json ;;
+            reconcile)
+              "$PY" tools/radar_db.py reconcile --feed data.json ;;
+            *) echo "::error::unknown mode $MODE"; exit 1 ;;
+          esac
