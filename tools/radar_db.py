@@ -428,6 +428,14 @@ def import_state(conn, state_path, git_commit=None):
 
 
 # ─────────────────────────── ro_data.js runner (backfill) ───────────────────────────
+def failure_reason(output):
+    """The error ro_data.js reported, from Node's or osascript's output (Node ends with its version line)."""
+    lines = [x.strip() for x in output.splitlines() if x.strip()]
+    errs = [x for x in lines if 'Error: ' in x]
+    line = errs[0] if errs else (lines[-1] if lines else 'ro_data.js failed')
+    return re.sub(r'\s*\(-?\d+\)$', '', line.rsplit('Error: ', 1)[-1])[:300]
+
+
 def run_ro_data(repo, page, out):
     tool = os.path.join(repo, 'tools', 'ro_data.js')
     for cmd in (['node', tool, '--in', page, '--out', out], ['osascript', '-l', 'JavaScript', tool, '--in', page, '--out', out]):
@@ -437,7 +445,7 @@ def run_ro_data(repo, page, out):
             continue
         if p.returncode == 0 and os.path.exists(out) and os.path.getsize(out) > 0:
             return True, (p.stdout + p.stderr).strip()
-        return False, (p.stdout + p.stderr).strip().splitlines()[-1:] or ['ro_data.js failed']
+        return False, failure_reason(p.stdout + '\n' + p.stderr)
     raise SystemExit('Neither node nor osascript is available to run tools/ro_data.js')
 
 
@@ -460,8 +468,7 @@ def backfill(conn, repo, dry_run=False, log=print):
                 f.write(body)
             ok, msg = run_ro_data(repo, page, out)
             if not ok:
-                reason = msg[0] if isinstance(msg, list) else msg
-                reason = re.sub(r'^.*?Error: ', '', reason)[:300]
+                reason = msg
                 if not dry_run:
                     with conn.transaction():
                         rid = _open_run(cur, 'backfill_git', SOURCE_PAGE, sha, {'page_sha256': sha256(body)})

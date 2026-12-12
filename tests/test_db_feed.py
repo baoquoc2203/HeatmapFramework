@@ -159,6 +159,23 @@ class Rejects(unittest.TestCase):
         self.assertEqual(f, before)
 
 
+class BackfillMessages(unittest.TestCase):
+    """A page ro_data.js cannot read is recorded with ro_data.js's own error, under Node and under osascript."""
+
+    def test_reason(self):
+        import radar_db
+        node = ("/repo/tools/ro_data.js:96\n  if (!html.includes(need)) throw new Error('ro-signals.html layout changed');\n"
+                "                            ^\n\nError: ro-signals.html layout changed \u2014 missing const BTCV=; update tools/ro_data.js\n"
+                "    at Object.<anonymous> (/repo/tools/ro_data.js:96:35)\n\nNode.js v24.22.3\n")
+        jxa = ("tools/ro_data.js: execution error: Error: Error: ro-signals.html layout changed \u2014 missing id=\"brk\"; "
+               "update tools/ro_data.js (-2700)\n")
+        self.assertEqual(radar_db.failure_reason(node),
+                         'ro-signals.html layout changed \u2014 missing const BTCV=; update tools/ro_data.js')
+        self.assertEqual(radar_db.failure_reason(jxa),
+                         'ro-signals.html layout changed \u2014 missing id="brk"; update tools/ro_data.js')
+        self.assertEqual(radar_db.failure_reason(''), 'ro_data.js failed')
+
+
 class Migrations(unittest.TestCase):
     """Static checks on the SQL: every migration has a rollback; no secret-looking text in SQL or tools."""
 
