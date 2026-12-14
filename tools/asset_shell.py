@@ -220,6 +220,9 @@ JS = r'''<script id="cre-shell-js">
   if(cone) P.push({k:'cone',t:'Cone',nodes:[cone],e:TT('Cone biến động / ADA','Volatility cone / ADA'),h:TT(`Cone <em>biến động</em>`,`Volatility <em>cone</em>`),c:'26T',i:'<path d="M3 12h18"/><path d="M3 12l18-8M3 12l18 8"/>'});
   if(secs[0]) P.push({k:'weekly',t:TT('Wyckoff tuần','Weekly Wyckoff'),nodes:[secs[0]],e:TT('Wyckoff / tuần','Wyckoff / weekly'),h:TT(`Chu kỳ <em>Wyckoff</em> tuần`,`Weekly <em>Wyckoff</em> cycle`),c:'Dec 3',i:'<path d="M3 17l5-6 4 3 4-7 5 5"/>'});
   if(secs[1]) P.push({k:'scenario',t:TT('Kịch bản 14N','14-day scenarios'),nodes:[secs[1]],e:TT('Đáy range / kịch bản','Range floor / scenarios'),h:TT(`Kịch bản <em>7–14 ngày</em>`,`<em>7–14 day</em> scenarios`),c:'Dec 3',i:'<path d="M3 12h6l3-6 3 12 3-6h3"/>'});
+  // optional page: a cycle-forecast section the dashboard renders itself (BTC: R-CYC-001)
+  const cyc=q('.wrap>#cycle-sec');
+  if(cyc) P.push({k:'cycle',t:TT('Dự báo chu kỳ','Cycle forecast'),nodes:[cyc],e:TT('Dự báo chu kỳ / ','Cycle forecast / ')+ASSET,h:TT(`Đỉnh chu kỳ <em>2029</em>`,`Cycle peak <em>2029</em>`),c:'C',i:'<path d="M3 19c3 0 4-11 9-11s6 11 9 11"/><path d="M12 3v5"/>'});
   const all=P.flatMap(p=>p.nodes).filter(Boolean);
 
   // ── prose: hide long legend sentences and analysis notes; colour keys stay ──
@@ -321,7 +324,7 @@ body{padding-top:52px!important}
   a.addEventListener('click',function(e){ var r=document.referrer; if(history.length>1&&r&&r.indexOf(location.origin)===0){ e.preventDefault(); history.back(); } });
 })();
 </script></div>"""
-for f in sorted(ROOT.glob('BTC_report_*.html')) + sorted(ROOT.glob('ADA_report_*.html')) + sorted(ROOT.glob('ADA_monthly_map_*.html')):
+for f in sorted(ROOT.glob('BTC_report_*.html')) + sorted(ROOT.glob('BTC_cycle_report_*.html')) + sorted(ROOT.glob('ADA_report_*.html')) + sorted(ROOT.glob('ADA_monthly_map_*.html')):
     t = f.read_text(encoding='utf-8')
     t = re.sub(r'<div id="cre-back-wrap">[\s\S]*?</script></div>', '', t)
     home = 'btc-dashboard.html' if f.name.startswith('BTC') else 'ada-dashboard.html'

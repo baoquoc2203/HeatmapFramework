@@ -1,0 +1,477 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>BTC cycle report: CYC v2 (Dec 14 2026)</title><meta name="claude:search" content="BTC cycle peak ATH 2029 CYC v2 Wyckoff macro ETF funding Fear Greed astro Shmita"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap" rel="stylesheet"><style>
+/* VOICE work: an analyst's daily market report, dense and exact, read by DiceQ and passed to his boss
+   IDEA a night-watch navigation chart: position fix, heading, sea state ahead, charted hazards
+   PICTURE the price chart as a survey chart: zones as shoals, registered levels as contours, the volatility fan as the sea state ahead
+   COLOUR night sea #0b1a22, chart panel #102531, ink #e9f2f3, route magenta #e0218a, contour #c9803f, sea #2f9fc4
+   TYPE Overpass (highway-sign lettering) 800 for titles and figures, 400/600 for text
+   LAYOUT finding and decision across the top, instrument tiles in one row, the chart full width beneath; sections keep the CRE template order */
+:root{color-scheme:dark;--bg:#0b1a22;--panel:#102531;--raise:#163240;--line:#1f3b48;--axis:#36596a;--ink:#e9f2f3;--ink2:#a5bbc3;--ink3:#86a2ab;--route:#e0218a;--contour:#c9803f;--sea:#2f9fc4;--up:#18b29a;--down:#ef6a5a;--warn:#fbb315;--serious:#f18a59;--crit:#dc3c3d;--good:#0aac23;--astro:#9887ef;--bA:#84b9f3;--bB:#519ced;--bC:#257de0;--bD:#1757ac;--res:#4d6873}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Overpass,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(16px,4vw)}
+a{color:var(--ink)}a:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--route);outline-offset:2px}
+h1,h2,h3{font-weight:800;line-height:1.08;letter-spacing:-.02em;text-wrap:balance;margin:0}
+h1{font-size:clamp(26px,3.4vw,40px);max-width:30ch}
+h2{font-size:clamp(22px,2.6vw,28px)}
+h3{font-size:19px;margin:22px 0 8px}
+p{margin:8px 0;max-width:78ch}
+b,strong{font-weight:600;color:#fff}
+.small{font-size:13px;color:var(--ink3)}
+.mute{color:var(--ink2)}
+code{font-size:14px;color:var(--ink2);overflow-wrap:anywhere}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.top{background:linear-gradient(180deg,#0d2230,#0b1a22);border-bottom:1px solid var(--line);padding:18px 0 14px}
+.top .wrap{display:flex;flex-direction:column}
+.top figure{margin:16px 0 0}
+.meta{font-size:14px;color:var(--ink2);margin:0 0 10px}
+.headrow{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:14px 28px;align-items:end}
+.decision{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:baseline;justify-content:flex-end}
+.decision .word{font-weight:800;font-size:clamp(44px,5.2vw,60px);line-height:1;letter-spacing:-.02em;color:#fff}
+.decision .what{font-size:15px;color:var(--ink2);max-width:30ch}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:14px}
+.tile{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.tile .lab{font-size:14px;color:var(--ink2)}
+.tile .val{font-weight:800;font-size:clamp(24px,2.6vw,30px);line-height:1.15;margin-top:2px;white-space:nowrap}
+.tile .sub{font-size:14px;color:var(--ink2);margin-top:4px}
+.up{color:var(--up);white-space:nowrap}.down{color:var(--down);white-space:nowrap}
+.chip{display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:600;padding:2px 9px;border-radius:99px;border:1px solid var(--axis);color:var(--ink);white-space:nowrap;background:var(--raise)}
+.chip i{width:8px;height:8px;border-radius:2px;display:inline-block}
+.chip.warn i{background:var(--warn)}.chip.serious i{background:var(--serious)}.chip.crit i{background:var(--crit)}.chip.good i{background:var(--good)}
+.chip.upc i{background:var(--up)}.chip.downc i{background:var(--down)}.chip.astro i{background:var(--astro)}.chip.sea i{background:var(--sea)}.chip.neutral i{background:var(--ink3)}
+nav.toc{position:relative;z-index:5;background:#0b1a22f2;border-bottom:1px solid var(--line)}
+nav.toc .wrap{display:flex;gap:4px 18px;overflow-x:auto;padding-top:9px;padding-bottom:9px;white-space:nowrap;scrollbar-width:thin}
+nav.toc a{color:var(--ink2);text-decoration:none;font-size:14px;font-weight:600;flex:none}
+nav.toc a:hover{color:#fff}
+@media(min-width:900px){nav.toc{position:sticky;top:0}}
+section.band{padding:34px 0 8px;border-bottom:1px solid #15303c}
+section.band h2{margin-bottom:4px}
+.lede{font-size:17px;color:var(--ink2);margin:6px 0 14px;max-width:80ch}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.g-wide{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.6fr);gap:18px;align-items:start}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.panel>h3:first-child{margin-top:0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin:12px 0;max-width:none}
+.card b:first-child{color:#fff}
+figure{margin:12px 0}
+figcaption{font-size:14px;color:var(--ink2);margin-top:8px;max-width:none}
+.fig{position:relative;width:100%}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.fig.price{height:clamp(400px,44vw,500px)}
+.fig.vi{height:260px}
+.fig.dial{height:300px}
+svg text{font-family:Overpass,system-ui,sans-serif;font-size:13px;fill:var(--ink2);paint-order:stroke;stroke:var(--panel);stroke-width:4px;stroke-linejoin:round}
+svg .hl{fill:var(--ink);font-weight:600}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;color:var(--ink2);margin-top:6px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend .sw{flex:none}
+.sw{width:14px;height:10px;border-radius:2px;display:inline-block}
+.sw.line{height:0;border-top:2px dashed var(--contour);width:16px;border-radius:0}
+.seg{display:flex;height:28px;gap:2px;border-radius:4px;overflow:hidden;margin:6px 0 4px}
+.seg.thin{height:8px;border-radius:99px}
+.seg>span{display:flex;align-items:center;padding-left:6px;font-size:13px;font-weight:600;color:#fff;white-space:nowrap;overflow:visible}
+.segrow{display:grid;grid-template-columns:minmax(9em,15em) minmax(0,1fr);gap:4px 14px;align-items:center;padding:6px 0;border-top:1px solid #17323f}
+.segrow:first-of-type{border-top:0}
+.segrow .nm{font-size:14px}
+.segrow .nm small{display:block;color:var(--ink3);font-size:13px}
+.meter{height:10px;background:#1d3a48;border-radius:99px;overflow:hidden;position:relative}
+.meter>i{position:absolute;left:0;top:0;bottom:0;border-radius:99px}
+.mrow{display:grid;grid-template-columns:9.5em minmax(0,1fr) 4.5em;gap:10px;align-items:center;font-size:14px;padding:4px 0}
+.mrow .v{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ladder{display:grid;gap:0}
+.lrow{display:grid;grid-template-columns:7.2em 5.2em minmax(0,1fr);gap:4px 12px;padding:7px 8px;border-top:1px solid #17323f;font-size:14px;align-items:baseline}
+.lrow .p{font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:600}
+.lrow .d{font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--ink2);text-align:right}
+.lrow.now{background:#2a1630;border-top:1px solid var(--route);border-bottom:1px solid var(--route)}
+.lrow.now .p{color:#fff}
+.lrow.live{color:var(--ink3)}
+.ladder.zr .lrow{grid-template-columns:11em 5.4em minmax(0,1fr)}
+.lrow .k{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:6px;vertical-align:1px}
+.track{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:10px 0}
+.track>div{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:14px;color:var(--ink2)}
+.track>div b{display:block;font-size:16px;color:var(--ink)}
+.track>div.on{border-color:var(--route);background:#2a1630}
+.track>div.alt{border-style:dashed;border-color:var(--sea)}
+.chain{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.chain span{font-size:14px;padding:5px 10px;border-radius:8px;background:var(--panel);border:1px solid var(--line);color:var(--ink2);white-space:nowrap}
+.chain span.on{border-color:var(--route);color:#fff;background:#2a1630}
+.chain span.alt{border-style:dashed;border-color:var(--sea);color:#fff}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(11em,1fr));gap:10px;margin:12px 0}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.kpi .lab{font-size:13px;color:var(--ink2)}
+.kpi .val{font-weight:800;font-size:22px;line-height:1.2}
+.kpi .sub{font-size:13px;color:var(--ink3)}
+.when{display:grid;grid-template-columns:6.5em minmax(0,1fr);gap:4px 14px;font-size:14px;padding:6px 0;border-top:1px solid #17323f}
+.when .dt{font-weight:600;white-space:nowrap}
+.evl{display:grid;grid-template-columns:4.6em 18px minmax(0,1fr);gap:4px 10px;align-items:center;font-size:14px;padding:5px 0;border-top:1px solid #17323f}
+.evl .dt{font-weight:600;white-space:nowrap}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:8px 0;background:var(--panel);border-radius:10px;overflow:hidden}
+td,th{border-bottom:1px solid #1b3643;padding:7px 9px;vertical-align:top;text-align:left}
+th{background:#132c38;color:var(--ink2);font-weight:600;white-space:nowrap}
+tr:last-child td{border-bottom:0}
+td b{color:#fff}
+.kv td:first-child{color:var(--ink2);width:13em}
+.status td:first-child{width:9em;white-space:nowrap}
+.stretch{align-items:stretch}
+ul.branches{list-style:none;padding:0;margin:8px 0}
+ul.branches li{padding:3px 0;font-size:15px}
+ul.branches li b{display:inline-block;min-width:3.2em;font-variant-numeric:tabular-nums}
+details{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:12px 0}
+details summary{cursor:pointer;font-weight:600}
+pre{background:#0b1a22;border:1px solid var(--line);border-radius:8px;padding:10px 12px;overflow-x:auto;font-size:13px;color:var(--ink2)}
+.brief{font-size:19px;line-height:1.5;color:var(--ink);max-width:70ch;border-left:3px solid var(--route);padding-left:16px}
+.tipbox{position:absolute;pointer-events:none;background:#0a1820f5;border:1px solid var(--axis);border-radius:8px;padding:8px 10px;font-size:13px;color:var(--ink2);min-width:150px;z-index:10;display:none}
+.tipbox .v{color:#fff;font-weight:600;font-size:14px}
+.tipbox .r{display:flex;justify-content:space-between;gap:12px;white-space:nowrap}
+footer{padding:26px 0 40px;color:var(--ink2);font-size:14px}
+@media(max-width:900px){.headrow{grid-template-columns:minmax(0,1fr)}.decision{justify-content:flex-start}.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.g-wide,.grid2{grid-template-columns:minmax(0,1fr)}.grid3{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;order:3}.top figure{order:2}.tile{padding:9px 10px}.tile .val{font-size:21px;white-space:normal}.tile .sub{font-size:13px}.decision .word{font-size:40px}.meta{font-size:13px}.track{grid-template-columns:repeat(2,minmax(0,1fr))}.segrow{grid-template-columns:minmax(0,1fr)}.lrow{grid-template-columns:6.4em 4.6em minmax(0,1fr)}table{font-size:13px}td,th{padding:6px 5px}.fig.price{height:440px}.brief{font-size:17px}}
+
+.fig.cyc{height:clamp(380px,46vw,520px)}.fig.hist{height:230px}
+.wfrow{display:grid;grid-template-columns:6.5em minmax(0,1fr) 4em;gap:10px;align-items:center;font-size:14px;padding:5px 0}
+.wfrow .v{text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
+.wft{position:relative;height:14px;background:#1d3a48;border-radius:99px}
+.wft i{position:absolute;top:0;bottom:0;background:var(--sea);border-radius:99px}
+.wft b{position:absolute;top:-3px;width:3px;height:20px;background:#fff;border-radius:2px;margin-left:-1px}
+.wft u{position:absolute;top:-5px;bottom:-5px;width:0;border-left:2px dashed var(--route)}
+table.tiers td:first-child,table.claims td:first-child b{white-space:nowrap}
+</style></head><body><div id="cre-back-wrap"><style>
+#cre-back{position:fixed;top:14px;left:14px;z-index:9999;display:inline-flex;align-items:center;gap:6px;padding:8px 12px;border-radius:9px;
+  font:600 12px ui-monospace,SFMono-Regular,Menlo,monospace;color:#edf2f5;background:rgba(17,24,32,.88);border:1px solid rgba(173,191,211,.24);
+  text-decoration:none;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 6px 20px rgba(0,0,0,.25)}
+#cre-back:hover{border-color:#54d6b4;color:#54d6b4}
+body{padding-top:52px!important}
+@media print{#cre-back{display:none}body{padding-top:0!important}}
+</style><a id="cre-back" href="btc-dashboard.html">← <span id="cre-back-t"></span></a><script>
+(function(){ var a=document.getElementById('cre-back'), en=false;
+  try{ en=(new URLSearchParams(location.search).get('lang')||localStorage.getItem('cre-lang'))==='en'; }catch(e){}
+  document.getElementById('cre-back-t').textContent=en?'Back':'Quay lại';
+  a.title=en?'Back to the previous page':'Quay lại trang trước';
+  // go back when we came from this site, otherwise open the asset's dashboard
+  a.addEventListener('click',function(e){ var r=document.referrer; if(history.length>1&&r&&r.indexOf(location.origin)===0){ e.preventDefault(); history.back(); } });
+})();
+</script></div>
+<header class="top"><div class="wrap">
+<p class="meta">CYC v2 cycle report for BTC, computed on the Dec 13 2026 settle ($47,606.99). Method frozen in CYC-PREREG v2 (commit 2fcf3b8) before a single registered run; every tier of the framework takes part.</p>
+<div class="headrow">
+<h1>The next Bitcoin peak most likely comes in late 2029. A new all-time high by then is a coin flip, and the Dec 5 low is more likely to break first.</h1>
+<div class="decision"><span class="word">WAIT</span><span class="what">Unchanged from S157: flat, 75% reserve. These are class C research claims (CRE-LAB); no position, size or trigger depends on them.</span></div>
+</div>
+<div class="tiles">
+<div class="tile"><div class="lab">Cycle peak, median date</div><div class="val">Oct 19 2029</div><div class="sub">Half the paths: Aug 23 2029 to Dec 1 2029</div></div>
+<div class="tile"><div class="lab">New all-time high by end-2029</div><div class="val">54%</div><div class="sub">v1 said 73%. In calendar 2028: 21% (v1 47%)</div></div>
+<div class="tile"><div class="lab">Dec 5 close is the cycle low</div><div class="val">37%</div><div class="sub">A close below $43,085.14 by Mar 13 2027: 61%</div></div>
+<div class="tile"><div class="lab">Cycle peak level, median</div><div class="val">$144K</div><div class="sub">Half the paths: $79.4K to $182K</div></div>
+</div>
+<figure><div class="fig cyc" id="cyc-map" role="img" aria-label="Bitcoin daily close on a log scale from 2013 with the four halvings, cycle peaks and lows, the 124,740 all-time-high line and the projected windows for the next peak and the first new all-time high"></div>
+<figcaption>Daily close, log scale (weekly points before Dec 2026). Shaded columns: the middle half of the simulated dates for the first close above $124,740 (contour) and for the cycle peak (sea), with lighter 10–90% ranges. The vertical bar at the median peak date spans the middle half of the peak level. Dashed verticals: halvings; the 2028 one is an estimate (Apr 17 2028).</figcaption></figure>
+</div></header><nav class="toc" aria-label="Sections"><div class="wrap">
+<a href="#gps">Market GPS</a><a href="#node1">Node 1: the low</a><a href="#trees">Trees and claims</a><a href="#timing">Timing and level</a>
+<a href="#audit">Validation</a><a href="#astro">Astro</a><a href="#risk">Risk</a><a href="#brief">Brief</a><a href="#register">Register</a><a href="#delta">Delta</a><a href="#corr">Corrections</a></div></nav>
+<section class="band" id="gps"><div class="wrap">
+<h2>Market GPS: 14 months after the peak, 65.5% below it</h2>
+<p class="lede">The clock and the depth disagree. In the three completed cycles the final low came 12.0 to 13.5 months after the peak, so by time the low is due; those lows were 76.6% to 84.7% below the peak, and today's is 65.5%, so by depth it is not. Tier 1 reads Markdown (primary) with Phase A done as the alternate (S157).</p>
+<div class="scroll"><table><thead><tr><th>Halving</th><th>Cycle peak</th><th>Halving to peak, months</th><th>Cycle low</th><th>Drawdown</th><th>Peak to low, months</th><th>Prior low to this peak, months</th><th>Prior low to this peak</th></tr></thead><tbody><tr><td><b>2012</b></td><td>Nov 29 2013, $1,127</td><td>12.0</td><td>Jan 13 2015, $172</td><td>84.7%</td><td>13.5</td><td>—</td><td>—</td></tr><tr><td><b>2016</b></td><td>Dec 15 2017, $19,665</td><td>17.2</td><td>Dec 15 2018, $3,216</td><td>83.6%</td><td>12.0</td><td>35.1</td><td>×114.2</td></tr><tr><td><b>2020</b></td><td>Nov 8 2021, $67,539</td><td>17.9</td><td>Nov 21 2022, $15,794</td><td>76.6%</td><td>12.4</td><td>34.8</td><td>×21.0</td></tr><tr><td><b>2024</b></td><td>Oct 6 2025, $124,740</td><td>17.5</td><td>Dec 5 2026, $43,085 (so far)</td><td>65.5%</td><td>14.0</td><td>34.5</td><td>×7.9</td></tr></tbody></table></div>
+<p class="small">CoinGecko closes to Nov 20 2026, Crypto.com settled closes after. Cycle peak = highest close within 24 months after the halving; cycle low = lowest close within 18 months after the peak (v1 definitions, unchanged).</p>
+</div></section>
+<section class="band" id="node1"><div class="wrap">
+<h2>Node 1: has the cycle low printed? 37%</h2>
+<p class="lede">Tier 1 sets the class and the starting frequency; each lower tier then moves it by its likelihood ratio between past final and non-final lows, capped by its rank (Tier 2 ±8 pp, Tier 3 ±6, Tier 3.5 ±5, Tier 4 ±4, Tier 5 ±3). Tiers with no history at past lows vote but cannot move the number.</p>
+<div class="panel"><h3>From the Tier 1 base to the answer</h3><div class="wfrow"><span>Tier 1</span><div class="wft"><i style="left:0;width:27.27%"></i><b style="left:27.27%"></b><u style="left:49%"></u></div><span class="v">27.3%</span></div><div class="wfrow"><span>+ Tier 2</span><div class="wft"><i style="left:0;width:29.67%"></i><b style="left:29.67%"></b><u style="left:49%"></u></div><span class="v">29.7%</span></div><div class="wfrow"><span>+ Tier 4</span><div class="wft"><i style="left:0;width:33.67%"></i><b style="left:33.67%"></b><u style="left:49%"></u></div><span class="v">33.7%</span></div><div class="wfrow"><span>+ Tier 5</span><div class="wft"><i style="left:0;width:36.67%"></i><b style="left:36.67%"></b><u style="left:49%"></u></div><span class="v">36.7%</span></div>
+<p class="small">Marker at 49% = the ceiling of the Tier 1 class (Markdown). Without the caps the chain would reach 64% and stop at 49%.</p></div>
+<div class="scroll"><table class="tiers"><thead><tr><th>Tier</th><th>Reading now</th><th>Vote and evidence</th><th>Effect</th></tr></thead><tbody><tr><td><b>Tier 1 Wyckoff</b></td><td>Structure MARKDOWN (Dec 13, S157 primary; alternate Phase A done, SC Dec 4, AR Dec 8). Mechanical Phase A: a new bear low that held 8 closes with an automatic rally of 15% or more inside them. 9 resolved events since 2013, 2 were the final low.</td><td>Sets the class: LOW NOT CONFIRMED, so the result must stay under 50%</td><td class=""><b>Base 27.3%</b></td></tr><tr><td><b>Tier 2 Macro</b></td><td>Fed HIKING: FOMC 2026-12-09: +25 bp to 4.00-4.25 %, unanimous; the dot plot points to two more hikes in 2027; second hike of 2026. Dec 2025: cut to 3.50-3.75 %. Two of the three past final lows came during hikes (Dec 2018, Nov 2022).</td><td>vote −1, LR 1.12 (finals 1/2, non-finals 3/7)</td><td class="up"><b>+2.4 pp</b></td></tr><tr><td><b>Tier 3 Liquidity / ETF</b></td><td>US spot BTC ETF net flows Dec 1-11 2026 about -$804M: Dec 1-8 -$743M (Farside via CoinStats, after +$213.88M Dec 7 and +$418.13M Dec 8); Dec 9 +$177.1M; Dec 10 -$41.1M; Dec 11 -$197.2M. Week Dec 7-11 +$570.9M ended a six-week outflow streak of -$7.78B; November -$6.2B, a monthly record.</td><td>vote −1, NO BASE RATE: no spot ETF existed at any past event</td><td class=""><b>0</b></td></tr><tr><td><b>Tier 3.5 Derivatives</b></td><td>Binance BTC funding sharply negative, a six-month low on Dec 7 (Santiment). Crypto.com BTCUSD-PERP mark 47,057.6 vs BTC_USDT last 47,086.27 at 15:38 UTC Dec 14 = -0.061 % (one snapshot, one venue); BTCUSD-PERP open interest 6,070.41 BTC.</td><td>vote +1, NO BASE RATE: no funding history in the archive</td><td class=""><b>0</b></td></tr><tr><td><b>Tier 4 Sentiment</b></td><td>Fear & Greed 13 (Dec 3), 6 (Dec 4), 5 (Dec 9); lowest within 7 days of the low = 5, under the event median 10.5.</td><td>vote +1, LR 2.25; uncapped +19.0 pp</td><td class="up"><b>+4.0 pp (cap)</b></td></tr><tr><td><b>Tier 5 Cycle</b></td><td>Timing: 13.96 months from the peak, at or past every completed final low (12.0 minimum). Depth: 65.5%, shallower than every completed final low (76.6% minimum).</td><td>timing LR 6.75 × depth LR 0.28 = 1.90; uncapped +15.4 pp</td><td class="up"><b>+3.0 pp (cap)</b></td></tr><tr><td><b>Astro</b></td><td>Low printed inside the New Moon window (t0 Dec 9); Mercury direct; Shmita 5787, year 5 of 7.</td><td>A-FIREWALL: weight 0</td><td class=""><b>0</b></td></tr><tr><td><b>CRE-VI check</b></td><td>Days with 30-day volatility like today's (4.50% a day, n=1480): 61.4% printed a close 9.5% or more below the start within 90 closes.</td><td>Bound: P(low in) ≤ 38.6%</td><td class=""><b>OK</b></td></tr></tbody></table></div>
+<p class="small">Sources for Tiers 2–4 are listed in sources/cyc2_live_2026-12-14.json and in the Sources note at the end. FW 30-day direction (R-DIR-003) reads DOWN; it is shown, not added, because its Wyckoff vote is already Tier 1.</p>
+</div></section>
+<section class="band" id="trees"><div class="wrap">
+<h2>Probability trees and claims: the peak in late 2029, the level unsure, the low likely to break first</h2>
+<p class="lede">Bands times 0.95 plus a 5% residual (R-PREREG); a band under 1% is lifted to 1% (R-NONZERO). Binary claims are held between 5% and 95% and scored against the base shown (R-A28).</p>
+<div class="grid3 stretch"><div class="panel"><h3>CYC-BTC-T1: Highest Crypto.com settled close of 2027-01-01..2030-12-31</h3><div class="seg" role="img" aria-label="CYC-BTC-T1: Below $124,740 42%, $124,740–175K 25%, $175K–250K 14%, $250K or more 13%, Residual 5%"><span style="width:42.290%;background:var(--bA)" title="Below $124,740: 42.3%">42%</span><span style="width:25.440%;background:var(--bB)" title="$124,740–175K: 25.4%">25%</span><span style="width:13.790%;background:var(--bC)" title="$175K–250K: 13.8%">14%</span><span style="width:13.470%;background:var(--bD)" title="$250K or more: 13.5%">13%</span><span style="width:5.010%;background:var(--res)" title="Residual: 5.0%"></span></div><div class="legend"><span><i class="sw" style="background:var(--bA)"></i>Below $124,740 42%</span><span><i class="sw" style="background:var(--bB)"></i>$124,740–175K 25%</span><span><i class="sw" style="background:var(--bC)"></i>$175K–250K 14%</span><span><i class="sw" style="background:var(--bD)"></i>$250K or more 13%</span><span><i class="sw" style="background:var(--res)"></i>Residual 5%</span></div></div><div class="panel"><h3>CYC-BTC-T2: Date of the highest Crypto.com settled close of 2027-01-01..2030-12-31</h3><div class="seg" role="img" aria-label="CYC-BTC-T2: By end-2028 8%, 2029 Jan–Jun 5%, 2029 Jul–Dec 70%, 2030 12%, Residual 5%"><span style="width:7.880%;background:var(--bA)" title="By end-2028: 7.9%"></span><span style="width:5.260%;background:var(--bB)" title="2029 Jan–Jun: 5.3%"></span><span style="width:69.610%;background:var(--bC)" title="2029 Jul–Dec: 69.6%">70%</span><span style="width:12.250%;background:var(--bD)" title="2030: 12.2%">12%</span><span style="width:5.000%;background:var(--res)" title="Residual: 5.0%"></span></div><div class="legend"><span><i class="sw" style="background:var(--bA)"></i>By end-2028 8%</span><span><i class="sw" style="background:var(--bB)"></i>2029 Jan–Jun 5%</span><span><i class="sw" style="background:var(--bC)"></i>2029 Jul–Dec 70%</span><span><i class="sw" style="background:var(--bD)"></i>2030 12%</span><span><i class="sw" style="background:var(--res)"></i>Residual 5%</span></div></div><div class="panel"><h3>CYC-BTC-T3: Lowest Crypto.com settled close of 2026-12-14..2027-12-31</h3><div class="seg" role="img" aria-label="CYC-BTC-T3: $43,085 or higher 34%, $37K–43,085 1%, $31K–37K 28%, Below $31K 32%, Residual 5%"><span style="width:33.730%;background:var(--bA)" title="$43,085 or higher: 33.7%">34%</span><span style="width:1.000%;background:var(--bB)" title="$37K–43,085: 1.0%"></span><span style="width:28.110%;background:var(--bC)" title="$31K–37K: 28.1%">28%</span><span style="width:32.150%;background:var(--bD)" title="Below $31K: 32.1%">32%</span><span style="width:5.010%;background:var(--res)" title="Residual: 5.0%"></span></div><div class="legend"><span><i class="sw" style="background:var(--bA)"></i>$43,085 or higher 34%</span><span><i class="sw" style="background:var(--bB)"></i>$37K–43,085 1%</span><span><i class="sw" style="background:var(--bC)"></i>$31K–37K 28%</span><span><i class="sw" style="background:var(--bD)"></i>Below $31K 32%</span><span><i class="sw" style="background:var(--res)"></i>Residual 5%</span></div></div></div>
+<div class="scroll"><table class="claims"><thead><tr><th>Claim</th><th>Resolves YES if</th><th>P</th><th>Base</th><th>v1</th><th>Resolves</th></tr></thead><tbody><tr><td><b>CYC-BTC-004</b> <span class='small'>class C</span></td><td>First Crypto.com settled close above 124,740 on or before 2029-12-31</td><td><b>54%</b></td><td>73%<br><span class='small'>v1 CYC-BTC-001</span></td><td>CYC-BTC-001 73%</td><td>2029-12-31 (YES earlier on the event)</td></tr><tr><td><b>CYC-BTC-005</b> <span class='small'>class C</span></td><td>First Crypto.com settled close above 124,740 falls in calendar 2028</td><td><b>21%</b></td><td>47%<br><span class='small'>v1 CYC-BTC-002</span></td><td>CYC-BTC-002 47%</td><td>2028-12-31 (YES earlier on the event)</td></tr><tr><td><b>CYC-BTC-006</b> <span class='small'>class C</span></td><td>Highest Crypto.com settled close of 2027-01-01..2030-12-31 is dated 2029-07-01..2029-12-31</td><td><b>73%</b></td><td>64%<br><span class='small'>v1 CYC-BTC-003</span></td><td>CYC-BTC-003 64%</td><td>2030-12-31</td></tr><tr><td><b>CYC-BTC-007</b> <span class='small'>class C</span></td><td>No Crypto.com settled close below 43,085.14 (the 2026-12-05 close) before the first close above 124,740; NO on the first lower close; if no close above 124,740 by 2029-12-31, YES that day</td><td><b>37%</b></td><td>27%<br><span class='small'>Tier 1 base rate in class (Node 1 before Tiers 2-5)</span></td><td>—</td><td>first of: lower close / ATH close / 2029-12-31</td></tr><tr><td><b>CYC-BTC-008</b> <span class='small'>class S</span></td><td>A Crypto.com settled close below 43,085.14 on or before 2027-03-13</td><td><b>61%</b></td><td>61%<br><span class='small'>CRE-VI-conditioned historical share (CYC-PREREG v2 3.4)</span></td><td>—</td><td>2027-03-13 (YES earlier on the event)</td></tr></tbody></table></div>
+<div class="card"><b>Why the all-time high fell from 73% to 54% and 2028 from 47% to 21%.</b> v1 assumed the Dec 5 low was the bottom and dated the new high from past cycles, when the climb from the low was ×21 to ×114. v2 gives that low 37%, lets a lower low raise the climb needed, and dates the crossing of $124,740 on the path shapes of 2015–17, 2018–21 and 2022–25: with a climb of about ×3, the old high is crossed late in the run-up, close to the peak.</div>
+</div></section>
+<section class="band" id="timing"><div class="wrap">
+<h2>Timing and level: the date is steady, the height is not</h2>
+<p class="lede">The peak date comes from two clocks that have agreed for three cycles: about 34.5–35.1 months from the final low and 17.2–17.9 months from the halving (12.0 in 2013). The level depends on which history you extend, and the three families disagree.</p>
+<div class="grid2">
+<figure class="panel"><h3>Date of the cycle peak</h3><div class="fig hist" id="peak-hist" role="img" aria-label="Monthly distribution of the simulated cycle-peak date, 2027 to 2030"></div><figcaption>Share of 200,000 paths by month. 20% of paths assume the rhythm breaks and spread evenly to 2030.</figcaption></figure>
+<figure class="panel"><h3>Date of the first close above $124,740</h3><div class="fig hist" id="ath-hist" role="img" aria-label="Monthly distribution of the simulated date of the first close above 124,740"></div><figcaption>Only the 55% of paths that reach it; median Jan 18 2029.</figcaption></figure>
+</div>
+<div class="scroll"><table><thead><tr><th>Level lens (each 1/3 of paths)</th><th>Next value, three ways (linear trend, decay ratio, repeat last step)</th><th>Paths above $124,740</th></tr></thead><tbody>
+<tr><td><b>Climb from the cycle low</b> (×114, ×21, ×7.9 so far)</td><td>×1.84, ×3.92, ×2.97 of the low</td><td>34%</td></tr>
+<tr><td><b>Peak over previous peak</b> (×17.4, ×3.43, ×1.85)</td><td>×0.51, ×1.33, ×0.99 of $124,740</td><td>34%</td></tr>
+<tr><td><b>Peak above the log-log trend</b> (log10 residual 0.87, 0.77, 0.50, 0.17)</td><td>-0.02, +0.10, -0.16 at the drawn peak date</td><td>98%</td></tr>
+</tbody></table></div>
+<p class="small">The log-log trend (fitted on every close since 2013) still rises fast enough that even a peak below it clears $124,740, while the two ratio families say the shrinking cycles may not. Which family holds is the largest open question in this report.</p>
+<h3>Replay: the same anchored projection made from the 2018 and 2022 lows, with only the cycles known then</h3>
+<div class="scroll"><table><thead><tr><th>From the low of</th><th>Peak: projected vs actual</th><th>Error, months</th><th>Old high regained: projected vs actual</th><th>Error, months</th></tr></thead><tbody><tr><td>Dec 15 2018</td><td>Sep 23 2021 vs Nov 8 2021</td><td>-1.5</td><td>Nov 20 2020 vs Dec 16 2020</td><td>-0.8</td></tr><tr><td>Nov 21 2022</td><td>Sep 15 2025 vs Oct 6 2025</td><td>-0.7</td><td>Nov 11 2024 vs Mar 4 2024</td><td>+8.3</td></tr></tbody></table></div>
+<p class="small">These errors set the timing noise: 1.2 months for the peak, 5.9 for the crossing (the spot-ETF run of 2024 came 8 months early).</p>
+</div></section>
+<section class="band" id="audit"><div class="wrap">
+<h2>Validation: the lower tiers have not yet earned their weight</h2>
+<p class="lede">Each past Phase A event was replayed with only the events resolved before it. The tier adjustments scored a Brier of 0.254 against 0.237 for the Tier 1 frequency alone (9 events, 2 finals): no measured skill. They are in the number because the framework's hierarchy puts them there; the caps keep them small.</p>
+<div class="scroll"><table><thead><tr><th>Variant (reported, not registered)</th><th>P(low in)</th><th>ATH by end-2029</th><th>ATH in 2028</th><th>Peak 2029-H2</th><th>Lower close by Mar 13</th></tr></thead><tbody><tr><td>AR 10%</td><td>25.9%</td><td>—</td><td>—</td><td>—</td><td>—</td></tr><tr><td>AR 20%</td><td>current low is not an event under this definition</td><td>—</td><td>—</td><td>—</td><td>—</td></tr><tr><td>AGE 5</td><td>43.8%</td><td>—</td><td>—</td><td>—</td><td>—</td></tr><tr><td>uncapped tiers</td><td>49.0%</td><td>56%</td><td>22%</td><td>74%</td><td>49%</td></tr><tr><td>Tier 1 only</td><td>—</td><td>52%</td><td>20%</td><td>73%</td><td>70%</td></tr><tr><td>broken 0.10</td><td>—</td><td>55%</td><td>21%</td><td>81%</td><td>61%</td></tr><tr><td>broken 0.30</td><td>—</td><td>53%</td><td>21%</td><td>66%</td><td>61%</td></tr></tbody></table></div>
+<p class="small">The claims move by a few points across definitions; the ATH and peak-date claims barely move with Node 1, because the peak date is anchored to the halving as much as to the low.</p>
+</div></section>
+<section class="band" id="astro"><div class="wrap">
+<h2>Astro intelligence: New Moon at three of four peaks, nothing significant, weight 0</h2>
+<p class="lede">Permanent layer, firewalled (A-FIREWALL): it changed no number above. The turning points were tested against the share of days in each state since 2013 with an exact binomial tail.</p>
+<div class="grid2"><div><div class="scroll"><table><thead><tr><th>Turning point</th><th>Date</th><th>Moon window</th><th>Mercury</th><th>Hebrew year</th></tr></thead><tbody><tr><td>Peak</td><td>Nov 29 2013</td><td>New</td><td>Direct</td><td>5774, year 6</td></tr><tr><td>Final Low</td><td>Jan 13 2015</td><td>Disturbance</td><td>Pre-Shadow</td><td>5775, year 7 (Shmita)</td></tr><tr><td>Peak</td><td>Dec 15 2017</td><td>New</td><td>Retrograde</td><td>5778, year 3</td></tr><tr><td>Final Low</td><td>Dec 15 2018</td><td>Disturbance</td><td>Post-Shadow</td><td>5779, year 4</td></tr><tr><td>Peak</td><td>Nov 8 2021</td><td>New</td><td>Direct</td><td>5782, year 7 (Shmita)</td></tr><tr><td>Final Low</td><td>Nov 21 2022</td><td>New</td><td>Direct</td><td>5783, year 1</td></tr><tr><td>Peak</td><td>Oct 6 2025</td><td>Full</td><td>Direct</td><td>5786, year 4</td></tr><tr><td>Current Low (Unscored)</td><td>Dec 5 2026</td><td>New</td><td>Direct</td><td>5787, year 5</td></tr></tbody></table></div></div>
+<div><div class="scroll"><table><thead><tr><th>Test (DiceQ's signs)</th><th>Hits</th><th>Base</th><th>p</th></tr></thead><tbody><tr><td>A1 peaks in a New Moon window</td><td>3 of 4</td><td>37.3%</td><td>0.15</td></tr><tr><td>A2 final lows in a Full Moon window</td><td>0 of 3</td><td>37.2%</td><td>1.00</td></tr><tr><td>A3 peaks with Mercury not direct</td><td>1 of 4</td><td>48.5%</td><td>0.93</td></tr><tr><td>A4 final lows with Mercury not direct</td><td>2 of 3</td><td>48.5%</td><td>0.48</td></tr></tbody></table></div>
+<p class="small">New Moon windows held 3 of 4 cycle peaks (p = 0.15), in line with the bearish-reversal sign, but none of the 3 final lows fell in a Full Moon window, and the current low sits in a New Moon window. With 4 peaks and 3 lows no test can reach significance.</p></div></div>
+<div class="grid2">
+<div class="panel"><h3>Cosmic context of the projected windows</h3><p>Peak window (middle half, Aug 23 2029 to Dec 1 2029): Mercury pre-shadow Aug 13 2029, retrograde Sep 2 2029 to Sep 25 2029, shadow ends Oct 9 2029. A-MERCURY flags breakout failures in retrograde; a peak inside it would be a turn, not a breakout.</p><p>Crossing window (middle half, Jul 13 2028 to Jul 11 2029): Mercury retrograde Sep 19 2028 to Oct 11 2028; Jan 7 2029 to Jan 27 2029; May 1 2029 to May 25 2029.</p></div>
+<div class="panel"><h3>Shmita (symbolic, weight 0)</h3><p>The next Shmita year, 5789, runs Sep 21 2028 to Sep 9 2029 (Elul 29). The median peak date falls 40 days after it; the median crossing falls inside it. Past cycles: the 2015 final low came in Shmita year 5775, the 2021 peak in Shmita year 5782, the 2022 low two months after its Elul 29.</p></div></div>
+<div class="card"><b>Proposals for DiceQ, not registered (A-AH is approved but not live):</b> AH-CYC-1, the 2027–2030 highest close falls in a New Moon window (base 37.3%, stated 42.3% under the A-MOON +5 pp convention); AH-CYC-2, it falls inside a Mercury shadow or retrograde (base 48.5%, stated 53.5%). Each would resolve with CYC-BTC-T2 and could not change any core probability.</div>
+</div></section>
+<section class="band" id="risk"><div class="wrap">
+<h2>Risk and execution: nothing changes today; the first checks come in 2027</h2>
+<div class="ladder">
+<div class="lrow"><span class="p">Mar 13 2027</span><span class="d">S class</span><span>CYC-BTC-008: any close below $43,085.14? Model 61%, base 61%. A YES also settles CYC-BTC-007 (NO).</span></div>
+<div class="lrow"><span class="p">Dec 31 2027</span><span class="d">Tree</span><span>CYC-BTC-T3: the lowest close of Dec 14 2026 – 2027.</span></div>
+<div class="lrow"><span class="p">Dec 31 2028</span><span class="d">C class</span><span>CYC-BTC-005 (first close above $124,740 in 2028) against v1's CYC-BTC-002.</span></div>
+<div class="lrow"><span class="p">Dec 31 2029</span><span class="d">C class</span><span>CYC-BTC-004 and CYC-BTC-007 against v1's CYC-BTC-001.</span></div>
+<div class="lrow"><span class="p">Dec 31 2030</span><span class="d">C class</span><span>CYC-BTC-006, T1, T2 against v1's CYC-BTC-003.</span></div></div>
+<p class="small">The daily engine is unchanged: WAIT, SCL-B011, Z17/Z18 and the FW direction call keep their own rules. If CYC-BTC-008 and T3 both resolve against Node 1, Node 1 is reviewed before any v3.</p>
+</div></section>
+<section class="band" id="brief"><div class="wrap"><h2>Executive brief</h2>
+<p class="brief">Every tier was run, in hierarchy order: Wyckoff keeps the Dec 5 low unconfirmed (37% that it holds), and the lower tiers, which have shown no skill at past lows, add 9 points within their caps. The peak date is the stable part: Aug 23 2029 to Dec 1 2029 for the middle half, 70% for the second half of 2029. A new high by the end of 2029 is 54%, not v1's 73%, because a lower low and smaller climbs both push it later or out of reach.</p></div></section>
+<section class="band" id="register"><div class="wrap"><h2>Forecast register: CYC v1 and v2, all open</h2>
+<div class="scroll"><table><thead><tr><th>ID</th><th>Kind</th><th>P (trees: A / B / C / D / residual)</th><th>Pre-registration</th><th>Status</th></tr></thead><tbody><tr><td><b>CYC-BTC-001</b></td><td>CLAIM</td><td>73%</td><td>R-CYC-001 (v1)</td><td>OPEN</td></tr><tr><td><b>CYC-BTC-002</b></td><td>CLAIM</td><td>47%</td><td>R-CYC-001 (v1)</td><td>OPEN</td></tr><tr><td><b>CYC-BTC-003</b></td><td>CLAIM</td><td>64%</td><td>R-CYC-001 (v1)</td><td>OPEN</td></tr><tr><td><b>CYC-BTC-004</b></td><td>CLAIM</td><td>54%</td><td>decisions/CYC-PREREG_v2.md</td><td>OPEN</td></tr><tr><td><b>CYC-BTC-005</b></td><td>CLAIM</td><td>21%</td><td>decisions/CYC-PREREG_v2.md</td><td>OPEN</td></tr><tr><td><b>CYC-BTC-006</b></td><td>CLAIM</td><td>73%</td><td>decisions/CYC-PREREG_v2.md</td><td>OPEN</td></tr><tr><td><b>CYC-BTC-007</b></td><td>CLAIM</td><td>37%</td><td>decisions/CYC-PREREG_v2.md</td><td>OPEN</td></tr><tr><td><b>CYC-BTC-008</b></td><td>CLAIM</td><td>61%</td><td>decisions/CYC-PREREG_v2.md</td><td>OPEN</td></tr><tr><td><b>CYC-BTC-T1</b></td><td>TREE</td><td>42% / 25% / 14% / 13% / 5%</td><td>decisions/CYC-PREREG_v2.md</td><td>OPEN</td></tr><tr><td><b>CYC-BTC-T2</b></td><td>TREE</td><td>8% / 5% / 70% / 12% / 5%</td><td>decisions/CYC-PREREG_v2.md</td><td>OPEN</td></tr><tr><td><b>CYC-BTC-T3</b></td><td>TREE</td><td>34% / 1% / 28% / 32% / 5%</td><td>decisions/CYC-PREREG_v2.md</td><td>OPEN</td></tr></tbody></table></div>
+<p class="small">stores/cycle_claims.jsonl, hash-chained; the v2 spec is results/CYC_v2_BTC_2026-12-14.json (SHA-256 b3c017cdc9d5de60…).</p></div></section>
+<section class="band" id="delta"><div class="wrap"><h2>Delta table: v1 to v2</h2>
+<div class="scroll"><table><thead><tr><th>Item</th><th>v1 (Dec 14, 22:19 ICT)</th><th>v2 (this report)</th></tr></thead><tbody>
+<tr><td>Evidence used</td><td>Tier 5 only; Wyckoff and Astro shown at weight 0</td><td>Tiers 1–5 in hierarchy order with caps; CRE-VI check; Astro and Shmita tested at weight 0</td></tr>
+<tr><td>The Dec 5 low</td><td>Assumed to be the cycle low</td><td>37% that it is; otherwise analog lows</td></tr>
+<tr><td>New high by end-2029</td><td>73%</td><td>54%</td></tr>
+<tr><td>New high in calendar 2028</td><td>47%</td><td>21%</td></tr>
+<tr><td>Peak dated Jul–Dec 2029</td><td>64%</td><td>73%</td></tr>
+<tr><td>Timing noise</td><td>2 months (peak), 3 (high)</td><td>1.2 months (peak), 5.9 (crossing), from the replay</td></tr>
+<tr><td>Crossing date</td><td>From past regain times (×21–×114 climbs)</td><td>From the path shapes, given the drawn level</td></tr>
+</tbody></table></div></div></section>
+<section class="band" id="corr"><div class="wrap"><h2>Corrections: two defects found after the run; the registered numbers stand</h2>
+<div class="scroll"><table><thead><tr><th>Defect</th><th>What happened</th><th>Size (post-hoc, unregistered)</th></tr></thead><tbody>
+<tr><td><b>DEFECT-1</b> Tier 4</td><td>Events from 2013–2015 have no Fear &amp; Greed reading but were counted as an observed vote of 0.</td><td>LR 2.25 instead of 1.6667; the 4 pp cap binds either way, so Node 1 is unchanged.</td></tr>
+<tr><td><b>DEFECT-2</b> Node 2</td><td>The 30-day merge folded the late, shallow undercuts (Nov 26 2018, Nov 9 2022) into their own final lows, so about 9 in 10 "the low breaks" draws came from two analogs: Oct 2014 (another −47%) and Sep 2022 (another −15%).</td><td>T3 band shares before the 5% residual, registered 37% / 0% / 30% / 34%, fixed 37% / 14% / 22% / 28%: the $37K–43,085 band is the one the defect empties. ATH by end-2029 54% → 56%; peak 2029-H2 73% → 76%.</td></tr>
+</tbody></table></div>
+<p class="small">R-NO-SILENT: the registered claims and trees are not edited. A v2.1 with both fixes can be registered only as a new, separately scored set, if DiceQ approves.</p>
+</div></section><footer><div class="wrap"><p class="small">Sources for the live readings (Dec 14 2026): Federal Reserve and Central Banking on the Dec 9 FOMC; The Block, CoinStats/Farside, Crypto Briefing and CryptoSlate on ETF flows; Santiment via edgeX on funding; PrimeXBT and Crypto Briefing on Fear &amp; Greed; Crypto.com MCP for the perp mark and spot. Full URLs in sources/cyc2_live_2026-12-14.json.</p><p>Structural orientation and probabilistic output — not financial advice.</p></div></footer><script type="application/json" id="viz-data">{"hist":[["2013-04-27",135.3],["2013-05-04",116.79],["2013-05-11",114.71],["2013-05-18",120.5],["2013-05-25",134.6],["2013-06-01",121.3],["2013-06-08",108.4],["2013-06-15",99.99],["2013-06-22",107.25],["2013-06-29",95.39],["2013-07-06",68.08],["2013-07-13",95.58],["2013-07-20",89.28],["2013-07-27",94.0],["2013-08-03",104.86],["2013-08-10",103.77],["2013-08-17",114.4],["2013-08-24",122.0],["2013-08-31",138.17],["2013-09-07",121.77],["2013-09-14",129.95],["2013-09-21",128.37],["2013-09-28",140.28],["2013-10-05",127.56],["2013-10-12",135.48],["2013-10-19",172.01],["2013-10-26",189.83],["2013-11-02",212.45],["2013-11-09",313.0],["2013-11-16",488.36],["2013-11-23",764.43],["2013-11-30",1033.39],["2013-12-07",743.11],["2013-12-14",854.62],["2013-12-21",650.27],["2013-12-28",726.47],["2014-01-04",919.41],["2014-01-11",867.45],["2014-01-18",838.17],["2014-01-25",853.51],["2014-02-01",836.41],["2014-02-08",672.07],["2014-02-15",613.85],["2014-02-22",622.97],["2014-03-01",561.35],["2014-03-08",636.17],["2014-03-15",629.55],["2014-03-22",567.78],["2014-03-29",469.94],["2014-04-05",460.7],["2014-04-12",414.95],["2014-04-19",497.32],["2014-04-26",437.92],["2014-05-03",433.94],["2014-05-10",436.28],["2014-05-17",444.21],["2014-05-24",569.38],["2014-05-31",640.16],["2014-06-07",649.9],["2014-06-14",583.41],["2014-06-21",595.04],["2014-06-28",598.49],["2014-07-05",631.0],["2014-07-12",627.46],["2014-07-19",620.51],["2014-07-26",590.38],["2014-08-02",585.57],["2014-08-09",588.5],["2014-08-16",494.78],["2014-08-23",508.11],["2014-08-30",480.03],["2014-09-06",480.6],["2014-09-13",474.8],["2014-09-20",396.62],["2014-09-27",375.99],["2014-10-04",325.11],["2014-10-11",374.17],["2014-10-18",386.94],["2014-10-25",350.19],["2014-11-01",323.99],["2014-11-08",363.42],["2014-11-15",387.62],["2014-11-22",366.78],["2014-11-29",376.47],["2014-12-06",374.45],["2014-12-13",350.13],["2014-12-20",319.5],["2014-12-27",316.49],["2015-01-03",260.94],["2015-01-10",267.18],["2015-01-17",208.99],["2015-01-24",253.84],["2015-01-31",226.27],["2015-02-07",222.91],["2015-02-14",233.0],["2015-02-21",235.55],["2015-02-28",257.71],["2015-03-07",274.58],["2015-03-14",285.26],["2015-03-21",267.8],["2015-03-28",241.91],["2015-04-04",259.71],["2015-04-11",235.74],["2015-04-18",222.68],["2015-04-25",218.51],["2015-05-02",239.88],["2015-05-09",239.55],["2015-05-16",236.08],["2015-05-23",241.24],["2015-05-30",229.68],["2015-06-06",223.62],["2015-06-13",233.67],["2015-06-20",244.0],["2015-06-27",248.35],["2015-07-04",271.04],["2015-07-11",310.19],["2015-07-18",272.81],["2015-07-25",291.7],["2015-08-01",281.73],["2015-08-08",264.34],["2015-08-15",257.82],["2015-08-22",227.25],["2015-08-29",228.07],["2015-09-05",239.13],["2015-09-12",230.5],["2015-09-19",230.66],["2015-09-26",232.83],["2015-10-03",238.66],["2015-10-10",247.54],["2015-10-17",262.23],["2015-10-24",284.75],["2015-10-31",325.0],["2015-11-07",371.5],["2015-11-14",320.48],["2015-11-21",323.39],["2015-11-28",371.49],["2015-12-05",394.01],["2015-12-12",435.81],["2015-12-19",441.13],["2015-12-26",423.93],["2016-01-02",430.2],["2016-01-09",447.21],["2016-01-16",386.36],["2016-01-23",403.06],["2016-01-30",364.35],["2016-02-06",375.52],["2016-02-13",404.14],["2016-02-20",438.65],["2016-02-27",432.8],["2016-03-05",404.91],["2016-03-12",412.5],["2016-03-19",411.88],["2016-03-26",425.35],["2016-04-02",418.19],["2016-04-09",421.13],["2016-04-16",428.03],["2016-04-23",459.92],["2016-04-30",452.59],["2016-05-07",459.28],["2016-05-14",457.84],["2016-05-21",438.68],["2016-05-28",524.62],["2016-06-04",574.48],["2016-06-11",671.71],["2016-06-18",764.05],["2016-06-25",629.31],["2016-07-02",664.75],["2016-07-09",650.32],["2016-07-16",678.39],["2016-07-23",660.85],["2016-07-30",623.75],["2016-08-06",592.67],["2016-08-13",570.74],["2016-08-20",580.59],["2016-08-27",573.53],["2016-09-03",608.69],["2016-09-10",605.32],["2016-09-17",608.79],["2016-09-24",599.31],["2016-10-01",610.36],["2016-10-08",614.62],["2016-10-15",640.19],["2016-10-22",649.63],["2016-10-29",697.28],["2016-11-05",712.13],["2016-11-12",702.35],["2016-11-19",728.37],["2016-11-26",727.76],["2016-12-03",766.37],["2016-12-10",768.23],["2016-12-17",788.44],["2016-12-24",894.34],["2016-12-31",998.05],["2017-01-07",908.09],["2017-01-14",821.91],["2017-01-21",918.78],["2017-01-28",914.14],["2017-02-04",1016.93],["2017-02-11",1000.52],["2017-02-18",1053.5],["2017-02-25",1180.67],["2017-03-04",1276.23],["2017-03-11",1230.56],["2017-03-18",1023.49],["2017-03-25",954.48],["2017-04-01",1098.07],["2017-04-08",1187.7],["2017-04-15",1186.31],["2017-04-22",1247.84],["2017-04-29",1349.89],["2017-05-06",1557.88],["2017-05-13",1767.71],["2017-05-20",2053.88],["2017-05-27",2219.49],["2017-06-03",2556.41],["2017-06-10",3013.71],["2017-06-17",2577.22],["2017-06-24",2606.86],["2017-07-01",2518.55],["2017-07-08",2519.22],["2017-07-15",1927.1],["2017-07-22",2731.6],["2017-07-29",2740.32],["2017-08-05",3189.73],["2017-08-12",4023.25],["2017-08-19",4001.23],["2017-08-26",4116.47],["2017-09-02",4632.46],["2017-09-09",4132.66],["2017-09-16",3553.43],["2017-09-23",3672.31],["2017-09-30",4347.58],["2017-10-07",4562.32],["2017-10-14",5684.05],["2017-10-21",6003.46],["2017-10-28",6123.55],["2017-11-04",7416.27],["2017-11-11",5866.51],["2017-11-18",8011.15],["2017-11-25",9342.99],["2017-12-02",11256.7],["2017-12-09",15808.51],["2017-12-16",19423.58],["2017-12-23",14451.11],["2017-12-30",14839.59],["2018-01-06",17039.87],["2018-01-13",14476.59],["2018-01-20",11703.5],["2018-01-27",11665.7],["2018-02-03",9080.68],["2018-02-10",8420.43],["2018-02-17",11047.77],["2018-02-24",9738.32],["2018-03-03",11352.95],["2018-03-10",8880.46],["2018-03-17",7920.3],["2018-03-24",8598.27],["2018-03-31",6983.83],["2018-04-07",6888.52],["2018-04-14",7904.25],["2018-04-21",8885.45],["2018-04-28",9251.13],["2018-05-05",9769.14],["2018-05-12",8476.53],["2018-05-19",8172.04],["2018-05-26",7333.89],["2018-06-02",7566.75],["2018-06-09",7387.04],["2018-06-16",6475.61],["2018-06-23",6172.73],["2018-06-30",6364.32],["2018-07-07",6755.84],["2018-07-14",6249.92],["2018-07-21",7379.33],["2018-07-28",8184.41],["2018-08-04",7010.74],["2018-08-11",6235.72],["2018-08-18",6381.72],["2018-08-25",6740.02],["2018-09-01",7211.05],["2018-09-08",6191.48],["2018-09-15",6518.48],["2018-09-22",6757.28],["2018-09-29",6595.67],["2018-10-06",6591.23],["2018-10-13",6312.79],["2018-10-20",6532.02],["2018-10-27",6458.69],["2018-11-03",6389.99],["2018-11-10",6408.4],["2018-11-17",5606.31],["2018-11-24",3882.32],["2018-12-01",4190.48],["2018-12-08",3411.95],["2018-12-15",3216.15],["2018-12-22",3969.53],["2018-12-29",3697.52],["2019-01-05",3786.66],["2019-01-12",3598.49],["2019-01-19",3670.47],["2019-01-26",3560.35],["2019-02-02",3505.18],["2019-02-09",3667.02],["2019-02-16",3619.06],["2019-02-23",4115.66],["2019-03-02",3818.56],["2019-03-09",3935.25],["2019-03-16",4006.33],["2019-03-23",4000.61],["2019-03-30",4115.22],["2019-04-06",5040.79],["2019-04-13",5072.59],["2019-04-20",5304.44],["2019-04-27",5247.79],["2019-05-04",5801.74],["2019-05-11",7254.32],["2019-05-18",7280.39],["2019-05-25",8047.54],["2019-06-01",8561.37],["2019-06-08",7922.03],["2019-06-15",8824.92],["2019-06-22",10709.55],["2019-06-29",11952.2],["2019-07-06",11263.0],["2019-07-13",11421.96],["2019-07-20",10768.14],["2019-07-27",9480.33],["2019-08-03",10798.14],["2019-08-10",11326.49],["2019-08-17",10251.32],["2019-08-24",10154.21],["2019-08-31",9599.36],["2019-09-07",10462.53],["2019-09-14",10349.03],["2019-09-21",9989.05],["2019-09-28",8246.69],["2019-10-05",8157.7],["2019-10-12",8304.05],["2019-10-19",7956.02],["2019-10-26",9220.18],["2019-11-02",9310.99],["2019-11-09",8809.4],["2019-11-16",8500.14],["2019-11-23",7331.16],["2019-11-30",7554.98],["2019-12-07",7494.62],["2019-12-14",7080.31],["2019-12-21",7141.52],["2019-12-28",7304.13],["2020-01-04",7348.62],["2020-01-11",7983.41],["2020-01-18",8905.12],["2020-01-25",8346.73],["2020-02-01",9357.81],["2020-02-08",9889.45],["2020-02-15",9896.24],["2020-02-22",9656.0],["2020-02-29",8547.97],["2020-03-07",8910.02],["2020-03-14",5205.29],["2020-03-21",6171.23],["2020-03-28",6264.74],["2020-04-04",6859.59],["2020-04-11",6880.9],["2020-04-18",7238.07],["2020-04-25",7538.73],["2020-05-02",8962.04],["2020-05-09",9555.96],["2020-05-16",9338.52],["2020-05-23",9170.36],["2020-05-30",9677.95],["2020-06-06",9662.86],["2020-06-13",9470.83],["2020-06-20",9360.74],["2020-06-27",9029.79],["2020-07-04",9137.07],["2020-07-11",9234.65],["2020-07-18",9171.16],["2020-07-25",9696.22],["2020-08-01",11803.59],["2020-08-08",11761.84],["2020-08-15",11851.63],["2020-08-22",11675.64],["2020-08-29",11463.66],["2020-09-05",10182.2],["2020-09-12",10439.17],["2020-09-19",11084.1],["2020-09-26",10728.6],["2020-10-03",10528.65],["2020-10-10",11296.8],["2020-10-17",11364.04],["2020-10-24",13104.7],["2020-10-31",13740.61],["2020-11-07",14815.75],["2020-11-14",16069.74],["2020-11-21",18649.91],["2020-11-28",17725.46],["2020-12-05",19157.02],["2020-12-12",18798.42],["2020-12-19",23789.18],["2020-12-26",26484.3],["2021-01-02",32246.81],["2021-01-09",40291.66],["2021-01-16",36117.29],["2021-01-23",32066.16],["2021-01-30",34076.7],["2021-02-06",39281.63],["2021-02-13",47007.26],["2021-02-20",56312.04],["2021-02-27",46108.12],["2021-03-06",48972.76],["2021-03-13",61199.56],["2021-03-20",58253.73],["2021-03-27",55754.08],["2021-04-03",57097.27],["2021-04-10",59787.31],["2021-04-17",60096.09],["2021-04-24",50068.48],["2021-05-01",57807.24],["2021-05-08",58849.95],["2021-05-15",46682.09],["2021-05-22",37264.35],["2021-05-29",34684.13],["2021-06-05",35600.45],["2021-06-12",35679.37],["2021-06-19",35681.03],["2021-06-26",32287.03],["2021-07-03",34788.71],["2021-07-10",33667.12],["2021-07-17",31606.28],["2021-07-24",34296.87],["2021-07-31",41699.54],["2021-08-07",44644.73],["2021-08-14",47132.77],["2021-08-21",48867.88],["2021-08-28",48945.74],["2021-09-04",49965.17],["2021-09-11",45267.63],["2021-09-18",48348.72],["2021-09-25",42823.63],["2021-10-02",47862.63],["2021-10-09",54964.51],["2021-10-16",61126.57],["2021-10-23",61641.34],["2021-10-30",62013.44],["2021-11-06",61682.55],["2021-11-13",64654.44],["2021-11-20",60003.79],["2021-11-27",54706.46],["2021-12-04",49348.75],["2021-12-11",49251.93],["2021-12-18",46903.56],["2021-12-25",50478.27],["2022-01-01",47806.77],["2022-01-08",41670.29],["2022-01-15",43173.14],["2022-01-22",35218.92],["2022-01-29",38254.28],["2022-02-05",41518.32],["2022-02-12",42267.77],["2022-02-19",40187.95],["2022-02-26",39178.51],["2022-03-05",39465.92],["2022-03-12",38813.85],["2022-03-19",42223.22],["2022-03-26",44482.96],["2022-04-02",45846.68],["2022-04-09",42806.94],["2022-04-16",40443.36],["2022-04-23",39498.56],["2022-04-30",37820.61],["2022-05-07",35557.84],["2022-05-14",30185.82],["2022-05-21",29491.51],["2022-05-28",29082.06],["2022-06-04",29857.84],["2022-06-11",28432.49],["2022-06-18",19032.4],["2022-06-25",21505.67],["2022-07-02",19261.55],["2022-07-09",21600.47],["2022-07-16",21175.61],["2022-07-23",22484.26],["2022-07-30",23644.22],["2022-08-06",22980.88],["2022-08-13",24439.41],["2022-08-20",21156.6],["2022-08-27",20053.73],["2022-09-03",19826.54],["2022-09-10",21714.87],["2022-09-17",20129.88],["2022-09-24",18936.7],["2022-10-01",19316.66],["2022-10-08",19419.4],["2022-10-15",19077.79],["2022-10-22",19207.76],["2022-10-29",20818.1],["2022-11-05",21279.73],["2022-11-12",16794.65],["2022-11-19",16711.87],["2022-11-26",16465.29],["2022-12-03",16914.49],["2022-12-10",17121.26],["2022-12-17",16783.53],["2022-12-24",16844.14],["2022-12-31",16542.46],["2023-01-07",16952.25],["2023-01-14",20922.64],["2023-01-21",22768.42],["2023-01-28",23008.08],["2023-02-04",23339.61],["2023-02-11",21889.58],["2023-02-18",24635.85],["2023-02-25",23167.2],["2023-03-04",22380.76],["2023-03-11",20482.37],["2023-03-18",27124.65],["2023-03-25",27667.71],["2023-04-01",28505.77],["2023-04-08",27973.81],["2023-04-15",30330.41],["2023-04-22",27831.31],["2023-04-29",29268.97],["2023-05-06",28894.88],["2023-05-13",26782.92],["2023-05-20",27101.22],["2023-05-27",26850.92],["2023-06-03",27079.0],["2023-06-10",25853.83],["2023-06-17",26508.47],["2023-06-24",30547.06],["2023-07-01",30587.57],["2023-07-08",30297.93],["2023-07-15",30306.33],["2023-07-22",29809.63],["2023-07-29",29356.88],["2023-08-05",29049.76],["2023-08-12",29414.28],["2023-08-19",26088.76],["2023-08-26",26002.12],["2023-09-02",25868.1],["2023-09-09",25889.67],["2023-09-16",26554.04],["2023-09-23",26571.46],["2023-09-30",26966.12],["2023-10-07",27969.98],["2023-10-14",26860.43],["2023-10-21",29919.61],["2023-10-28",34082.09],["2023-11-04",35077.87],["2023-11-11",37151.52],["2023-11-18",36588.26],["2023-11-25",37800.28],["2023-12-02",39472.06],["2023-12-09",43714.94],["2023-12-16",42248.13],["2023-12-23",43730.12],["2023-12-30",42196.98],["2024-01-06",44002.07],["2024-01-13",42823.44],["2024-01-20",41661.37],["2024-01-27",42137.14],["2024-02-03",42990.75],["2024-02-10",47769.89],["2024-02-17",51657.38],["2024-02-24",51558.04],["2024-03-02",62024.7],["2024-03-09",68484.17],["2024-03-16",65322.79],["2024-03-23",64018.12],["2024-03-30",69622.31],["2024-04-06",68896.13],["2024-04-13",63957.11],["2024-04-20",64975.76],["2024-04-27",63394.99],["2024-05-04",63916.76],["2024-05-11",60794.63],["2024-05-18",66939.6],["2024-05-25",69304.57],["2024-06-01",67728.59],["2024-06-08",69305.38],["2024-06-15",66187.58],["2024-06-22",64260.02],["2024-06-29",60890.09],["2024-07-06",58336.39],["2024-07-13",59243.91],["2024-07-20",67138.26],["2024-07-27",67777.47],["2024-08-03",60657.77],["2024-08-10",60951.13],["2024-08-17",59509.68],["2024-08-24",64187.06],["2024-08-31",58957.01],["2024-09-07",54150.37],["2024-09-14",60013.88],["2024-09-21",63406.35],["2024-09-28",65869.09],["2024-10-05",62069.35],["2024-10-12",63191.89],["2024-10-19",68361.87],["2024-10-26",67015.82],["2024-11-02",69345.71],["2024-11-09",76753.26],["2024-11-16",90596.74],["2024-11-23",97769.94],["2024-11-30",96449.75],["2024-12-07",99892.55],["2024-12-14",101393.2],["2024-12-21",97244.36],["2024-12-28",95069.3],["2025-01-04",98210.98],["2025-01-11",94572.19],["2025-01-18",104451.82],["2025-01-25",104757.72],["2025-02-01",100552.29],["2025-02-08",96454.45],["2025-02-15",97628.57],["2025-02-22",96526.32],["2025-03-01",85982.67],["2025-03-08",86173.28],["2025-03-15",84345.06],["2025-03-22",83823.01],["2025-03-29",82603.85],["2025-04-05",83514.34],["2025-04-12",85296.73],["2025-04-19",85089.16],["2025-04-26",94665.6],["2025-05-03",95892.63],["2025-05-10",104710.19],["2025-05-17",103194.66],["2025-05-24",107819.04],["2025-05-31",104686.33],["2025-06-07",105665.12],["2025-06-14",105459.04],["2025-06-21",102092.13],["2025-06-28",107332.78],["2025-07-05",108216.02],["2025-07-12",117413.4],["2025-07-19",117904.03],["2025-07-26",117905.93],["2025-08-02",112572.13],["2025-08-09",116500.75],["2025-08-16",117397.54],["2025-08-23",115332.83],["2025-08-30",108836.24],["2025-09-06",110223.83],["2025-09-13",115974.89],["2025-09-20",115722.9],["2025-09-27",109675.14],["2025-10-04",122428.89],["2025-10-11",110655.27],["2025-10-18",107210.1],["2025-10-25",111631.64],["2025-11-01",110066.94],["2025-11-08",102286.83],["2025-11-15",95380.13],["2025-11-22",84675.51],["2025-11-29",90832.19],["2025-12-06",89227.45],["2025-12-13",90253.12],["2025-12-20",88348.28],["2025-12-27",87852.99],["2026-01-03",90614.41],["2026-01-10",90420.3],["2026-01-17",94802.88],["2026-01-24",89149.96],["2026-01-31",78647.03],["2026-02-07",69245.78],["2026-02-14",69799.55],["2026-02-21",68026.03],["2026-02-28",67017.08],["2026-03-07",67339.67],["2026-03-14",71149.28],["2026-03-21",68424.08],["2026-03-28",66388.84],["2026-04-04",67077.15],["2026-04-11",73021.86],["2026-04-18",75716.15],["2026-04-25",77634.52],["2026-05-02",78677.42],["2026-05-09",80677.65],["2026-05-16",78132.75],["2026-05-23",76684.37],["2026-05-30",73820.3],["2026-06-06",60855.25],["2026-06-13",64408.81],["2026-06-20",64253.4],["2026-06-27",59953.44],["2026-07-04",63088.41],["2026-07-11",63791.35],["2026-07-18",64795.7],["2026-07-25",64318.25],["2026-08-01",62772.58],["2026-08-08",64917.24],["2026-08-15",63031.05],["2026-08-22",77081.02],["2026-08-29",78225.14],["2026-09-05",79821.7],["2026-09-12",77261.63],["2026-09-19",81236.41],["2026-09-26",84416.71],["2026-10-03",84742.79],["2026-10-10",82917.9],["2026-10-17",81408.35],["2026-10-24",80810.57],["2026-10-31",77520.89],["2026-11-07",75776.38],["2026-11-14",64120.24],["2026-11-21",60218.89],["2026-11-28",59376.64],["2026-12-05",43085.14],["2026-12-12",47625.66],["2026-12-13",47606.99]],"halvings":["2012-11-28","2016-07-09","2020-05-11","2024-04-20","2028-04-17"],"cycles":[{"peak":"2013-11-29","peak_close":1127.45,"low":"2015-01-13","low_close":172.1479,"complete":true},{"peak":"2017-12-15","peak_close":19665.39493,"low":"2018-12-15","low_close":3216.146897,"complete":true},{"peak":"2021-11-08","peak_close":67538.87721,"low":"2022-11-21","low_close":15794.3276,"complete":true},{"peak":"2025-10-06","peak_close":124739.8109,"low":"2026-12-05","low_close":43085.14,"complete":false}],"ath":124740.0,"anchor":["2026-12-13",47606.99],"peak_q":["2029-04-16","2029-08-23","2029-10-19","2029-12-01","2030-01-13"],"ath_q":["2028-01-14","2028-07-13","2029-01-18","2029-07-11","2029-10-21"],"level_q":[63409,79409,143864,182081,298404],"low_scen":[["2026-12-05",43085.14,0.3656]],"peak_m":[["2027-07",0.00169],["2027-08",0.00382],["2027-09",0.00458],["2027-10",0.00469],["2027-11",0.00449],["2027-12",0.00479],["2028-01",0.00494],["2028-02",0.0046],["2028-03",0.00517],["2028-04",0.00485],["2028-05",0.00513],["2028-06",0.00471],["2028-07",0.00512],["2028-08",0.00502],["2028-09",0.00505],["2028-10",0.00481],["2028-11",0.00462],["2028-12",0.00484],["2029-01",0.00487],["2029-02",0.00439],["2029-03",0.00516],["2029-04",0.00566],["2029-05",0.0105],["2029-06",0.02474],["2029-07",0.05362],["2029-08",0.08528],["2029-09",0.12395],["2029-10",0.17307],["2029-11",0.17414],["2029-12",0.12268],["2030-01",0.05566],["2030-02",0.01852],["2030-03",0.00944],["2030-04",0.00592],["2030-05",0.00517],["2030-06",0.00492],["2030-07",0.00502],["2030-08",0.00511],["2030-09",0.0047],["2030-10",0.00487],["2030-11",0.00473],["2030-12",0.00494]],"ath_m":[["2027-01",0.00358],["2027-02",0.00116],["2027-03",0.00554],["2027-04",0.0034],["2027-05",0.00406],["2027-06",0.00555],["2027-07",0.00728],["2027-08",0.0091],["2027-09",0.01033],["2027-10",0.01234],["2027-11",0.01327],["2027-12",0.01645],["2028-01",0.0182],["2028-02",0.01884],["2028-03",0.02352],["2028-04",0.02465],["2028-05",0.02851],["2028-06",0.03121],["2028-07",0.03307],["2028-08",0.03736],["2028-09",0.03883],["2028-10",0.04136],["2028-11",0.04215],["2028-12",0.04424],["2029-01",0.0455],["2029-02",0.04228],["2029-03",0.0442],["2029-04",0.04337],["2029-05",0.04369],["2029-06",0.04198],["2029-07",0.04483],["2029-08",0.0458],["2029-09",0.04433],["2029-10",0.04496],["2029-11",0.03538],["2029-12",0.02251],["2030-01",0.01021],["2030-02",0.00401],["2030-03",0.00296],["2030-04",0.00206],["2030-05",0.00161],["2030-06",0.00139],["2030-07",0.00111],["2030-08",0.00101],["2030-09",0.00085],["2030-10",0.00085],["2030-11",0.00058],["2030-12",0.00054]],"p_ath":0.5548}</script><script type="text/csv" id="archive-csv">date,open,high,low,close,volume,src
+2026-07-12,,,,63746.66,,CG_BACKFILL
+2026-07-13,,,,62278.96,,CG_BACKFILL
+2026-07-14,,,,64983.52,,CG_BACKFILL
+2026-07-15,,,,64717.17,,CG_BACKFILL
+2026-07-16,,,,63792.29,,CG_BACKFILL
+2026-07-17,,,,63904.95,,CG_BACKFILL
+2026-07-18,,,,64795.7,,CG_BACKFILL
+2026-07-19,,,,64670.4,,CG_BACKFILL
+2026-07-20,,,,65184.92,,CG_BACKFILL
+2026-07-21,,,,66520.98,,CG_BACKFILL
+2026-07-22,,,,66077.06,,CG_BACKFILL
+2026-07-23,,,,65052.48,,CG_BACKFILL
+2026-07-24,,,,64092.65,,CG_BACKFILL
+2026-07-25,,,,64318.25,,CG_BACKFILL
+2026-07-26,,,,65343.82,,CG_BACKFILL
+2026-07-27,,,,63701.35,,CG_BACKFILL
+2026-07-28,,,,63881.94,,CG_BACKFILL
+2026-07-29,,,,63916.6,,CG_BACKFILL
+2026-07-30,,,,64743.34,,CG_BACKFILL
+2026-07-31,,,,62820.09,,CG_BACKFILL
+2026-08-01,,,,62772.58,,CG_BACKFILL
+2026-08-02,,,,63504.42,,CG_BACKFILL
+2026-08-03,,,,63465.2,,CG_BACKFILL
+2026-08-04,,,,64062.17,,CG_BACKFILL
+2026-08-05,,,,64608.71,,CG_BACKFILL
+2026-08-06,,,,64262.75,,CG_BACKFILL
+2026-08-07,,,,64879.76,,CG_BACKFILL
+2026-08-08,,,,64917.24,,CG_BACKFILL
+2026-08-09,,,,64856.1,,CG_BACKFILL
+2026-08-10,,,,63915.71,,CG_BACKFILL
+2026-08-11,,,,63537.56,,CG_BACKFILL
+2026-08-12,,,,63408.63,,CG_BACKFILL
+2026-08-13,,,,63429.18,,CG_BACKFILL
+2026-08-14,,,,62984.29,,CG_BACKFILL
+2026-08-15,,,,63031.05,,CG_BACKFILL
+2026-08-16,,,,62843.7,,CG_BACKFILL
+2026-08-17,,,,64491.35,,CG_BACKFILL
+2026-08-18,,,,64686.26,,CG_BACKFILL
+2026-08-19,,,,69291.01,,CG_BACKFILL
+2026-08-20,,,,73020.95,,CG_BACKFILL
+2026-08-21,,,,78317.78,,CG_BACKFILL
+2026-08-22,,,,77081.02,,CG_BACKFILL
+2026-08-23,,,,77712.32,,CG_BACKFILL
+2026-08-24,,,,78973.89,,CG_BACKFILL
+2026-08-25,,,,78511.23,,CG_BACKFILL
+2026-08-26,,,,79018.03,,CG_BACKFILL
+2026-08-27,,,,80268.37,,CG_BACKFILL
+2026-08-28,,,,77820.76,,CG_BACKFILL
+2026-08-29,77847.64,78338.54,77377.51,78232.58,602.58002,CDC
+2026-08-30,78232.59,79408.51,76988.42,77695.35,1213.63571,CDC
+2026-08-31,77681.91,79257.4,77378.47,78587.39,1812.75345,CDC
+2026-09-01,78587.4,79222.69,76400.6,77439.01,1808.27276,CDC
+2026-09-02,77439.02,77798.99,76255.53,77337.34,1712.07999,CDC
+2026-09-03,77336.2,82292.62,76961.86,81270.1,2409.67111,CDC
+2026-09-04,81265.94,81438.93,78633.06,79660.75,2131.84168,CDC
+2026-09-05,79660.76,80214.98,79444.15,79835.99,681.72941,CDC
+2026-09-06,79836.0,80562.59,79222.26,80344.16,828.58511,CDC
+2026-09-07,80344.16,80447.24,78664.94,79108.69,1071.89232,CDC
+2026-09-08,79107.1,79494.12,77615.68,78460.68,1647.15784,CDC
+2026-09-09,78460.69,79763.98,77755.79,78316.42,2096.17686,CDC
+2026-09-10,78308.47,78556.53,76450.3,76565.67,2371.83373,CDC
+2026-09-11,76576.31,79899.99,76027.67,77223.91,2918.04438,CDC
+2026-09-12,77223.92,77512.99,77059.74,77278.47,629.73087,CDC
+2026-09-13,77278.47,77449.99,76489.43,76836.52,1078.87782,CDC
+2026-09-14,76836.25,79614.74,76387.1,78187.48,2712.7573,CDC
+2026-09-15,78189.99,78258.96,74951.01,75643.05,3728.92021,CDC
+2026-09-16,75642.38,76564.28,75039.88,76206.11,2837.46762,CDC
+2026-09-17,76206.85,77166.75,76006.49,76420.08,1940.48143,CDC
+2026-09-18,76420.07,81424.99,76280.05,80900.86,2483.54869,CDC
+2026-09-19,80900.86,81961.63,80837.99,81265.03,1156.14,CDC
+2026-09-20,81265.02,81514.99,80113.6,81182.73,1559.79394,CDC
+2026-09-21,81182.12,87411.33,80851.01,86611.01,2826.58816,CDC
+2026-09-22,86612.09,86741.11,85107.5,86204.93,2011.85636,CDC
+2026-09-23,86207.67,87286.99,83513.58,84391.0,1341.85051,CDC
+2026-09-24,84389.3,84958.14,82866.66,84406.76,1755.69768,CDC
+2026-09-25,84406.76,85263.63,83160.45,84103.13,1410.13989,CDC
+2026-09-26,84107.78,84484.1,83787.88,84435.1,445.34646,CDC
+2026-09-27,84436.9,85166.99,84122.71,84480.58,692.88435,CDC
+2026-09-28,84480.58,85008.99,82551.72,83497.82,1994.87087,CDC
+2026-09-29,83497.82,84562.97,82765.41,83657.79,1550.12538,CDC
+2026-09-30,83657.79,85651.96,82950.14,83621.59,1975.82974,CDC
+2026-10-01,83621.82,85275.27,83167.66,84876.2,1991.3788,CDC
+2026-10-02,84876.19,87250.0,83872.53,84519.0,2436.07711,CDC
+2026-10-03,84519.0,85046.33,84448.05,84763.62,414.58202,CDC
+2026-10-04,84761.43,86796.89,84720.18,86519.99,677.94433,CDC
+2026-10-05,86519.97,87000.0,84975.01,85757.01,1669.98579,CDC
+2026-10-06,85757.01,86704.54,85122.77,85544.27,1356.84532,CDC
+2026-10-07,85544.27,85601.99,82765.28,83325.35,1981.02298,CDC
+2026-10-08,83319.91,83525.34,80388.44,81747.82,2608.06253,CDC
+2026-10-09,81755.99,83545.69,81604.75,82624.26,1373.73217,CDC
+2026-10-10,82622.87,83172.93,82542.44,82984.89,346.41939,CDC
+2026-10-11,82988.34,84199.39,82796.55,83764.37,571.05575,CDC
+2026-10-12,83764.07,84364.09,81742.99,81837.78,1306.4528,CDC
+2026-10-13,81847.27,84179.52,81025.01,83180.66,1745.1002,CDC
+2026-10-14,83181.5,84152.01,81436.63,81677.16,2341.45369,CDC
+2026-10-15,81674.74,82640.2,79779.6,82228.21,2304.7325,CDC
+2026-10-16,82228.2,82933.99,80799.36,81611.01,1587.83583,CDC
+2026-10-17,81612.99,81772.14,80817.22,81494.61,533.17393,CDC
+2026-10-18,81494.61,82295.07,80664.99,82107.18,1118.71683,CDC
+2026-10-19,82106.24,83167.43,81730.98,81943.99,1463.57825,CDC
+2026-10-20,81938.39,83462.66,81188.62,83027.36,1497.74929,CDC
+2026-10-21,83023.0,84911.98,82633.25,84101.96,1598.61943,CDC
+2026-10-22,84101.97,84384.99,80914.56,81425.99,1532.89797,CDC
+2026-10-23,81416.78,82060.88,80510.63,81190.05,1147.60445,CDC
+2026-10-24,81186.88,81211.58,79232.39,80877.0,1144.12476,CDC
+2026-10-25,80876.95,81029.28,79834.62,80148.0,694.19476,CDC
+2026-10-26,80153.57,80837.75,79342.11,80143.58,1534.7857,CDC
+2026-10-27,80144.87,81299.99,79496.78,80906.28,1011.47509,CDC
+2026-10-28,80906.27,81821.28,80387.3,81351.41,1341.40584,CDC
+2026-10-29,81355.54,81981.6,77874.1,77976.96,2478.40083,CDC
+2026-10-30,77976.95,78804.01,76256.58,77314.18,2574.04344,CDC
+2026-10-31,77314.17,77747.32,77056.8,77530.55,507.07125,CDC
+2026-11-01,77529.55,78412.74,77474.39,78346.24,520.87384,CDC
+2026-11-02,78349.36,78902.98,76693.06,76807.53,1284.35782,CDC
+2026-11-03,76807.02,78074.82,76376.72,77452.93,1098.7673,CDC
+2026-11-04,77453.13,81211.61,75729.73,80512.26,2004.01136,CDC
+2026-11-05,80507.36,80926.79,75191.91,76093.97,2324.43397,CDC
+2026-11-06,76085.01,76431.43,74863.7,75848.19,1802.11666,CDC
+2026-11-07,75848.2,76252.25,75549.85,75872.99,267.72359,CDC
+2026-11-08,75872.99,76201.36,73469.49,74854.99,743.68246,CDC
+2026-11-09,74854.99,75602.69,73738.26,75361.37,1763.23088,CDC
+2026-11-10,75361.25,75467.01,72722.0,73793.96,1659.97596,CDC
+2026-11-11,73793.73,74815.7,73205.66,74009.22,1352.52202,CDC
+2026-11-12,74015.92,74224.94,71111.02,71459.99,1893.1914,CDC
+2026-11-13,71459.11,71516.11,67550.28,68319.27,2971.90729,CDC
+2026-11-14,68318.31,68449.11,63315.01,64147.87,3900.06284,CDC
+2026-11-15,64158.91,66151.06,61991.45,65355.7,3653.73639,CDC
+2026-11-16,65349.02,65686.91,63903.76,64877.72,2586.76089,CDC
+2026-11-17,64877.72,65445.9,63332.27,64946.68,2097.34687,CDC
+2026-11-18,64946.67,65007.56,62052.6,63068.04,2429.9136,CDC
+2026-11-19,63066.84,64086.99,61426.77,61986.19,2985.71477,CDC
+2026-11-20,61987.74,62644.99,57751.54,58952.71,4078.57167,CDC
+2026-11-21,58952.71,60996.3,55118.98,60218.89,4581.91198,CDC
+2026-11-22,60218.88,61672.26,58759.22,61266.25,3177.95067,CDC
+2026-11-23,61279.23,64604.24,60378.01,61272.02,3338.28193,CDC
+2026-11-24,61267.05,61688.27,59266.84,59828.13,3439.94066,CDC
+2026-11-25,59825.1,60570.99,57293.83,60462.08,4025.6051,CDC
+2026-11-26,60462.08,61623.42,59915.02,60577.04,1222.11364,CDC
+2026-11-27,60576.97,62246.63,58780.01,59921.33,1918.24467,CDC
+2026-11-28,59919.4,60270.23,58940.14,59376.64,1527.56027,CDC
+2026-11-29,59376.64,60990.9,58218.36,60005.48,2413.77938,CDC
+2026-11-30,60008.14,60652.82,57856.51,59608.32,1912.75921,CDC
+2026-12-01,59614.58,61507.09,59264.43,59699.05,1286.35464,CDC
+2026-12-02,59696.26,60752.84,58765.88,58935.26,998.82767,CDC
+2026-12-03,58930.68,59643.24,50838.54,52860.39,7557.77053,CDC
+2026-12-04,52851.71,53638.36,41785.92,45506.03,7159.31922,CDC
+2026-12-05,45514.85,45949.49,40811.3,43085.14,6351.79157,CDC
+2026-12-06,43073.0,47317.79,42921.52,46428.83,3293.85263,CDC
+2026-12-07,46430.99,48774.26,45876.91,47430.38,2367.32489,CDC
+2026-12-08,47428.54,48176.61,46198.77,47332.87,1800.50495,CDC
+2026-12-09,47326.7,51113.97,46841.19,50441.53,2034.15305,CDC
+2026-12-10,50436.7,50441.98,46692.16,46899.55,1648.75171,CDC
+2026-12-11,46923.84,47461.31,45657.89,46959.0,1462.30296,CDC
+2026-12-12,46968.23,48288.25,46936.88,47625.66,1509.76925,CDC
+2026-12-13,47629.0,48745.11,47438.51,47606.99,1291.24546,CDC
+</script><script type="application/json" id="state-json">{"cyc_v2_spec":{"prereg":"decisions/CYC-PREREG_v2.md","asof":"2026-12-13","anchor_close":47606.99,"computed_at":"2026-12-14T19:23:08+00:00","data":{"closes":["2013-04-27","2026-12-13",4979],"fng_last_archive":"2026-11-21","fng_web":[{"date":"2026-12-03","value":13,"source":"https://primexbt.com/news/crypto-fear-and-greed-index-hits-record-low-of-4-after-bitcoin-sell-off/"},{"date":"2026-12-04","value":6,"source":"https://primexbt.com/news/crypto-fear-and-greed-index-hits-record-low-of-4-after-bitcoin-sell-off/"},{"date":"2026-12-09","value":5,"source":"https://cryptobriefing.com/crypto-fear-greed-index-extreme-fear-5/"}]},"cycle_table":[{"k":1,"halving":"2012-11-28","peak":"2013-11-29","peak_close":1127.45,"h_to_peak_m":12.02,"low":"2015-01-13","low_close":172.1479,"dd":0.8473121646192736,"low_complete":true,"peak_to_low_m":13.47},{"k":2,"halving":"2016-07-09","peak":"2017-12-15","peak_close":19665.39493,"h_to_peak_m":17.22,"low":"2018-12-15","low_close":3216.146897,"dd":0.8364565314631085,"low_complete":true,"peak_to_low_m":11.99,"regain":"2017-01-03","low_to_regain_m":23.69,"h_to_regain_m":5.85,"low_to_peak_m":35.06,"low_to_peak_x":114.23546223915598,"peak_ratio":17.442365453013437},{"k":3,"halving":"2020-05-11","peak":"2021-11-08","peak_close":67538.87721,"h_to_peak_m":17.94,"low":"2022-11-21","low_close":15794.3276,"dd":0.766144652495623,"low_complete":true,"peak_to_low_m":12.42,"regain":"2020-12-16","low_to_regain_m":24.05,"h_to_regain_m":7.2,"low_to_peak_m":34.79,"low_to_peak_x":20.99993544231447,"peak_ratio":3.434402281286909},{"k":4,"halving":"2024-04-20","peak":"2025-10-06","peak_close":124739.8109,"h_to_peak_m":17.54,"low":"2026-12-05","low_close":43085.14,"dd":0.6545999253234398,"low_complete":false,"peak_to_low_m":13.96,"regain":"2024-03-04","low_to_regain_m":15.41,"h_to_regain_m":-1.54,"low_to_peak_m":34.5,"low_to_peak_x":7.897760136366932,"peak_ratio":1.8469334411963048}],"tier1_structure":{"date":"2026-12-13","regime":"MARKDOWN","lean":null,"session":"R-DIR-003 backfill","source":"backfill 2026-12-14 from BTC_report_S157_dec14.html (session S157) state JSON: regime \"MARKDOWN CONFIRMED (Tier 1); Dec 13 close 47606.99 (-0.04%...\"; dual-read primary \"markdown continuation: SCL-B011 continuation = two closes ...\""},"live_votes":{"asof":"2026-12-14","note":"Readings obtained in session 2026-12-14 for CYC-PREREG v2 Node 1 (Tiers 2, 3, 3.5, 4). Web figures are as reported by the cited sources.","T2":{"regime":"HIKING","vote":-1,"reading":"FOMC 2026-12-09: +25 bp to 4.00-4.25 %, unanimous; the dot plot points to two more hikes in 2027; second hike of 2026. Dec 2025: cut to 3.50-3.75 %.","sources":["https://www.centralbanking.com/node/7978186","https://greenleaftrust.com/news/fomc-update-unanimous-raise-two-hikes-signaled-for-2027/","https://www.builderonline.com/money/fed-raises-rates-for-second-time-in-2026/","https://ey.com/en_us/insights/strategy/macroeconomics/fomc-meeting"],"history":{"2015-01 low":"rates near zero since Dec 2008; first hike 2015-12-16 (https://www.cnbc.com/2015/12/16/fed-raises-rates-for-first-time-since-2006.html)","2018-12 low":"2018-12-19 hike to 2.25-2.50 %, fourth of 2018, two more projected for 2019 (https://tradingeconomics.com/articles/12192018190626.htm)","2022-11 low":"2022-11-02 +75 bp to 3.75-4.00 %, sixth hike of 2022 (https://centralbanking.com/central-banks/monetary-policy/7953562/fed-raises-rate-as-powell-hints-at-further-rises)","2022 cycle start":"first hike since Dec 2018 on 2022-03-16; cuts had started July 2019 (https://www.cnbc.com/2022/03/16/federal-reserve-meeting.html)"}},"T3":{"vote":-1,"reading":"US spot BTC ETF net flows Dec 1-11 2026 about -$804M: Dec 1-8 -$743M (Farside via CoinStats, after +$213.88M Dec 7 and +$418.13M Dec 8); Dec 9 +$177.1M; Dec 10 -$41.1M; Dec 11 -$197.2M. Week Dec 7-11 +$570.9M ended a six-week outflow streak of -$7.78B; November -$6.2B, a monthly record.","sources":["https://theblock.co/news/markets/2026-12-12-bitcoin-etfs-snap-six-week-outflow-streak-with-571-million-weekly-inflow-despite-friday-losses-455042","https://coinstats.app/news/41295881887c841a4ef5a202d3a380fcdb69dee465b0a687e4d0ff497a6fb05f_Spot-bitcoin-ETFs-pull-in-632M-in-two-days-after-record-November-outflows/","https://cryptobriefing.com/bitcoin-etfs-three-day-inflows-810-million/","https://cryptoslate.com/bitcoin-etfs-begin-december-with-314-million-in-outflows-after-record-6-2-billion-investor-exodus/"],"base_rate":"NONE: spot ETFs started Jan 2024; no past Phase A event has an ETF reading"},"T3.5":{"vote":1,"reading":"Binance BTC funding sharply negative, a six-month low on Dec 7 (Santiment). Crypto.com BTCUSD-PERP mark 47,057.6 vs BTC_USDT last 47,086.27 at 15:38 UTC Dec 14 = -0.061 % (one snapshot, one venue); BTCUSD-PERP open interest 6,070.41 BTC.","sources":["https://pro.edgex.exchange/en-US/news/article/bitcoin-funding-rates-six-month-low","Crypto.com MCP get_mark_price BTCUSD-PERP and get_ticker BTC_USDT / BTCUSD-PERP, 2026-12-14T15:38Z"],"caveat":"A 67-day negative 30-day funding streak in Mar-May 2026 (K33, https://www.theblock.co/news/markets/2026-05-06-bitcoin-longest-negative-funding-streak-this-decade-k33-flags-short-squeeze-risk-400182) was followed by lower prices later in 2026.","base_rate":"NONE: no funding history in the archive"},"T4":{"reading":"alternative.me Fear & Greed 13 on Dec 3, 6 on Dec 4, 5 on Dec 9 2026; extreme fear since about Nov 13.","sources":["https://primexbt.com/news/crypto-fear-and-greed-index-hits-record-low-of-4-after-bitcoin-sell-off/","https://cryptobriefing.com/crypto-fear-greed-index-extreme-fear-5/"]}},"phase_a_events":[{"date":"2013-12-17","close":559.36,"cycle":1,"peak":"2013-11-29","m_from_peak":0.591,"dd":0.5039,"fed":"HOLD","fg_min":null,"outcome":"NON-FINAL","first_lower":"2014-02-24","days_first":69,"final_low":"2015-01-13","days_final":392,"ratio_final":0.30775868850114413,"known_on":"2014-02-24","v_T2":0,"v_T4":0,"v_T5t":-1,"v_T5d":-1},{"date":"2014-02-24","close":489.31,"cycle":1,"peak":"2013-11-29","m_from_peak":2.858,"dd":0.566,"fed":"HOLD","fg_min":null,"outcome":"NON-FINAL","first_lower":"2014-03-29","days_first":33,"final_low":"2015-01-13","days_final":323,"ratio_final":0.3518176616051174,"known_on":"2014-03-29","v_T2":0,"v_T4":0,"v_T5t":-1,"v_T5d":-1},{"date":"2014-04-09","close":360.8407,"cycle":1,"peak":"2013-11-29","m_from_peak":4.304,"dd":0.6799,"fed":"HOLD","fg_min":null,"outcome":"NON-FINAL","first_lower":"2014-10-02","days_first":176,"final_low":"2015-01-13","days_final":279,"ratio_final":0.4770745096104735,"known_on":"2014-10-02","v_T2":0,"v_T4":0,"v_T5t":-1,"v_T5d":-1},{"date":"2014-10-04","close":325.11,"cycle":1,"peak":"2013-11-29","m_from_peak":10.152,"dd":0.7116,"fed":"HOLD","fg_min":null,"outcome":"NON-FINAL","first_lower":"2014-10-31","days_first":27,"final_low":"2015-01-13","days_final":101,"ratio_final":0.5295066285257297,"known_on":"2014-10-31","v_T2":0,"v_T4":0,"v_T5t":-1,"v_T5d":-1},{"date":"2015-01-13","close":172.1479,"cycle":1,"peak":"2013-11-29","m_from_peak":13.47,"dd":0.8473,"fed":"HOLD","fg_min":null,"outcome":"FINAL","known_on":"2017-01-03","v_T2":0,"v_T4":0,"v_T5t":1,"v_T5d":1},{"date":"2018-02-05","close":6925.040946,"cycle":2,"peak":"2017-12-15","m_from_peak":1.708,"dd":0.6479,"fed":"HIKING","fg_min":8.0,"outcome":"NON-FINAL","first_lower":"2018-03-30","days_first":53,"final_low":"2018-12-15","days_final":313,"ratio_final":0.4644227986634059,"known_on":"2018-03-30","v_T2":-1,"v_T4":1,"v_T5t":-1,"v_T5d":-1},{"date":"2018-04-06","close":6634.264226,"cycle":2,"peak":"2017-12-15","m_from_peak":3.68,"dd":0.6626,"fed":"HIKING","fg_min":11.0,"outcome":"NON-FINAL","first_lower":"2018-06-12","days_first":67,"final_low":"2018-12-15","days_final":253,"ratio_final":0.4847782342457459,"known_on":"2018-06-12","v_T2":-1,"v_T4":-1,"v_T5t":-1,"v_T5d":-1},{"date":"2018-12-15","close":3216.146897,"cycle":2,"peak":"2017-12-15","m_from_peak":11.992,"dd":0.8365,"fed":"HIKING","fg_min":10.0,"outcome":"FINAL","known_on":"2020-12-16","v_T2":-1,"v_T4":1,"v_T5t":1,"v_T5d":1},{"date":"2022-09-06","close":18845.69035,"cycle":3,"peak":"2021-11-08","m_from_peak":9.922,"dd":0.721,"fed":"HIKING","fg_min":20.0,"outcome":"NON-FINAL","first_lower":"2022-09-21","days_first":15,"final_low":"2022-11-21","days_final":76,"ratio_final":0.8380869740863592,"known_on":"2022-09-21","v_T2":-1,"v_T4":-1,"v_T5t":-1,"v_T5d":-1},{"date":"2026-12-05","close":43085.14,"cycle":4,"peak":"2025-10-06","m_from_peak":13.963,"dd":0.6546,"fed":"HIKING","fg_min":5.0,"outcome":null,"v_T2":-1,"v_T4":1,"v_T5t":1,"v_T5d":-1}],"thresholds":{"m_min":11.99,"dd_min":0.7661,"fg_median":10.5},"node1":{"events_resolved":9,"finals":2,"p_tier1":0.2727,"class":"LOW NOT CONFIRMED","p_tier1_in_class":0.2727,"steps":[{"tier":"T2","lr":1.125,"uncapped_pp":2.4,"applied_pp":2.4,"p_after":0.2967,"final":[1,2],"nonfinal":[3,7]},{"tier":"T3","lr":1.0,"uncapped_pp":0.0,"applied_pp":0.0,"p_after":0.2967,"why":"NO BASE RATE (no spot ETF at any past event)","vote":-1},{"tier":"T3.5","lr":1.0,"uncapped_pp":0.0,"applied_pp":0.0,"p_after":0.2967,"why":"NO BASE RATE (no funding history in the archive)","vote":1},{"tier":"T4","lr":2.25,"uncapped_pp":19.03,"applied_pp":4.0,"p_after":0.3367,"final":[1,2],"nonfinal":[1,7]},{"tier":"T5","lr":1.8984,"uncapped_pp":15.41,"applied_pp":3.0,"p_after":0.3667,"timing":{"lr":6.75,"final":[2,2],"nonfinal":[0,7]},"depth":{"lr":0.28125,"final":[0,2],"nonfinal":[7,7]}}],"p_before_clamp":0.3667,"p":0.3667},"walk_forward":{"rows":[{"date":"2013-12-17","outcome":"NON-FINAL","base":0.5,"p_model":0.5,"brier_base":0.25,"brier_model":0.25},{"date":"2014-02-24","outcome":"NON-FINAL","base":0.5,"p_model":0.5,"brier_base":0.25,"brier_model":0.25},{"date":"2014-04-09","outcome":"NON-FINAL","base":0.25,"p_model":0.25,"brier_base":0.0625,"brier_model":0.0625},{"date":"2014-10-04","outcome":"NON-FINAL","base":0.2,"p_model":0.2,"brier_base":0.04,"brier_model":0.04},{"date":"2015-01-13","outcome":"FINAL","base":0.1667,"p_model":0.1667,"brier_base":0.6944,"brier_model":0.6944},{"date":"2018-02-05","outcome":"NON-FINAL","base":0.2857,"p_model":0.3386,"brier_base":0.0816,"brier_model":0.1147},{"date":"2018-04-06","outcome":"NON-FINAL","base":0.25,"p_model":0.2154,"brier_base":0.0625,"brier_model":0.0464},{"date":"2018-12-15","outcome":"FINAL","base":0.2222,"p_model":0.0895,"brier_base":0.6049,"brier_model":0.829},{"date":"2022-09-06","outcome":"NON-FINAL","base":0.3,"p_model":0.0446,"brier_base":0.09,"brier_model":0.002}],"brier_base":0.2373222222222222,"brier_model":0.2543333333333333,"note":"uncapped Bayes chain T2, T4, T5 with prior-only thresholds; SEEN; n tiny"},"vi_check":{"sigma30_now_pct":4.502,"n":1480,"share_lower_close":0.6142,"barrier_ratio":0.90502,"horizon_closes":90,"flag":"OK"},"node2_analogs":[{"date":"2013-12-17","cycle":1,"m_from_peak":0.591,"days_first":69,"days_final":392,"ratio_final":0.30775868850114413},{"date":"2014-02-24","cycle":1,"m_from_peak":2.858,"days_first":33,"days_final":323,"ratio_final":0.3518176616051174},{"date":"2014-04-09","cycle":1,"m_from_peak":4.304,"days_first":176,"days_final":279,"ratio_final":0.4770745096104735},{"date":"2014-10-31","cycle":1,"m_from_peak":11.039,"days_first":46,"days_final":74,"ratio_final":0.5313595469792081},{"date":"2018-02-05","cycle":2,"m_from_peak":1.708,"days_first":53,"days_final":313,"ratio_final":0.4644227986634059},{"date":"2018-04-06","cycle":2,"m_from_peak":3.68,"days_first":67,"days_final":253,"ratio_final":0.4847782342457459},{"date":"2018-06-28","cycle":2,"m_from_peak":6.407,"days_first":139,"days_final":170,"ratio_final":0.5475932575122019},{"date":"2022-06-18","cycle":3,"m_from_peak":7.294,"days_first":80,"days_final":156,"ratio_final":0.8298654313946313},{"date":"2022-09-21","cycle":3,"m_from_peak":10.415,"days_first":49,"days_final":61,"ratio_final":0.8524663481842383}],"node3_inputs":{"D_lp":[35.06,34.79,34.5],"D_hp":[12.02,17.22,17.94,17.54],"mult":[1.8430789701779682,3.9169464349646814,2.970228901080474],"ratio":[0.508333182440063,1.329669399422785,0.9932334237010301],"resid_next":[-0.01967572688044883,0.10473287665453238,-0.15931925469914177],"resid":[0.872121355257971,0.7689400055596272,0.49604457809810754,0.16836266169948289],"power_law":{"a":-14.569436517820925,"b":5.148761237255698},"log_mult":[4.738261776506459,3.044519363543196,2.0665791922294243],"log_ratio":[2.8589020430571113,1.233842902174123,0.613526664399027]},"templates":[{"from":"2015-01-13","to":"2017-12-15"},{"from":"2018-12-15","to":"2021-11-08"},{"from":"2022-11-21","to":"2025-10-06"}],"replay":{"rows":[{"origin":"2018-12-15","peak_pred":"2021-09-23","peak_actual":"2021-11-08","peak_err_m":-1.53,"regain_pred":"2020-11-20","regain_actual":"2020-12-16","regain_err_m":-0.85},{"origin":"2022-11-21","peak_pred":"2025-09-15","peak_actual":"2025-10-06","peak_err_m":-0.69,"regain_pred":"2024-11-11","regain_actual":"2024-03-04","regain_err_m":8.28}],"rms_peak_m":1.186802426691149,"rms_regain_m":5.885613816756923,"sd_P_m":1.186802426691149,"sd_A_m":5.885613816756923},"mc":{"n":200000,"seed":20261214,"broken":0.2},"result":{"raw":{"CYC-BTC-004":0.5397,"CYC-BTC-005":0.2119,"CYC-BTC-006":0.7327,"CYC-BTC-007":0.3656,"CYC-BTC-008":0.6104},"claims":{"CYC-BTC-004":0.5397,"CYC-BTC-005":0.2119,"CYC-BTC-006":0.7327,"CYC-BTC-007":0.3656,"CYC-BTC-008":0.6104},"trees":{"CYC-BTC-T1":[0.4229,0.2544,0.1379,0.1347,0.0501],"CYC-BTC-T2":[0.0788,0.0526,0.6961,0.1225,0.05],"CYC-BTC-T3":[0.3373,0.01,0.2811,0.3215,0.0501]},"tree_raw":{"T1":[0.4452,0.2678,0.1451,0.1418],"T2":[0.0829,0.0553,0.7327,0.129],"T3":[0.3656,0.0,0.2959,0.3384]},"peak_date_q":["2029-04-16","2029-08-23","2029-10-19","2029-12-01","2030-01-13"],"ath_date_q_given_ath":["2028-01-14","2028-07-13","2029-01-18","2029-07-11","2029-10-21"],"p_ath_ever_in_model":0.5548,"peak_level_q":[63409,79409,143864,182081,298404],"low_q":[22894,22894,36729,43085,43085],"low_date_q":["2026-12-05","2027-02-04","2027-02-17"],"lens_p_ath":[0.3446,0.3361,0.9836]},"sensitivities":{"AR 10%":{"events":12,"finals":2,"p_tier1":0.2143,"p":0.2595},"AR 20%":{"note":"current low is not an event under this definition"},"AGE 5":{"events":7,"finals":2,"p_tier1":0.3333,"p":0.4384},"uncapped tiers":{"p_before_clamp":0.6431,"p":0.49,"claims_raw":{"CYC-BTC-004":0.5604,"CYC-BTC-005":0.2198,"CYC-BTC-006":0.7374,"CYC-BTC-007":0.4914,"CYC-BTC-008":0.4898}},"Tier 1 only":{"claims_raw":{"CYC-BTC-004":0.5228,"CYC-BTC-005":0.203,"CYC-BTC-006":0.727,"CYC-BTC-007":0.2748,"CYC-BTC-008":0.6982}},"broken 0.10":{"claims_raw":{"CYC-BTC-004":0.5462,"CYC-BTC-005":0.2116,"CYC-BTC-006":0.8053,"CYC-BTC-007":0.3693,"CYC-BTC-008":0.6077}},"broken 0.30":{"claims_raw":{"CYC-BTC-004":0.5321,"CYC-BTC-005":0.2099,"CYC-BTC-006":0.6581,"CYC-BTC-007":0.3693,"CYC-BTC-008":0.6077}}},"astro":{"base":{"NEW":0.3732,"FULL":0.372,"MERC_NOT_DIRECT":0.4852,"MERC_RX":0.1926},"points":[{"kind":"PEAK","date":"2013-11-29","moon":"NEW","mercury":"DIRECT","shmita":{"hebrew_year":5774,"year_of_cycle":6,"shmita_year":false}},{"kind":"FINAL LOW","date":"2015-01-13","moon":"DISTURBANCE","mercury":"PRE-SHADOW","shmita":{"hebrew_year":5775,"year_of_cycle":7,"shmita_year":true}},{"kind":"PEAK","date":"2017-12-15","moon":"NEW","mercury":"RETROGRADE","shmita":{"hebrew_year":5778,"year_of_cycle":3,"shmita_year":false}},{"kind":"FINAL LOW","date":"2018-12-15","moon":"DISTURBANCE","mercury":"POST-SHADOW","shmita":{"hebrew_year":5779,"year_of_cycle":4,"shmita_year":false}},{"kind":"PEAK","date":"2021-11-08","moon":"NEW","mercury":"DIRECT","shmita":{"hebrew_year":5782,"year_of_cycle":7,"shmita_year":true}},{"kind":"FINAL LOW","date":"2022-11-21","moon":"NEW","mercury":"DIRECT","shmita":{"hebrew_year":5783,"year_of_cycle":1,"shmita_year":false}},{"kind":"PEAK","date":"2025-10-06","moon":"FULL","mercury":"DIRECT","shmita":{"hebrew_year":5786,"year_of_cycle":4,"shmita_year":false}},{"kind":"CURRENT LOW (unscored)","date":"2026-12-05","moon":"NEW","mercury":"DIRECT","shmita":{"hebrew_year":5787,"year_of_cycle":5,"shmita_year":false}}],"tests":{"A1 peaks in a New Moon window":{"k":3,"n":4,"base":0.3732,"p_tail":0.1497},"A2 final lows in a Full Moon window":{"k":0,"n":3,"base":0.372,"p_tail":1.0},"A3 peaks with Mercury not direct":{"k":1,"n":4,"base":0.4852,"p_tail":0.9298},"A4 final lows with Mercury not direct":{"k":2,"n":3,"base":0.4852,"p_tail":0.4779}},"firewall":"A-FIREWALL: weight 0 in Node 1, Node 2, Node 3 and every claim"},"cosmic":{"peak_window":{"mercury":[{"pre_shadow":"2029-08-13","rx":"2029-09-02","direct":"2029-09-25","post_shadow_end":"2029-10-09"}],"moons":[{"kind":"FULL","t0":"2029-08-24"},{"kind":"NEW","t0":"2029-09-08"},{"kind":"FULL","t0":"2029-09-22"},{"kind":"NEW","t0":"2029-10-07"},{"kind":"FULL","t0":"2029-10-22"},{"kind":"NEW","t0":"2029-11-06"},{"kind":"FULL","t0":"2029-11-21"}]},"ath_window":{"mercury":[{"pre_shadow":"2028-08-30","rx":"2028-09-19","direct":"2028-10-11","post_shadow_end":"2028-10-26"},{"pre_shadow":"2028-12-21","rx":"2029-01-07","direct":"2029-01-27","post_shadow_end":"2029-02-16"},{"pre_shadow":"2029-04-17","rx":"2029-05-01","direct":"2029-05-25","post_shadow_end":"2029-06-10"}],"moons":[{"kind":"NEW","t0":"2028-07-22"},{"kind":"FULL","t0":"2028-08-05"},{"kind":"NEW","t0":"2028-08-20"},{"kind":"FULL","t0":"2028-09-03"},{"kind":"NEW","t0":"2028-09-18"},{"kind":"FULL","t0":"2028-10-03"},{"kind":"NEW","t0":"2028-10-18"},{"kind":"FULL","t0":"2028-11-02"},{"kind":"NEW","t0":"2028-11-16"},{"kind":"FULL","t0":"2028-12-02"},{"kind":"NEW","t0":"2028-12-16"},{"kind":"FULL","t0":"2028-12-31"},{"kind":"NEW","t0":"2029-01-14"},{"kind":"FULL","t0":"2029-01-30"},{"kind":"NEW","t0":"2029-02-13"},{"kind":"FULL","t0":"2029-02-28"},{"kind":"NEW","t0":"2029-03-15"},{"kind":"FULL","t0":"2029-03-30"},{"kind":"NEW","t0":"2029-04-13"},{"kind":"FULL","t0":"2029-04-28"},{"kind":"NEW","t0":"2029-05-13"},{"kind":"FULL","t0":"2029-05-27"},{"kind":"NEW","t0":"2029-06-12"},{"kind":"FULL","t0":"2029-06-26"}]},"shmita_years":[{"hebrew_year":5768,"start":"2007-09-13","elul29":"2008-09-29"},{"hebrew_year":5775,"start":"2014-09-25","elul29":"2015-09-13"},{"hebrew_year":5782,"start":"2021-09-07","elul29":"2022-09-25"},{"hebrew_year":5789,"start":"2028-09-21","elul29":"2029-09-09"},{"hebrew_year":5796,"start":"2035-10-04","elul29":"2036-09-21"}],"today":{"hebrew_year":5787,"year_of_cycle":5,"shmita_year":false}},"v1":{"CYC-BTC-004":{"claim":"CYC-BTC-001","p":0.73},"CYC-BTC-005":{"claim":"CYC-BTC-002","p":0.47},"CYC-BTC-006":{"claim":"CYC-BTC-003","p":0.64}}},"posthoc":{"label":"POST-HOC, UNREGISTERED: defect sizing only; registered claims unchanged","defect_1":{"lr_registered":2.25,"lr_missing_excluded":1.6667,"uncapped_pp":11.61,"applied_pp":4.0,"effect_on_node1":"none (the 4 pp Tier 4 cap binds in both cases)"},"defect_2":{"analogs":[{"date":"2013-12-17","m_from_peak":0.591,"days_first":69,"days_final":392,"ratio_final":0.30775868850114413},{"date":"2014-02-24","m_from_peak":2.858,"days_first":33,"days_final":323,"ratio_final":0.3518176616051174},{"date":"2014-04-09","m_from_peak":4.304,"days_first":176,"days_final":279,"ratio_final":0.4770745096104735},{"date":"2014-10-31","m_from_peak":11.039,"days_first":46,"days_final":74,"ratio_final":0.5313595469792081},{"date":"2015-01-03","m_from_peak":13.142,"days_first":9,"days_final":10,"ratio_final":0.6597322715148543},{"date":"2018-02-05","m_from_peak":1.708,"days_first":53,"days_final":313,"ratio_final":0.4644227986634059},{"date":"2018-04-06","m_from_peak":3.68,"days_first":67,"days_final":253,"ratio_final":0.4847782342457459},{"date":"2018-06-28","m_from_peak":6.407,"days_first":139,"days_final":170,"ratio_final":0.5475932575122019},{"date":"2018-11-26","m_from_peak":11.368,"days_first":9,"days_final":19,"ratio_final":0.8464593322458158},{"date":"2022-06-18","m_from_peak":7.294,"days_first":80,"days_final":156,"ratio_final":0.8298654313946313},{"date":"2022-09-21","m_from_peak":10.415,"days_first":49,"days_final":61,"ratio_final":0.8524663481842383},{"date":"2022-11-09","m_from_peak":12.025,"days_first":12,"days_final":12,"ratio_final":0.9920567698458634}],"registered":{"claims":{"CYC-BTC-004":0.5397,"CYC-BTC-005":0.2119,"CYC-BTC-006":0.7327,"CYC-BTC-007":0.3656,"CYC-BTC-008":0.6104},"trees":{"T1":[0.4452,0.2678,0.1451,0.1418],"T2":[0.0829,0.0553,0.7327,0.129],"T3":[0.3656,0.0,0.2959,0.3384]},"low_q":[22894,22894,36729,43085,43085]},"fixed":{"claims":{"CYC-BTC-004":0.5642,"CYC-BTC-005":0.2247,"CYC-BTC-006":0.7557,"CYC-BTC-007":0.3656,"CYC-BTC-008":0.6261},"trees":{"T1":[0.4236,0.2962,0.1483,0.1319],"T2":[0.085,0.0682,0.7557,0.0911],"T3":[0.3656,0.1386,0.2181,0.2777]},"low_q":[22894,28425,42743,43085,43085],"low_date_q":["2026-12-05","2026-12-15","2027-02-17"]}}}}</script><script>
+{
+const V = JSON.parse(document.getElementById('viz-data').textContent);
+const T = s => Date.UTC(+s.slice(0,4), +s.slice(5,7)-1, s.length > 7 ? +s.slice(8,10) : 1);
+const NS = 'http://www.w3.org/2000/svg';
+const el = (n, a, p) => { const e = document.createElementNS(NS, n); for (const k in a) e.setAttribute(k, a[k]); if (p) p.append(e); return e; };
+const kf = x => x >= 1e5 ? '$' + Math.round(x/1000) + 'K' : x >= 1000 ? '$' + (x/1000).toFixed(1).replace(/\.0$/, '') + 'K' : '$' + Math.round(x);
+function txt(p, x, y, s, cls, anchor) { const t = el('text', {x, y, 'text-anchor': anchor || 'start'}, p); if (cls) t.setAttribute('class', cls); t.textContent = s; return t; }
+function cycMap() {
+  const host = document.getElementById('cyc-map'); host.replaceChildren();
+  const W = host.clientWidth, H = host.clientHeight, m = {l: 54, r: 14, t: 14, b: 28};
+  const svg = el('svg', {width: W, height: H, viewBox: `0 0 ${W} ${H}`}, host);
+  const x0 = T('2013-01-01'), x1 = T('2031-01-01'), y0 = Math.log10(80), y1 = Math.log10(600000);
+  const X = t => m.l + (t - x0) / (x1 - x0) * (W - m.l - m.r);
+  const Y = v => H - m.b - (Math.log10(v) - y0) / (y1 - y0) * (H - m.t - m.b);
+  el('rect', {x: 0, y: 0, width: W, height: H, fill: 'var(--panel)', rx: 10}, svg);
+  for (const v of [100, 1000, 10000, 100000]) { el('line', {x1: m.l, x2: W - m.r, y1: Y(v), y2: Y(v), stroke: '#1f3b48'}, svg); txt(svg, m.l - 6, Y(v) + 4, kf(v), '', 'end'); }
+  const step = W < 560 ? 4 : 2;
+  for (let y = 2014; y <= 2030; y += step) { const xx = X(T(y + '-01-01')); txt(svg, xx, H - 9, String(y), '', 'middle'); }
+  // projected windows
+  const band = (a, b, col, op) => el('rect', {x: X(T(a)), y: m.t, width: Math.max(1, X(T(b)) - X(T(a))), height: H - m.t - m.b, fill: col, opacity: op}, svg);
+  band(V.ath_q[0], V.ath_q[4], 'var(--contour)', .10); band(V.ath_q[1], V.ath_q[3], 'var(--contour)', .22);
+  band(V.peak_q[0], V.peak_q[4], 'var(--sea)', .12); band(V.peak_q[1], V.peak_q[3], 'var(--sea)', .30);
+  for (const h of V.halvings) { const xx = X(T(h)); el('line', {x1: xx, x2: xx, y1: m.t, y2: H - m.b, stroke: 'var(--axis)', 'stroke-dasharray': '3 4'}, svg); }
+  el('line', {x1: m.l, x2: W - m.r, y1: Y(V.ath), y2: Y(V.ath), stroke: 'var(--contour)', 'stroke-width': 1.5, 'stroke-dasharray': '6 4'}, svg);
+  txt(svg, m.l + 6, Y(V.ath) - 6, '$124,740 (Oct 6 2025 close)', 'hl');
+  let d = ''; V.hist.forEach((p, i) => { d += (i ? 'L' : 'M') + X(T(p[0])).toFixed(1) + ',' + Y(p[1]).toFixed(1); });
+  el('path', {d, fill: 'none', stroke: 'var(--ink)', 'stroke-width': 1.6}, svg);
+  for (const c of V.cycles) {
+    el('circle', {cx: X(T(c.peak)), cy: Y(c.peak_close), r: 4, fill: 'var(--ink)'}, svg);
+    el('circle', {cx: X(T(c.low)), cy: Y(c.low_close), r: 4, fill: c.complete ? 'var(--ink)' : 'var(--route)'}, svg);
+    if (W >= 560 || !c.complete) txt(svg, X(T(c.low)), Y(c.low_close) + 18, kf(c.low_close), c.complete ? '' : 'hl', 'middle');
+  }
+  const pm = X(T(V.peak_q[2]));
+  el('line', {x1: pm, x2: pm, y1: Y(V.level_q[1]), y2: Y(V.level_q[3]), stroke: 'var(--sea)', 'stroke-width': 6, 'stroke-linecap': 'round'}, svg);
+  el('circle', {cx: pm, cy: Y(V.level_q[2]), r: 5, fill: '#fff', stroke: 'var(--sea)', 'stroke-width': 2}, svg);
+  txt(svg, pm - 8, Y(V.level_q[3]) - 8, 'Peak ' + V.peak_q[2].slice(0, 7) + ', ' + kf(V.level_q[2]), 'hl', 'end');
+  txt(svg, X(T(V.ath_q[0])) - 6, m.t + 14, W < 560 ? 'New high' : 'First new high (shaded)', '', 'end');
+  const a = V.anchor; el('circle', {cx: X(T(a[0])), cy: Y(a[1]), r: 3.5, fill: 'var(--route)'}, svg);
+}
+function histo(id, data, col) {
+  const host = document.getElementById(id); host.replaceChildren();
+  const W = host.clientWidth, H = host.clientHeight, m = {l: 40, r: 8, t: 10, b: 26};
+  const svg = el('svg', {width: W, height: H, viewBox: `0 0 ${W} ${H}`}, host);
+  const n = data.length, mx = Math.max(...data.map(d => d[1])) * 1.1;
+  const bw = (W - m.l - m.r) / n;
+  const Y = v => H - m.b - v / mx * (H - m.t - m.b);
+  const raw = mx / 2.5, mag = Math.pow(10, Math.floor(Math.log10(raw))), stp = [1, 2, 5, 10].map(f => f * mag).find(f => f >= raw);
+  for (let v = 0; v < mx; v += stp) { const yy = Y(v); el('line', {x1: m.l, x2: W - m.r, y1: yy, y2: yy, stroke: '#1f3b48'}, svg); txt(svg, m.l - 5, yy + 4, (100 * v).toFixed(stp < 0.01 ? 1 : 0) + '%', '', 'end'); }
+  data.forEach((d, i) => {
+    const x = m.l + i * bw, y = Y(d[1]);
+    const r = el('rect', {x: x + 1, y, width: Math.max(1, bw - 2), height: H - m.b - y, fill: col, rx: 2}, svg);
+    el('title', {}, r).textContent = d[0] + ': ' + (100 * d[1]).toFixed(1) + '% of paths';
+    if (d[0].endsWith('-01')) txt(svg, x + bw / 2, H - 8, d[0].slice(0, 4), '', 'start');
+  });
+}
+function draw() { cycMap(); histo('peak-hist', V.peak_m, 'var(--sea)'); histo('ath-hist', V.ath_m, 'var(--contour)'); }
+draw();
+let to; window.addEventListener('resize', () => { clearTimeout(to); to = setTimeout(draw, 120); });
+}
+</script></body></html>
