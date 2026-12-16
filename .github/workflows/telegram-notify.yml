@@ -21,6 +21,13 @@
 #
 # Secrets (Settings -> Secrets and variables -> Actions -> Repository secrets): TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID
 # (the chat ID may also be a repository Variable of the same name).
+#
+# Two jobs, so the page's own JavaScript never runs where a credential is reachable:
+#   build   runs tools/ro_data.js, which evaluates ro-signals.html's inline scripts. Read-only token, no secrets,
+#           no git credentials on disk. Output: data.json + the baseline feed, checked by tools/feed_schema.py,
+#           handed over as a short-lived artifact.
+#   notify  never runs page code. Checks the artifact again with the committed schema, sends the Telegram
+#           message (the bot token exists only in that step) and commits data.json + the sent-keys state.
 # Optional variable: MINIAPP_URL (defaults to https://<owner>.github.io/<repo>/miniapp/).
 
 name: Telegram signal notify
@@ -44,40 +51,42 @@ on:
         options: [test, dry-run, notify]
         default: test
 
-permissions:
-  contents: write   # commit data.json + the sent-keys state file
-  pages: write      # request a Pages rebuild after the bot's data.json commit
-  actions: read     # find the last successful run (the baseline)
+permissions: {}   # nothing at workflow level; each job asks for what it needs
 
 concurrency:
   group: telegram-notify
   cancel-in-progress: false
 
 jobs:
-  notify:
+  build:
     if: github.actor != 'github-actions[bot]'
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    env:
-      STATE: .github/telegram-state.json
+    permissions:
+      contents: read    # checkout
+      actions: read     # find the last successful run (the baseline)
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09   # v5.1.0
         with:
           fetch-depth: 0
+          persist-credentials: false   # page code runs below: no git token on disk
 
       - name: Build data.json from ro-signals.html
         run: |
           node --version
           node tools/ro_data.js
 
-      - name: Build the baseline feed
+      - name: Check data.json against the public feed schema
+        run: python3 tools/feed_schema.py data.json
+
+      - name: Find the baseline commit
+        id: base
         if: github.event_name == 'push' || inputs.mode != 'test'
         env:
           BEFORE: ${{ github.event.before }}
           MODE: ${{ inputs.mode }}
           GH_TOKEN: ${{ github.token }}
         run: |
-          mkdir -p "$RUNNER_TEMP/feed"
           head="$(git rev-parse HEAD)"
           base=""; why=""
           # last run that really notified: title "notify: push" or "notify: notify", concluded success
@@ -96,17 +105,63 @@ jobs:
             echo "Nothing pending since the last successful run ($head); previewing HEAD~1 -> HEAD instead."
             base="$(git rev-parse HEAD~1)"; why="HEAD~1 (preview only)"
           fi
-          if [ -z "$base" ]; then echo "No baseline commit — nothing will be compared."; exit 0; fi
-          echo "Baseline: $base — $why"
-          if git show "${base}:ro-signals.html" > "$RUNNER_TEMP/feed/old.html" 2>/dev/null \
+          if [ -z "$base" ]; then echo "No baseline commit — nothing will be compared."; else echo "Baseline: $base — $why"; fi
+          echo "sha=$base" >> "$GITHUB_OUTPUT"
+
+      - name: Build the baseline feed
+        # no token in this step's environment: it runs the OLD page's scripts
+        if: steps.base.outputs.sha != ''
+        env:
+          BASE: ${{ steps.base.outputs.sha }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/feed"
+          if git show "${BASE}:ro-signals.html" > "$RUNNER_TEMP/feed/old.html" 2>/dev/null \
              && node tools/ro_data.js --in "$RUNNER_TEMP/feed/old.html" --out "$RUNNER_TEMP/feed/prev.json"; then
-            echo "Baseline built from ro-signals.html at $base"
-          elif git show "${base}:data.json" > "$RUNNER_TEMP/feed/prev.json" 2>/dev/null; then
-            echo "::warning::Old page could not be read; using data.json at $base as the baseline"
+            echo "Baseline built from ro-signals.html at $BASE"
+          elif git show "${BASE}:data.json" > "$RUNNER_TEMP/feed/prev.json" 2>/dev/null; then
+            echo "::warning::Old page could not be read; using data.json at $BASE as the baseline"
           else
             rm -f "$RUNNER_TEMP/feed/prev.json"
-            echo "::warning::No usable baseline at $base — nothing will be compared"
+            echo "::warning::No usable baseline at $BASE — nothing will be compared"
           fi
+
+      - name: Collect the feed for the notify job
+        run: |
+          mkdir -p "$RUNNER_TEMP/out"
+          cp data.json "$RUNNER_TEMP/out/data.json"
+          [ -f "$RUNNER_TEMP/feed/prev.json" ] && cp "$RUNNER_TEMP/feed/prev.json" "$RUNNER_TEMP/out/prev.json" || true
+          ls -l "$RUNNER_TEMP/out"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9   # v7.0.2
+        with:
+          name: feed
+          path: ${{ runner.temp }}/out/
+          retention-days: 1
+          if-no-files-found: error
+
+  notify:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write   # commit data.json + the sent-keys state file
+      pages: write      # request a Pages rebuild after the bot's data.json commit
+    env:
+      STATE: .github/telegram-state.json
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09   # v5.1.0
+        with:
+          fetch-depth: 0
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333   # v8.0.2
+        with:
+          name: feed
+          path: ${{ runner.temp }}/feed
+
+      - name: Check the feed again (committed schema, not the build job's copy) and take it
+        run: |
+          python3 tools/feed_schema.py "$RUNNER_TEMP/feed/data.json"
+          cp "$RUNNER_TEMP/feed/data.json" data.json
 
       - name: Compare and send
         env:

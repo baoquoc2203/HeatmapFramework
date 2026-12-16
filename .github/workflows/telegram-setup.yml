@@ -17,8 +17,11 @@ on:
         description: Mini App URL (HTTPS). Empty = https://<owner>.github.io/<repo>/miniapp/
         default: ''
 
-permissions:
-  contents: read
+permissions: {}   # talks to Telegram only; needs no repository access
+
+concurrency:
+  group: telegram-setup
+  cancel-in-progress: false
 
 jobs:
   setup:

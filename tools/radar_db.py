@@ -436,11 +436,20 @@ def failure_reason(output):
     return re.sub(r'\s*\(-?\d+\)$', '', line.rsplit('Error: ', 1)[-1])[:300]
 
 
+# ro_data.js evaluates the page's own inline scripts. Those run with a scrubbed environment, so a page (any
+# historical version, during backfill) can never read RADAR_DB_URL or any other credential of this process.
+CHILD_ENV_KEYS = ('PATH', 'HOME', 'LANG', 'LC_ALL', 'TMPDIR', 'TMP', 'TEMP', 'SYSTEMROOT')
+
+
+def child_env():
+    return {k: os.environ[k] for k in CHILD_ENV_KEYS if k in os.environ}
+
+
 def run_ro_data(repo, page, out):
     tool = os.path.join(repo, 'tools', 'ro_data.js')
     for cmd in (['node', tool, '--in', page, '--out', out], ['osascript', '-l', 'JavaScript', tool, '--in', page, '--out', out]):
         try:
-            p = subprocess.run(cmd, capture_output=True, text=True, timeout=120)
+            p = subprocess.run(cmd, capture_output=True, text=True, timeout=120, env=child_env())
         except FileNotFoundError:
             continue
         if p.returncode == 0 and os.path.exists(out) and os.path.getsize(out) > 0:

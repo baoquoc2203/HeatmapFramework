@@ -1,3 +1,26 @@
 # Local, per-machine Claude Code permissions — never publish these.
 # launch.json IS tracked on purpose: the dev-server config is shared.
 .claude/settings.local.json
+
+# Credentials and local environment — never commit (placeholders live in .env.example)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+id_rsa*
+id_ed25519*
+*.secret
+secrets/
+credentials*.json
+service-account*.json
+# local tool state
+.venv/
+venv/
+__pycache__/
+*.pyc
+.DS_Store
+supabase/.temp/
+supabase/.branches/

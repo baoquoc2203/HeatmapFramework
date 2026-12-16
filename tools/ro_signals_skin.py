@@ -12,6 +12,7 @@ keep their own markup, data and code. The skin only
     shows one at a time (it sends a resize afterwards so the radar and the flow chart
     re-measure the box they are drawn in),
   * drops the page's "Bàn quản lý" link: the portfolio desk is private and not published,
+  * pins the page's three.js <script> with Subresource Integrity,
   * adds the LIVE price panel (tools/ro_live_price.py) as its own sidebar page; display only.
   * adds the candlestick chart with CRE markers to the Money Flow page (tools/ro_flow_chart.py); display only.
 It is idempotent: running it again replaces the previous skin instead of stacking a second.
@@ -33,6 +34,12 @@ s = re.sub(r'\n?<script id="cre-skin-js">[\s\S]*?</script>', '', s)
 # the owner's portfolio desk is private and not published with this site: drop the page's link to it
 # (upstream labels it "Bàn quản lý"; older skinned copies say "Danh mục")
 s = re.sub(r'<a class="ghost" href="[^"]*" style="text-decoration:none">(?:Bàn quản lý|Danh mục)</a>', '', s)
+
+# the upstream page loads three.js from jsDelivr without Subresource Integrity: pin the exact bytes
+# (sha384 of three@0.149.0/build/three.min.js, identical on jsDelivr and unpkg, checked Dec 16 2026)
+THREE_TAG = '<script src="https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js">'
+THREE_SRI = 'sha384-RRHfJ6w1mTlKUBMYT/hvnRiOzEB/vyRV3DrQOseb6oYfvaZSfdd0byS4bHps0k2R'
+s = s.replace(THREE_TAG, THREE_TAG[:-1] + ' integrity="' + THREE_SRI + '" crossorigin="anonymous">')
 
 for need in ('<div class="app">', 'id="stats"', 'class="stage"', 'id="list"', 'id="brk"', 'id="mf"', 'id="btc"', 'class="more"'):
     if need not in s:
