@@ -13,12 +13,14 @@ keep their own markup, data and code. The skin only
     re-measure the box they are drawn in),
   * drops the page's "Bàn quản lý" link: the portfolio desk is private and not published,
   * adds the LIVE price panel (tools/ro_live_price.py) as its own sidebar page; display only.
+  * adds the candlestick chart with CRE markers to the Money Flow page (tools/ro_flow_chart.py); display only.
 It is idempotent: running it again replaces the previous skin instead of stacking a second.
 Run it after copying a new upstream ro-signals.html into the repo.
 """
 import re, sys, pathlib
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import ro_live_price
+import ro_flow_chart
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 P = ROOT / 'ro-signals.html'
@@ -170,6 +172,7 @@ JS = r'''
 '''
 
 s, n_live, no_contract = ro_live_price.inject(s)
+s = ro_flow_chart.inject(s)
 s = s.replace('</head>', CSS + '</head>', 1)
 i = s.rindex('</body>')
 s = s[:i] + JS + s[i:]

@@ -151,6 +151,14 @@ JS = r'''<script id="ro-live-js">
     $('ro-live-foot').textContent=TT('Nguồn: GeckoTerminal (API công khai, miễn phí), '+TOK.length+' token theo contract trong bảng tín hiệu của trang, mạng Robinhood. Giờ là giờ máy bạn lúc nhận dữ liệu; API có thể trễ khoảng 1 phút.',
       'Source: GeckoTerminal (free public API), '+TOK.length+' tokens by the contracts in this page’s signal table, Robinhood network. Times are your device’s time when the data arrived; the API can lag about a minute.')
       +(NOCON.length?TT(' Không có contract trong cấu hình nên không hiển thị: '+NOCON.join(', ')+'.',' No contract in the page config, so not shown: '+NOCON.join(', ')+'.'):'');
+    publish();
+  }
+  // Read-only snapshot for other panels on this page (the Money Flow chart): they listen for 'ro-live' instead of
+  // polling on their own. Copies, so a reader cannot change this panel's state.
+  function publish(){
+    const prices={}; Object.keys(st).forEach(a=>prices[a]={p:st[a].p,at:st[a].at});
+    window.RO_LIVE={prices,lastOk,lastErr,lastErrAt,stale:STALE,every:EVERY,source:'GeckoTerminal simple/token_price'};
+    try{ window.dispatchEvent(new CustomEvent('ro-live',{detail:window.RO_LIVE})); }catch(e){}
   }
   async function getChunk(list){
     const ctl=new AbortController(), t=setTimeout(()=>ctl.abort(),TIMEOUT);
