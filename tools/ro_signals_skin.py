@@ -11,11 +11,14 @@ keep their own markup, data and code. The skin only
   * injects one <script> block that puts the existing sections into sidebar pages and
     shows one at a time (it sends a resize afterwards so the radar and the flow chart
     re-measure the box they are drawn in),
-  * drops the page's "Bàn quản lý" link: the portfolio desk is private and not published.
+  * drops the page's "Bàn quản lý" link: the portfolio desk is private and not published,
+  * adds the LIVE price panel (tools/ro_live_price.py) as its own sidebar page; display only.
 It is idempotent: running it again replaces the previous skin instead of stacking a second.
 Run it after copying a new upstream ro-signals.html into the repo.
 """
 import re, sys, pathlib
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import ro_live_price
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 P = ROOT / 'ro-signals.html'
@@ -112,6 +115,8 @@ JS = r'''
      i:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><path d="M12 12l6-6"/>'},
     {k:'list',   t:TT('Danh sách','Signal list'), g:TT('Khám phá','Discovery'), els:['#list'], e:TT('Bảng tín hiệu / danh sách','Signal terminal / list'), h:TT('Tín hiệu &amp; <em>token</em>','Signals &amp; <em>tokens</em>'), p:TT('Danh sách hiện có, hiển thị gọn để so sánh.','The current list, laid out compactly for comparison.'),
      i:'<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>'},
+    {k:'live',   t:TT('Giá live','Live prices'), g:TT('Khám phá','Discovery'), els:['#ro-live'], e:TT('Giá trực tiếp / GeckoTerminal','Live prices / GeckoTerminal'), h:TT('Giá <em>live</em>','Live <em>prices</em>'), r:TT('GIÁ LIVE · GECKOTERMINAL<br>KHÔNG DÙNG CHO TÍN HIỆU','LIVE · GECKOTERMINAL<br>NOT USED FOR SIGNALS'),
+     i:'<circle cx="12" cy="12" r="2"/><path d="M8.5 8.5a5 5 0 000 7M15.5 8.5a5 5 0 010 7M5.6 5.6a9 9 0 000 12.8M18.4 5.6a9 9 0 010 12.8"/>'},
     {k:'flow',   t:TT('Dòng tiền','Money flow'), g:TT('Dòng tiền & nghiên cứu','Flow & research'), els:['#mf'], e:TT('Dòng tiền / lệnh lớn &amp; cá voi','Flow / large orders &amp; whales'), h:TT('Dòng tiền <em>lệnh lớn</em>','Large-order <em>flow</em>'), p:TT('Giá đóng cửa, dòng lệnh lớn theo ngày và dấu cá voi. Lớp quan sát, không phải tín hiệu giao dịch độc lập.','Closes, daily large-order flow and whale marks. An observation layer, not a standalone trading signal.'),
      i:'<path d="M3 12h4l3-8 4 16 3-8h4"/>'},
     {k:'breakout',t:'Breakout',    g:TT('Dòng tiền & nghiên cứu','Flow & research'), els:['#brk'], e:TT('Lớp khám phá','Discovery layer'), h:TT('Khám phá <em>breakout</em>','Breakout <em>discovery</em>'), p:TT('Token mới được phát hiện qua lớp breakout. Khám phá và theo dõi, không phải lệnh mua.','New tokens found by the breakout layer. For discovery and watching, not buy orders.'),
@@ -149,7 +154,7 @@ JS = r'''
     const P=PAGES.find(x=>x.k===k)||PAGES[0];
     all.forEach(n=>n.classList.toggle('sk-off',!P.nodes.includes(n)));
     document.querySelectorAll('.sk-ni[data-k]').forEach(a=>a.dataset.k===P.k?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
-    ph.innerHTML=`<div><div class="e">${P.e}</div><h2>${P.h}</h2></div><div class="r">${date} · UTC CLOSE<br>HISTORICAL SNAPSHOT</div>`;
+    ph.innerHTML=`<div><div class="e">${P.e}</div><h2>${P.h}</h2></div><div class="r">${P.r||date+' · UTC CLOSE<br>HISTORICAL SNAPSHOT'}</div>`;
     document.title=P.t+' · '+TT('Rổ tín hiệu','Signal basket')+' · Robinhood Chain';
     try{ if(location.hash.slice(1)!==P.k) history.pushState(null,'','#'+P.k); }catch(e){}
     // the radar and the flow chart size themselves from their box: let them re-measure now that it is visible
@@ -164,8 +169,9 @@ JS = r'''
 </script>
 '''
 
+s, n_live, no_contract = ro_live_price.inject(s)
 s = s.replace('</head>', CSS + '</head>', 1)
 i = s.rindex('</body>')
 s = s[:i] + JS + s[i:]
 P.write_text(s, encoding='utf-8')
-print('ro-signals.html skinned · pages: radar, list, flow, breakout, btc')
+print('ro-signals.html skinned · pages: radar, list, live, flow, breakout, btc · live prices for %d tokens (no contract: %s)' % (n_live, ', '.join(no_contract) or 'none'))

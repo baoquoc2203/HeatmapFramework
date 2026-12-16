@@ -326,6 +326,35 @@ body{font:400 14px/1.55 var(--sans);letter-spacing:-.003em}
 .overlay-top,.view{z-index:7}
 </style>
 
+<style id="ro-live-css">
+/* Live price panel (tools/ro_live_price.py) — display only */
+#ro-live .lv-hd{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+#ro-live .lv-hd h2{margin:0;font-size:17px;font-weight:800;display:flex;align-items:center;gap:8px}
+#ro-live .lv-note{margin:4px 0 0;font-size:12.5px;color:var(--muted);max-width:86ch}
+#ro-live .lv-badge{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:3px 9px;font:700 11px var(--mono);letter-spacing:.06em}
+#ro-live .lv-badge i{width:7px;height:7px;border-radius:50%;background:currentColor}
+#ro-live .lv-badge.live{background:var(--gBg,rgba(31,158,110,.14));color:var(--green,#1f9e6e)}
+#ro-live .lv-badge.live i{animation:lvp 1.6s ease-in-out infinite}
+#ro-live .lv-badge.old{background:var(--aBg,rgba(208,138,18,.14));color:var(--amber,#d08a12)}
+#ro-live .lv-badge.err{background:var(--rBg,rgba(224,71,76,.14));color:var(--red,#e0474c)}
+#ro-live .lv-badge.wait{background:var(--nBg,rgba(120,130,150,.14));color:var(--muted)}
+@keyframes lvp{50%{opacity:.25}}
+@media (prefers-reduced-motion:reduce){#ro-live .lv-badge.live i{animation:none}}
+#ro-live .lv-st{font:12px var(--mono);color:var(--muted);margin:12px 0 4px;min-height:1.4em}
+#ro-live .lv-st.err{color:var(--red,#e0474c)}
+#ro-live .lv-wrap{overflow-x:auto}
+#ro-live table{width:100%;border-collapse:collapse;font-size:13px;min-width:300px}
+#ro-live th{text-align:left;font-weight:600;color:var(--muted);font-size:12px;padding:6px 8px;border-bottom:1px solid var(--line)}
+#ro-live td{padding:7px 8px;border-bottom:1px solid var(--line)}
+#ro-live td.p,#ro-live th.p,#ro-live td.t,#ro-live th.t{text-align:right;font-family:var(--mono);white-space:nowrap}
+#ro-live td.p{font-size:13px}
+#ro-live td.t{font-size:12px;color:var(--muted)}
+#ro-live tr.old td.p{color:var(--dim)}
+#ro-live tr.old td.t,#ro-live tr.none td.t{color:var(--amber,#d08a12)}
+#ro-live tr.none td.p{color:var(--dim)}
+#ro-live .lv-foot{margin:10px 0 0;font-size:12px;color:var(--muted)}
+@media (max-width:560px){#ro-live td,#ro-live th{padding:6px 5px}#ro-live td.t small{display:block}}
+</style>
 
 <style id="cre-skin">
 /* ── CRE skin: sidebar shell around the original page (layout only) ── */
@@ -406,6 +435,13 @@ body{display:grid;grid-template-columns:228px minmax(0,1fr);min-height:100vh}
   <aside class="readout" id="readout" aria-live="polite"></aside>
 </section>
 <section class="list" id="list"></section>
+<section class="mf" id="ro-live" aria-labelledby="ro-live-h" data-close="15/12/2026">
+<div class="lv-hd"><div><h2 id="ro-live-h"><span data-lv="title">Giá LIVE</span> <span class="lv-badge wait" id="ro-live-badge" role="status"><i></i><span>…</span></span></h2>
+<p class="lv-note" data-lv="note">Giá trực tiếp từ GeckoTerminal, chỉ để xem. Không dùng cho tín hiệu, luật theo giá đóng cửa hay quyết định giao dịch: mọi tín hiệu trên trang vẫn tính theo close 15/12/2026 UTC.</p></div></div>
+<div class="lv-st" id="ro-live-st" aria-live="polite"></div>
+<div class="lv-wrap"><table><thead><tr><th data-lv="th1">Token</th><th class="p" data-lv="th2">Giá LIVE (USD)</th><th class="t" data-lv="th3">Cập nhật</th></tr></thead><tbody id="ro-live-rows"></tbody></table></div>
+<p class="lv-foot" id="ro-live-foot"></p>
+</section>
 <section class="mf" id="brk" aria-label="Lớp breakout token mới">
 <div class="mf-hd"><div><h2>Breakout token mới · chỉ theo dõi</h2><p>Bắt các token native vừa phá đỉnh mạnh trên volume đột biến, kiểu Texel ngày 24/11. Đây là lớp khám phá: không mua, không vào rổ gợi ý, chỉ ghi giấy để chấm (BR-001).</p></div><span class="stamp">Close 15/12/2026</span></div>
 <div class="mf-ev" style="border-top:0;padding-top:4px">
@@ -1144,6 +1180,81 @@ if(store.get("rhs.view")==="2d"||!space.webgl)setFlat(true);
 
 </script>
 
+<script id="ro-live-js">
+/* Live price panel (tools/ro_live_price.py). DISPLAY ONLY: reads its own token list, writes only into #ro-live.
+   It never reads or changes SIG, PX, flow data, signal rules or any close-based value. */
+(function(){
+  const box=document.getElementById('ro-live'); if(!box||!window.fetch) return;
+  const TOK=[["PRISM", "0x20024e485c0b22b42855589700721b28320a7777"], ["SHRUB", "0x5d9144d2d017386519a7134fcc7f1e4ba22f920c"], ["DELTA", "0xe8ffd7e24187f72afb08d75b1bb13088a989a791"], ["FRONG", "0x6245e67affa44a23077f0ea7f981a8dc743a0c47"], ["JUGGERNAUT", "0xd7321801caae694090694ff55a9323139f043b88"], ["OFFROUTER", "0x47b537f7c2c2183967fe5ba883291b8ada490db6"], ["ARROW", "0xf2915d1e3c1b0c769d0c756ec43f1c1f6c99cd03"], ["TORCH", "0x000050e18ffa3f8f7ad170eb9cef160eb3ed1111"], ["GH0ST", "0x2eb2849cde7957b86d0dfd4b59e450a9f9d15559"], ["HYDX", "0xaa5751ff3fb61e613993b2eb4eab1fce017081fc"], ["WOJAK", "0x806ba27b5e1c4c2e989a3757a8def9fe1145ed10"], ["HOODRAT", "0x8e62f281f282686fca6dcb39288069a93fc23f1c"], ["GOOD", "0x5f62c57e5c537887117eef828b7e3ad41c009feb"], ["CHUMP", "0x0e0d2c89a5a019fe1cf762e5e33187631dacc21b"], ["BONER", "0x98096d17e191b3da1d5f99a6d7b3584351b11e18"], ["UBIK", "0x812486eaea648819853f8e372dc9f1516c7868bd"], ["ROBINCAT", "0xded852de9fe9ba9b6f27f39e8e81cf851a5c79cc"], ["STRATEGY", "0x168661c52e5922288dfb2b3f323b6cf90eb21e18"], ["AI", "0x2e8c31162b855a2ffa90f6f8634643ad6f111e18"], ["PONS", "0x39dbed3a2bd333467115de45665cc57f813c4571"], ["AMC", "0x385f4f8ae47651ce5f58f5265395a669f8281e18"], ["GME", "0xef67e3064bef1a27e81925ec7132f23e533bd5f6"], ["ZEAL", "0x9fa1c5e90a11294f83a9f135b81ad1b537a5ffdc"], ["CASHCAT", "0x020bfc650a365f8bb26819deaabf3e21291018b4"], ["HMM", "0x7fe995a80075df3dc8ae11a9b82c7fe4202cd87f"], ["KITSU", "0x8d4dfaaa4198b6486e0293fec914c2b6a821d4dc"]], NOCON=["MicroDuck"];
+  const API="https://api.geckoterminal.com/api/v2/simple/networks/robinhood/token_price/", EVERY=120000, STALE=180000, CHUNK=30, TIMEOUT=15000;
+  const EN=(()=>{ try{ const u=new URLSearchParams(location.search).get('lang'); if(u) return u==='en'; return localStorage.getItem('cre-lang')==='en'; }catch(e){ return false; } })();
+  const TT=(vi,en)=>EN?en:vi;
+  const $=id=>document.getElementById(id), esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const close=box.dataset.close||'';
+  if(EN){
+    const L={title:'LIVE price',note:'Current prices from GeckoTerminal, for viewing only. Not used for signals, close-based rules or trade decisions: every signal on this page is still computed on the '+close+' UTC close.',th1:'Token',th2:'LIVE price (USD)',th3:'Updated'};
+    box.querySelectorAll('[data-lv]').forEach(e=>{ if(L[e.dataset.lv]) e.textContent=L[e.dataset.lv]; });
+  }
+  const st={};            // address -> {p: number|null, at: ms of the response that reported it}
+  let lastOk=0, lastErr=null, lastErrAt=0, busy=false, timer=null;
+  const clock=ms=>new Date(ms).toLocaleTimeString(EN?'en-GB':'vi-VN',{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false});
+  const ago=ms=>{ const m=Math.floor((Date.now()-ms)/60000); return m<1?TT('vừa xong','just now'):m<60?TT(m+' phút trước',m+' min ago'):TT(Math.floor(m/60)+' giờ trước',Math.floor(m/60)+' h ago'); };
+  const fmt=p=>{ if(p>=1) return '$'+p.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:4});
+    let s=Number(p.toPrecision(4)).toString(); if(/e/i.test(s)) s=p.toFixed(12).replace(/0+$/,''); return '$'+s; };
+  function render(){
+    const now=Date.now(), live=lastOk&&now-lastOk<=STALE;
+    const b=$('ro-live-badge'), bt=b.querySelector('span');
+    const kind=!lastOk&&!lastErr?'wait':live?'live':lastErr&&!lastOk?'err':'old';
+    b.className='lv-badge '+kind;
+    bt.textContent=kind==='wait'?TT('ĐANG TẢI','LOADING'):kind==='live'?'LIVE':kind==='err'?TT('LỖI','ERROR'):TT('CŨ','STALE');
+    const s=$('ro-live-st');
+    let msg='';
+    if(kind==='wait') msg=TT('Đang lấy giá…','Fetching prices…');
+    else if(lastErr&&(!lastOk||lastErrAt>lastOk)){
+      msg=TT('Không lấy được giá lúc '+clock(lastErrAt)+' ('+lastErr+'). ','Could not fetch prices at '+clock(lastErrAt)+' ('+lastErr+'). ')
+        +(lastOk?TT('Giá dưới đây là của lần thành công lúc '+clock(lastOk)+(live?'.':', đã cũ.'),'Prices below are from the last success at '+clock(lastOk)+(live?'.':' and are stale.')):TT('Chưa có giá nào.','No prices yet.'))
+        +TT(' Tự thử lại sau 2 phút.',' Retrying in 2 minutes.');
+    } else msg=(live?TT('Cập nhật lúc ','Updated at '):TT('Lần cập nhật cuối lúc ','Last updated at '))+clock(lastOk)+' ('+ago(lastOk)+')'
+        +(live?TT(' · làm mới mỗi 2 phút',' · refreshes every 2 minutes'):TT(' · quá 3 phút, giá đã cũ',' · older than 3 minutes, prices are stale'));
+    s.textContent=msg; s.classList.toggle('err',kind==='err'||(lastErr&&lastErrAt>lastOk));
+    $('ro-live-rows').innerHTML=TOK.map(([sym,a])=>{
+      const r=st[a];
+      if(!r) return `<tr class="none"><td><b>${esc(sym)}</b></td><td class="p">—</td><td class="t">${kind==='wait'?'…':TT('chưa có','none yet')}</td></tr>`;
+      if(r.p==null) return `<tr class="none"><td><b>${esc(sym)}</b></td><td class="p">—</td><td class="t">${TT('không có giá','no price')} · ${clock(r.at)}</td></tr>`;
+      const old=now-r.at>STALE;
+      return `<tr class="${old?'old':''}"><td><b>${esc(sym)}</b></td><td class="p">${fmt(r.p)}</td><td class="t">${clock(r.at)}${old?` <small>${TT('cũ','stale')}</small>`:''}</td></tr>`;
+    }).join('');
+    $('ro-live-foot').textContent=TT('Nguồn: GeckoTerminal (API công khai, miễn phí), '+TOK.length+' token theo contract trong bảng tín hiệu của trang, mạng Robinhood. Giờ là giờ máy bạn lúc nhận dữ liệu; API có thể trễ khoảng 1 phút.',
+      'Source: GeckoTerminal (free public API), '+TOK.length+' tokens by the contracts in this page’s signal table, Robinhood network. Times are your device’s time when the data arrived; the API can lag about a minute.')
+      +(NOCON.length?TT(' Không có contract trong cấu hình nên không hiển thị: '+NOCON.join(', ')+'.',' No contract in the page config, so not shown: '+NOCON.join(', ')+'.'):'');
+  }
+  async function getChunk(list){
+    const ctl=new AbortController(), t=setTimeout(()=>ctl.abort(),TIMEOUT);
+    try{
+      const r=await fetch(API+list.join(','),{headers:{Accept:'application/json'},cache:'no-store',signal:ctl.signal});
+      if(!r.ok) throw new Error('HTTP '+r.status+(r.status===429?TT(' quá nhiều yêu cầu',' rate limited'):''));
+      const j=await r.json(), px=j&&j.data&&j.data.attributes&&j.data.attributes.token_prices;
+      if(!px||typeof px!=='object') throw new Error(TT('dữ liệu không đúng dạng','unexpected response'));
+      const at=Date.now(), low={}; Object.keys(px).forEach(k=>low[k.toLowerCase()]=px[k]);
+      list.forEach(a=>{ const v=low[a], n=v==null?NaN:Number(v); st[a]={p:isFinite(n)&&n>0?n:null,at}; });
+    }catch(e){ throw new Error(e&&e.name==='AbortError'?TT('hết thời gian chờ','timed out'):(e&&e.message)||TT('lỗi mạng','network error')); }
+    finally{ clearTimeout(t); }
+  }
+  async function refresh(){
+    if(busy) return; busy=true; clearTimeout(timer);
+    const addrs=TOK.map(x=>x[1]), jobs=[];
+    for(let i=0;i<addrs.length;i+=CHUNK) jobs.push(getChunk(addrs.slice(i,i+CHUNK)));
+    const res=await Promise.allSettled(jobs), bad=res.filter(r=>r.status==='rejected');
+    if(bad.length<res.length) lastOk=Date.now();
+    if(bad.length){ lastErr=String(bad[0].reason&&bad[0].reason.message||bad[0].reason); lastErrAt=Date.now(); }
+    else lastErr=null;
+    busy=false; render(); timer=setTimeout(refresh,EVERY);
+  }
+  render(); refresh();
+  setInterval(render,15000);                         // ages labels and flips to STALE even if no refresh runs
+  document.addEventListener('visibilitychange',()=>{ if(!document.hidden){ render(); if(Date.now()-Math.max(lastOk,lastErrAt)>=EVERY) refresh(); } });
+})();
+</script>
 
 <script id="cre-skin-js">
 /* CRE skin — layout only. Moves nothing into new code: it assigns the page's own sections to
@@ -1161,6 +1272,8 @@ if(store.get("rhs.view")==="2d"||!space.webgl)setFlat(true);
      i:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><path d="M12 12l6-6"/>'},
     {k:'list',   t:TT('Danh sách','Signal list'), g:TT('Khám phá','Discovery'), els:['#list'], e:TT('Bảng tín hiệu / danh sách','Signal terminal / list'), h:TT('Tín hiệu &amp; <em>token</em>','Signals &amp; <em>tokens</em>'), p:TT('Danh sách hiện có, hiển thị gọn để so sánh.','The current list, laid out compactly for comparison.'),
      i:'<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>'},
+    {k:'live',   t:TT('Giá live','Live prices'), g:TT('Khám phá','Discovery'), els:['#ro-live'], e:TT('Giá trực tiếp / GeckoTerminal','Live prices / GeckoTerminal'), h:TT('Giá <em>live</em>','Live <em>prices</em>'), r:TT('GIÁ LIVE · GECKOTERMINAL<br>KHÔNG DÙNG CHO TÍN HIỆU','LIVE · GECKOTERMINAL<br>NOT USED FOR SIGNALS'),
+     i:'<circle cx="12" cy="12" r="2"/><path d="M8.5 8.5a5 5 0 000 7M15.5 8.5a5 5 0 010 7M5.6 5.6a9 9 0 000 12.8M18.4 5.6a9 9 0 010 12.8"/>'},
     {k:'flow',   t:TT('Dòng tiền','Money flow'), g:TT('Dòng tiền & nghiên cứu','Flow & research'), els:['#mf'], e:TT('Dòng tiền / lệnh lớn &amp; cá voi','Flow / large orders &amp; whales'), h:TT('Dòng tiền <em>lệnh lớn</em>','Large-order <em>flow</em>'), p:TT('Giá đóng cửa, dòng lệnh lớn theo ngày và dấu cá voi. Lớp quan sát, không phải tín hiệu giao dịch độc lập.','Closes, daily large-order flow and whale marks. An observation layer, not a standalone trading signal.'),
      i:'<path d="M3 12h4l3-8 4 16 3-8h4"/>'},
     {k:'breakout',t:'Breakout',    g:TT('Dòng tiền & nghiên cứu','Flow & research'), els:['#brk'], e:TT('Lớp khám phá','Discovery layer'), h:TT('Khám phá <em>breakout</em>','Breakout <em>discovery</em>'), p:TT('Token mới được phát hiện qua lớp breakout. Khám phá và theo dõi, không phải lệnh mua.','New tokens found by the breakout layer. For discovery and watching, not buy orders.'),
@@ -1198,7 +1311,7 @@ if(store.get("rhs.view")==="2d"||!space.webgl)setFlat(true);
     const P=PAGES.find(x=>x.k===k)||PAGES[0];
     all.forEach(n=>n.classList.toggle('sk-off',!P.nodes.includes(n)));
     document.querySelectorAll('.sk-ni[data-k]').forEach(a=>a.dataset.k===P.k?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
-    ph.innerHTML=`<div><div class="e">${P.e}</div><h2>${P.h}</h2></div><div class="r">${date} · UTC CLOSE<br>HISTORICAL SNAPSHOT</div>`;
+    ph.innerHTML=`<div><div class="e">${P.e}</div><h2>${P.h}</h2></div><div class="r">${P.r||date+' · UTC CLOSE<br>HISTORICAL SNAPSHOT'}</div>`;
     document.title=P.t+' · '+TT('Rổ tín hiệu','Signal basket')+' · Robinhood Chain';
     try{ if(location.hash.slice(1)!==P.k) history.pushState(null,'','#'+P.k); }catch(e){}
     // the radar and the flow chart size themselves from their box: let them re-measure now that it is visible
