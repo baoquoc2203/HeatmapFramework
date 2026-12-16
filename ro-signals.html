@@ -379,6 +379,8 @@ body{font:400 14px/1.55 var(--sans);letter-spacing:-.003em}
 #ro-fc .fc-lg i{display:inline-block;width:10px;height:10px;border-radius:2px;vertical-align:-1px}
 #ro-fc .fc-lg i.c{border-radius:50%}
 #ro-fc .fc-lg .k{display:inline-flex;align-items:center;gap:4px}
+#ro-fc .fc-diag{font:11px/1.55 var(--mono);color:var(--muted);margin:8px 2px 0;overflow-wrap:anywhere}
+#ro-fc .fc-diag b{font-weight:700}#ro-fc .fc-diag .ok{color:var(--green)}#ro-fc .fc-diag .bad{color:var(--red)}#ro-fc .fc-diag .warn{color:var(--amber)}
 #ro-fc .fc-note{font-size:12px;color:var(--muted);margin:6px 2px 0}
 #ro-fc .fc-note p{margin:3px 0}
 #ro-fc details.fc-list{margin:8px 2px 0;font-size:12.5px}
@@ -597,6 +599,7 @@ body{display:grid;grid-template-columns:228px minmax(0,1fr);min-height:100vh}
 <div class="mf-seg" id="fc-tf" role="group" aria-label="Khung nến"><button type="button" data-f="1H" aria-pressed="false">1H</button><button type="button" data-f="4H" aria-pressed="false">4H</button><button type="button" data-f="24H" aria-pressed="true">24H</button></div></div></div>
 <div class="fc-ohlc" id="fc-ohlc" aria-live="off"></div>
 <div class="fc-box"><div class="fc-c" id="fc-c" role="img" aria-label="Biểu đồ nến và tín hiệu Money Flow"></div><div class="fc-msg" id="fc-msg"></div></div>
+<div class="fc-diag" id="fc-diag" aria-live="polite"></div>
 <div class="fc-lg" id="fc-lg"></div>
 <div class="fc-note" id="fc-note"></div>
 <details class="fc-list" id="fc-list"><summary></summary><ul></ul></details>
@@ -1324,7 +1327,6 @@ if(store.get("rhs.view")==="2d"||!space.webgl)setFlat(true);
   document.addEventListener('visibilitychange',()=>{ if(!document.hidden){ render(); if(Date.now()-Math.max(lastOk,lastErrAt)>=EVERY) refresh(); } });
 })();
 </script>
-<script id="ro-fc-lib" async src="https://cdn.jsdelivr.net/npm/lightweight-charts@4.2.3/dist/lightweight-charts.standalone.production.js" integrity="sha384-stKllnUqA9AD0gsKCuUtf5XlqAW7PwIgDagoNsTWkjkBmJ/GZ/uHTgEBxdLV2VSK" crossorigin="anonymous"></script>
 <script id="ro-fc-js">
 /* Money Flow candlestick chart (tools/ro_flow_chart.py). DISPLAY ONLY: reads window.CRE_MF (the page's own Money
    Flow data and rule outputs) and window.RO_LIVE (the live-price panel). Writes only into #ro-fc. */
@@ -1378,46 +1380,88 @@ if(store.get("rhs.view")==="2d"||!space.webgl)setFlat(true);
 
   function msg(html,on=true){ const m=$('fc-msg'); m.innerHTML=html; m.classList.toggle('on',on); }
 
-  // ── network ──
-  // free tier: requests go one at a time, ≥ 1 s apart, and nothing is sent for 15 s after a failure (a 429 reaches
-  // the browser as a network error, so every failure is treated as a possible rate limit)
-  let gate=Promise.resolve(), coolUntil=0, lastAt=0;
+  // ── network: GeckoTerminal free API ──
+  // Measured Dec 16 2026: about 4 requests in a burst, then ~1 per 10–12 s per IP; Cloudflare cache hits count too.
+  // A 429 comes back WITHOUT an Access-Control-Allow-Origin header, so the browser reports a CORS error and the
+  // status is unreadable. After such a failure a no-cors probe of GeckoTerminal's website (another host, outside the
+  // API quota) tells "server answered without CORS" (CORS_BLOCKED, on this API that is the rate limit) from "no
+  // response at all" (NETWORK). Requests run one at a time; only rate-limit categories hold the queue.
   const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-  function gt(path,alive){ const run=gate.then(async()=>{ const w=Math.max(coolUntil,lastAt+1000)-Date.now(); if(w>0) await sleep(w);
-      if(alive&&!alive()) throw new Error('superseded');   // the view changed while this request waited: not sent
-      lastAt=Date.now();
-      try{ return await gt1(path); } catch(e){ coolUntil=Date.now()+15000; throw e; } });
-    gate=run.catch(()=>{}); return run; }
+  const net={gate:Promise.resolve(),lastAt:0,holdUntil:0,slowUntil:0,hits:0};
+  const ERR={
+    RATE_LIMIT:TT('GeckoTerminal giới hạn tốc độ (HTTP 429)','GeckoTerminal rate limit (HTTP 429)'),
+    CORS_BLOCKED:TT('GeckoTerminal trả lời nhưng thiếu header CORS (cách API này báo HTTP 429)','GeckoTerminal answered without a CORS header (how this API returns HTTP 429)'),
+    TIMEOUT:TT('hết thời gian chờ 15 giây','timed out after 15 s'),
+    NETWORK:TT('không có kết nối tới GeckoTerminal','no connection to GeckoTerminal'),
+    HTTP:'HTTP', EMPTY:TT('không có pool nào chứa token này trên GeckoTerminal','no GeckoTerminal pool holds this token'),
+    BAD_DATA:TT('dữ liệu trả về không hợp lệ','invalid response data'), SUPERSEDED:'superseded'};
+  class GTErr extends Error{ constructor(cat,extra){ super(cat==='HTTP'?'HTTP '+extra.status:ERR[cat]); this.cat=cat; Object.assign(this,extra||{}); } }
+  async function probe(){
+    const c=new AbortController(), t=setTimeout(()=>c.abort(),5000);
+    try{ await fetch('https://www.geckoterminal.com/robots.txt',{mode:'no-cors',cache:'no-store',signal:c.signal}); return true; }
+    catch(e){ return false; } finally{ clearTimeout(t); }
+  }
   async function gt1(path){
-    const ctl=new AbortController(), t=setTimeout(()=>ctl.abort(),20000);
-    try{ const r=await fetch(GT+path,{headers:{Accept:'application/json'},signal:ctl.signal});
-      if(!r.ok) throw new Error(r.status===429?TT('GeckoTerminal đang giới hạn tốc độ (HTTP 429)','GeckoTerminal rate limit (HTTP 429)'):'HTTP '+r.status);
-      return await r.json(); }
-    catch(e){ if(e&&e.name==='AbortError') throw new Error(TT('hết thời gian chờ','timed out'));
-      if(e instanceof TypeError) throw new Error(TT('không kết nối được GeckoTerminal (mạng hoặc giới hạn tốc độ)','could not reach GeckoTerminal (network or rate limit)'));
-      throw e; }
-    finally{ clearTimeout(t); }
+    const ctl=new AbortController(), t=setTimeout(()=>ctl.abort(),15000); let r;
+    try{ r=await fetch(GT+path,{headers:{Accept:'application/json'},signal:ctl.signal}); }
+    catch(e){
+      if(e&&e.name==='AbortError') throw new GTErr('TIMEOUT');
+      if(navigator.onLine===false) throw new GTErr('NETWORK');
+      throw new GTErr((await probe())?'CORS_BLOCKED':'NETWORK');
+    } finally{ clearTimeout(t); }
+    if(r.status===429) throw new GTErr('RATE_LIMIT',{status:429});
+    if(!r.ok) throw new GTErr('HTTP',{status:r.status});
+    try{ return await r.json(); }catch(e){ throw new GTErr('BAD_DATA'); }
   }
-  async function pickPool(sym,alive){
+  // one request at a time, ≥ 1 s apart (≥ 11 s for 2 min after a rate limit); a queued request whose view is gone is
+  // dropped unsent; onWait(ms) reports a wait longer than 1.5 s
+  function gt(path,alive,onWait){
+    const run=net.gate.then(async()=>{
+      const pace=Date.now()<net.slowUntil?11000:1000, w=Math.max(net.holdUntil,net.lastAt+pace)-Date.now();
+      if(w>0){ if(w>1500&&onWait) onWait(w); await sleep(w); }
+      if(alive&&!alive()) throw new GTErr('SUPERSEDED');
+      net.lastAt=Date.now(); const t0=performance.now();
+      try{ const j=await gt1(path); net.hits=0; return {j,ms:Math.round(performance.now()-t0)}; }
+      catch(e){ e.ms=Math.round(performance.now()-t0);
+        if(e.cat==='RATE_LIMIT'||e.cat==='CORS_BLOCKED'){ net.hits++; net.holdUntil=Date.now()+Math.min(48000,12000*2**(net.hits-1)); net.slowUntil=Date.now()+120000; }
+        else if(e.cat==='HTTP'&&e.status>=500) net.holdUntil=Date.now()+5000;
+        throw e; } });
+    net.gate=run.catch(()=>{}); return run;
+  }
+  // the token can be the pool's base OR quote token; candles are always asked for by the token's own address
+  async function pickPool(sym,alive,onWait){
     const a=ADDR[sym], id=('robinhood_'+a).toLowerCase();
-    const j=await gt('/tokens/'+a+'/pools?page=1',alive);
-    const ps=(j.data||[]).map(p=>{ const x=p.attributes||{}, r=p.relationships||{}, rid=k=>(((r[k]||{}).data||{}).id||'').toLowerCase(), tx=(x.transactions||{}).h24||{};
-      return {addr:x.address,name:x.name,dex:rid('dex'),res:+x.reserve_in_usd||0,vol:+((x.volume_usd||{}).h24)||0,tx:(tx.buys||0)+(tx.sells||0),created:x.pool_created_at,base:rid('base_token')===id}; });
-    const c=ps.filter(p=>p.base&&p.addr&&p.res>=1000);
-    if(!c.length) return {none:true,n:ps.length};
-    c.forEach(p=>p.score=Math.sqrt(p.res*Math.max(0,p.vol)));
-    c.sort((x,y)=>(y.score-x.score)||(y.res-x.res)||(y.tx-x.tx));
-    return Object.assign({},c[0],{n:ps.length,nc:c.length});
+    const {j,ms}=await gt('/tokens/'+a+'/pools?page=1',alive,onWait);
+    if(!j||!Array.isArray(j.data)) throw new GTErr('BAD_DATA');
+    const ps=j.data.map(p=>{ const x=p.attributes||{}, r=p.relationships||{}, rid=k=>(((r[k]||{}).data||{}).id||'').toLowerCase(), tx=(x.transactions||{}).h24||{};
+      return {addr:x.address,name:x.name,dex:rid('dex'),res:+x.reserve_in_usd||0,vol:+((x.volume_usd||{}).h24)||0,tx:(tx.buys||0)+(tx.sells||0),
+        side:rid('base_token')===id?'base':rid('quote_token')===id?'quote':null}; }).filter(p=>p.addr&&p.side);
+    if(!ps.length) throw new GTErr('EMPTY',{ms,n:j.data.length});
+    ps.forEach(p=>p.score=Math.sqrt(p.res*Math.max(0,p.vol)));
+    const liquid=ps.filter(p=>p.res>=1000), c=(liquid.length?liquid:ps).slice().sort((x,y)=>(y.score-x.score)||(y.res-x.res)||(y.tx-x.tx));
+    return {pool:Object.assign({},c[0],{low:!liquid.length}),ms,n:ps.length,nq:ps.filter(p=>p.side==='quote').length};
   }
-  async function ohlcv(pool,f,before,alive){
-    const j=await gt('/pools/'+pool+'/ohlcv/'+TF[f].src+'?aggregate='+TF[f].agg+'&limit=1000&currency=usd&token=base'+(before?'&before_timestamp='+before:''),alive);
-    const L=((((j||{}).data||{}).attributes||{}).ohlcv_list)||[];
-    return {raw:L.length,list:L.map(r=>({t:+r[0],o:+r[1],h:+r[2],l:+r[3],c:+r[4],v:+r[5]})).filter(b=>isFinite(b.t)&&b.o>0&&b.h>0&&b.l>0&&b.c>0&&b.v>=0)};
+  async function ohlcv(pool,addr,f,before,alive,onWait){
+    const {j,ms}=await gt('/pools/'+pool+'/ohlcv/'+TF[f].src+'?aggregate='+TF[f].agg+'&limit=1000&currency=usd&token='+addr+(before?'&before_timestamp='+before:''),alive,onWait);
+    const L=((((j||{}).data||{}).attributes||{}).ohlcv_list);
+    if(!Array.isArray(L)) throw new GTErr('BAD_DATA',{ms});
+    return {ms,raw:L.length,list:L.map(r=>({t:+r[0],o:+r[1],h:+r[2],l:+r[3],c:+r[4],v:+r[5]})).filter(b=>isFinite(b.t)&&b.o>0&&b.h>0&&b.l>0&&b.c>0&&b.v>=0).sort((a,b)=>a.t-b.t)};
   }
-  const merge=(a,b)=>{ const m=new Map(); a.concat(b).forEach(x=>m.set(x.t,x)); return [...m.values()].sort((x,y)=>x.t-y.t); };
+  const merge=(a,b)=>{ const m=new Map(); a.concat(b).forEach(x=>m.set(x.t,x)); return [...m.values()].sort((x,y)=>x.t-y.t); };   // b wins on overlap
 
-  // ── candles: native or exact UTC aggregates ──
-    // the candle that contains instant x (candles keep GeckoTerminal's own start times); null if none does
+  // ── session cache (this tab only): pool choice 6 h, candles shown with their fetch time, refreshed when older than TTL ──
+  const TTL={'1H':3*6e4,'4H':10*6e4,'24H':15*6e4}, MAXAGE=864e5;
+  const ss={ get(k){ try{ return JSON.parse(sessionStorage.getItem(k)||'null'); }catch(e){ return null; } },
+    set(k,v){ const s=JSON.stringify(v); for(let n=0;n<4;n++){ try{ sessionStorage.setItem(k,s); return; }catch(e){
+        const old=Object.keys(sessionStorage).filter(x=>x.startsWith('ro-fc-ohlcv:')).map(x=>[x,(ss.get(x)||{}).at||0]).sort((a,b)=>a[1]-b[1]);
+        if(!old.length) return; sessionStorage.removeItem(old[0][0]); } } } };
+  const poolKey=a=>'ro-fc-pool:v2:'+a, candleKey=(p,a,f)=>'ro-fc-ohlcv:v1:'+p+':'+a+':'+tfKey(f);
+  function readCandles(p,a,f){ const v=ss.get(candleKey(p,a,f)); if(!v||!Array.isArray(v.rows)||Date.now()-v.at>MAXAGE) return null;
+    return {list:v.rows.map(r=>({t:r[0],o:r[1],h:r[2],l:r[3],c:r[4],v:r[5]})),more:v.more,at:v.at,src:'cache'}; }
+  function saveCandles(p,a,f,D){ ss.set(candleKey(p,a,f),{at:D.at,more:D.more,rows:D.list.slice(-3000).map(b=>[b.t,b.o,b.h,b.l,b.c,b.v])}); }
+
+  // ── candles ──
+  // the candle that contains instant x (candles keep GeckoTerminal's own start times); null if none does
   function candleAt(x){ let lo=0,hi=bars.length-1,k=-1; while(lo<=hi){ const m=(lo+hi)>>1; if(bars[m].t<=x){ k=m; lo=m+1; } else hi=m-1; }
     return k>=0&&x<bars[k].t+TF[tf].sec?bars[k].t:null; }
   function build(D,f){
@@ -1503,10 +1547,7 @@ if(store.get("rhs.view")==="2d"||!space.webgl)setFlat(true);
     return `<span class="k">${ic}${esc(K.txt)}${nm!==K.txt?' '+esc(nm):''} <b>${cnt[k]||0}</b></span>`; };
     $('fc-lg').innerHTML=GROUPS.map(([g,lab])=>`<label><input type="checkbox" data-g="${g}" ${show[g]?'checked':''}> <b>${esc(lab)}</b></label>`+Object.keys(KIND).filter(k=>KIND[k].g===g).map(sw).join('')).join('<span style="width:10px"></span>');
   }
-  function notes(){
-    const D=cache[tok]&&cache[tok][tfKey(tf)];
-    $('fc-note').innerHTML=D&&D.at?`<p>GeckoTerminal · ${p2(new Date(D.at).getUTCHours())}:${p2(new Date(D.at).getUTCMinutes())} UTC</p>`:'';
-  }
+  function notes(){ $('fc-note').innerHTML=''; }
   function list(){
     const M=MF(), L=$('fc-list'), sum=L.querySelector('summary'), ul=L.querySelector('ul');
     const lab={none:TT('chưa có nến','no candles'),on:'',early:TT('trước dữ liệu nến','before candle data'),gap:TT('không có nến','no candle'),late:TT('sau nến cuối','after last candle')};
@@ -1563,72 +1604,164 @@ if(store.get("rhs.view")==="2d"||!space.webgl)setFlat(true);
   }
   window.addEventListener('ro-live',()=>{ if(booted) live(); });
 
+  // ── diagnostics (visible) ──
+  const dg={pool:null,ohlcv:null,okAt:0,err:null,wait:0};
+  const hms=t=>{ const d=new Date(t); return p2(d.getUTCHours())+':'+p2(d.getUTCMinutes())+':'+p2(d.getUTCSeconds()); };
+  function diag(){
+    const el=$('fc-diag'); if(!el) return; const it=[];
+    it.push(TT('Thư viện','Library')+': '+(lib.state==='loaded'?`<b class="ok">LOADED</b> ${esc(lib.host||'')}${lib.ms!=null?' '+lib.ms+' ms':''}`:lib.state==='failed'?`<b class="bad">FAILED</b> ${esc(lib.err||'')}`:'<b>LOADING</b>'));
+    const P=dg.pool; if(P) it.push('Pool: '+(P.src==='net'?P.ms+' ms':TT('cache ','cache ')+hms(P.at))+(P.none?' · <b class="warn">EMPTY</b>':'')+(P.name?' · '+esc(P.name)+(P.side==='quote'?' ('+TT('token ở phía quote','token is quote')+')':'')+(P.low?' · '+TT('thanh khoản < $1k','liquidity < $1k'):''):''));
+    const O=dg.ohlcv; if(O) it.push('OHLCV '+O.tf+': '+(O.src==='net'?O.ms+' ms':'cache')+' · '+O.n+TT(' nến',' candles')+' · '+TT('dữ liệu lúc ','data at ')+hms(O.at)+' UTC');
+    if(dg.okAt) it.push(TT('Cập nhật thành công gần nhất: ','Last successful update: ')+hms(dg.okAt)+' UTC');
+    if(dg.wait>Date.now()) it.push('<b class="warn">'+TT('chờ giới hạn tốc độ ~','rate-limit wait ~')+Math.ceil((dg.wait-Date.now())/1000)+'s</b>');
+    const E=dg.err; if(E) it.push(`<b class="bad">${esc(E.cat)}</b> ${esc(E.stage)}${E.ms!=null?' '+E.ms+' ms':''} · ${esc(E.msg)} · ${hms(E.at)} UTC`);
+    el.innerHTML=it.join(' · ');
+  }
+  setInterval(()=>{ if(dg.wait>Date.now()-1000) diag(); },1000);
+
   // ── loading ──
-  async function load(retry){
-    const my=++seq, sym=tok, f=tf, src=tfKey(f); closeDet(); if(retry) fail.tried=my;
+  // auto-retry delays (s) per error category; anything else waits for the Retry button
+  const POLICY={RATE_LIMIT:[15,30,60],CORS_BLOCKED:[15,30,60],TIMEOUT:[3,10],NETWORK:[10,30],HTTP5:[10,30]};
+  const attempts=new Map(); let retryT=0, cdT=0;
+  const waiting=my=>ms=>{ if(my!==seq) return; dg.wait=Date.now()+ms; diag(); if($('fc-msg').classList.contains('on')&&!bars.length) msg(esc(TT('Đang chờ giới hạn tốc độ GeckoTerminal…','Waiting for the GeckoTerminal rate limit…'))); };
+  function clearChart(){ bars=[]; place=new Map(); groups=new Map(); cs.setData([]); vs.setData([]); cs.setMarkers([]); if(liveLine){ cs.removePriceLine(liveLine); liveLine=null; } $('fc-ohlc').innerHTML=''; $('fc-lg').innerHTML=''; }
+  function showCandles(D,f,keep){ const vr=keep&&bars.length?chart.timeScale().getVisibleRange():null; bars=build(D,f); evs=events(tok); msg('',false); draw(!vr); if(vr) chart.timeScale().setVisibleRange(vr); }
+  async function load(opts){
+    opts=opts||{}; const my=++seq, sym=tok, f=tf, key=sym+':'+tfKey(f); closeDet(); clearTimeout(retryT); clearInterval(cdT);
+    if(!opts.auto) attempts.delete(key);
+    dg.err=null; dg.wait=0; dg.pool=null; dg.ohlcv=null;   // diagnostics describe this token and view only
     $('fc-h').textContent=sym+' · '+TT('biểu đồ nến','candlestick chart');
-    if(!ADDR[sym]){ bars=[]; evs=events(sym); place=new Map(); groups=new Map(); cs.setData([]); vs.setData([]); cs.setMarkers([]); $('fc-pool').textContent='';
-      msg(esc(TT(`${sym}: không có contract, không có biểu đồ nến.`,`${sym}: no contract, no candlestick chart.`)));
-      $('fc-lg').innerHTML=''; $('fc-note').innerHTML=''; $('fc-ohlc').innerHTML=''; list(); live(); return; }
-    const C=cache[sym]||(cache[sym]={});
-    msg(esc(TT('Đang tải pool và nến…','Loading pool and candles…')));
-    try{ if(!C.pool){ const k='ro-fc-pool:'+ADDR[sym]; try{ const v=JSON.parse(sessionStorage.getItem(k)||'null'); if(v&&Date.now()-v.at<36e5) C.pool=v.pool; }catch(e){}
-        if(!C.pool){ C.poolP=C.poolP||pickPool(sym,()=>my===seq); C.pool=await C.poolP;   // one request even if loads overlap
-          try{ sessionStorage.setItem(k,JSON.stringify({at:Date.now(),pool:C.pool})); }catch(e){} } } }   // pool choice kept 1 h this tab
-    catch(e){ delete C.poolP; if(my===seq) (e.message==='superseded'?load():fail(e)); return; }
+    if(!ADDR[sym]){ clearChart(); evs=events(sym); $('fc-pool').textContent=''; dg.pool=dg.ohlcv=null; diag();
+      msg(esc(TT(`${sym}: không có contract, không có biểu đồ nến.`,`${sym}: no contract, no candlestick chart.`))); list(); live(); return; }
+    const C=cache[sym]||(cache[sym]={}), a=ADDR[sym], W=waiting(my);
+    // 1) pool: memory → session cache (6 h) → GeckoTerminal; an expired cached pool is still used if the lookup fails
+    let sp=null; if(!C.pool){ sp=ss.get(poolKey(a)); if(sp&&sp.pool&&Date.now()-sp.at<6*36e5){ C.pool=sp.pool; C.poolAt=sp.at; C.poolSrc='cache'; } }
+    if(!C.pool){
+      clearChart(); msg(esc(TT('Đang tìm pool…','Finding the pool…')));
+      const p=C.poolP||(C.poolP=pickPool(sym,()=>my===seq,W));
+      try{ const r=await p; C.pool=r.pool; C.poolAt=Date.now(); C.poolSrc='net'; C.poolMs=r.ms; dg.okAt=Date.now(); ss.set(poolKey(a),{at:C.poolAt,pool:C.pool}); }
+      catch(e){ if(e.cat==='SUPERSEDED'){ if(my===seq) load(opts); return; } if(my!==seq) return;
+        if(e.cat==='EMPTY'){ C.pool={none:true}; C.poolAt=Date.now(); C.poolSrc='net'; C.poolMs=e.ms; dg.okAt=Date.now(); ss.set(poolKey(a),{at:C.poolAt,pool:C.pool}); }
+        else if(sp&&sp.pool&&Date.now()-sp.at<MAXAGE){ C.pool=sp.pool; C.poolAt=sp.at; C.poolSrc='cache'; dg.err={cat:e.cat,stage:'pool',ms:e.ms,msg:e.message+TT(' · dùng pool đã lưu',' · using the saved pool'),at:Date.now()}; }
+        else return fail(e,'pool'); }
+      finally{ if(C.poolP===p) delete C.poolP; }
+    }
     if(my!==seq) return;
     const pool=C.pool;
-    if(pool.none){ bars=[]; evs=events(sym); place=new Map(); groups=new Map(); list(); cs.setData([]); vs.setData([]); cs.setMarkers([]); $('fc-pool').textContent='';
-      msg(esc(TT(`${sym}: không có pool đủ thanh khoản trên GeckoTerminal.`,`${sym}: no liquid pool on GeckoTerminal.`))); return; }
+    dg.pool={src:C.poolSrc,ms:C.poolMs,at:C.poolAt,name:pool.name,side:pool.side,low:pool.low,none:!!pool.none};
+    if(pool.none){ clearChart(); evs=events(sym); place=new Map(); list(); $('fc-pool').textContent=''; dg.ohlcv=null; diag();
+      msg(esc(TT(`${sym}: không có pool nào chứa token này trên GeckoTerminal.`,`${sym}: no GeckoTerminal pool holds this token.`))); return; }
     $('fc-pool').textContent=`${pool.name} · ${pool.dex} · ${TT('thanh khoản','liquidity')} ${fmtV(pool.res)} · vol 24h ${fmtV(pool.vol)} · ${pool.tx} tx`;
-    const D=C[src]||(C[src]={list:[],more:true});
-    try{ if(!D.list.length){ D.p=D.p||ohlcv(pool.addr,f,0,()=>my===seq); const r=await D.p; if(!D.list.length){ D.list=r.list.sort((a,b)=>a.t-b.t); D.more=r.raw>=1000; D.at=Date.now(); } } }
-    catch(e){ delete D.p; if(my===seq) (e.message==='superseded'?load():fail(e)); return; }
+    // 2) candles: memory → session cache (shown at once, with its time) → refresh when older than the view's TTL
+    const D=C[tfKey(f)]||(C[tfKey(f)]=readCandles(pool.addr,a,f)||{list:[],more:true,at:0});
+    const had=D.list.length>0;
+    if(had){ dg.ohlcv={tf:f,src:D.src,ms:D.ms,n:D.list.length,at:D.at}; showCandles(D,f,opts.keep); }
+    else { clearChart(); evs=events(sym); msg(esc(TT('Đang tải nến…','Loading candles…'))); }
+    diag();
+    if(had&&Date.now()-D.at<TTL[f]) return;
+    const p=D.p||(D.p=ohlcv(pool.addr,a,f,0,()=>my===seq,W));
+    let r;
+    try{ r=await p; }
+    catch(e){ if(e.cat==='SUPERSEDED'){ if(my===seq) load(opts); return; } if(my!==seq) return;
+      if(had){ dg.err={cat:e.cat,stage:'ohlcv',ms:e.ms,msg:e.message+TT(' · đang hiện nến đã lưu',' · showing saved candles'),at:Date.now()}; diag(); return schedule(e,my,key); }
+      return fail(e,'ohlcv'); }
+    finally{ if(D.p===p) delete D.p; }
     if(my!==seq) return;
+    const keepMore=had&&D.list.length&&D.list[0].t<=(r.list[0]||{t:Infinity}).t;
+    D.list=had?merge(D.list,r.list):r.list; D.more=keepMore?D.more:r.raw>=1000; D.at=Date.now(); D.src='net'; D.ms=r.ms;
+    attempts.delete(key); dg.okAt=Date.now(); dg.wait=0;
+    dg.ohlcv={tf:f,src:'net',ms:r.ms,n:D.list.length,at:D.at};
+    if(D.list.length) saveCandles(pool.addr,a,f,D);
+    diag();
     if(!D.list.length){ msg(esc(TT('GeckoTerminal không trả nến nào cho pool này.','GeckoTerminal returned no candles for this pool.'))); return; }
-    msg('',false);
-    bars=build(D,f); evs=events(sym); draw(true);
+    showCandles(D,f,had);
   }
   async function loadMore(){
-    const C=cache[tok], src=tfKey(tf), D=C&&C[src]; if(!D||!D.more||D.loading||!C.pool||!D.list.length) return;
-    D.loading=true; const my=seq, f=tf;
-    try{ const r=await ohlcv(C.pool.addr,f,D.list[0].t,()=>my===seq&&f===tf); D.list=merge(r.list,D.list); D.more=r.raw>=1000; }
-    catch(e){ D.loading=false; if(e.message==='superseded') return; $('fc-note').insertAdjacentHTML('afterbegin',`<p style="color:var(--red)">${esc(TT('Không tải thêm được lịch sử: ','Could not load more history: ')+e.message)}</p>`); return; }
+    const C=cache[tok], D=C&&C[tfKey(tf)]; if(!D||!D.more||D.loading||!C.pool||C.pool.none||!D.list.length) return;
+    D.loading=true; const my=seq, f=tf, a=ADDR[tok];
+    try{ const r=await ohlcv(C.pool.addr,a,f,D.list[0].t,()=>my===seq&&f===tf,null); D.list=merge(r.list,D.list); D.more=r.raw>=1000; saveCandles(C.pool.addr,a,f,D); }
+    catch(e){ D.loading=false; if(e.cat==='SUPERSEDED') return; dg.err={cat:e.cat,stage:TT('lịch sử cũ hơn','older history'),ms:e.ms,msg:e.message,at:Date.now()}; diag(); return; }
     D.loading=false; if(my!==seq||f!==tf) return;
+    dg.ohlcv=Object.assign({},dg.ohlcv,{n:D.list.length}); diag();
     const vr=chart.timeScale().getVisibleRange(); bars=build(D,tf); draw(false); if(vr) chart.timeScale().setVisibleRange(vr);
   }
-  // a failed load shows no candles for the chosen view (never the previous view's candles under a new label);
-  // one automatic retry after 20 s, since the usual cause is GeckoTerminal's free-tier rate limit
-  function fail(e){
-    const my=seq, auto=!fail.tried||fail.tried!==my; fail.tried=my;
-    bars=[]; evs=events(tok); place=new Map(); groups=new Map(); cs.setData([]); vs.setData([]); cs.setMarkers([]); if(liveLine){ cs.removePriceLine(liveLine); liveLine=null; }
-    $('fc-ohlc').innerHTML=''; $('fc-lg').innerHTML=''; $('fc-note').innerHTML=''; closeDet(); list();
-    msg(`<div>${esc(TT('Không tải được dữ liệu nến: ','Could not load candles: ')+e.message)}${auto?'<br>'+esc(TT('Tự thử lại sau 20 giây.','Retrying automatically in 20 s.')):''}<br><button type="button" data-retry>${TT('Thử lại','Retry')}</button></div>`);
-    if(auto) setTimeout(()=>{ if(my===seq) load(true); },20000);
+  // auto-retry per category; returns the delay used (s) or null
+  function schedule(e,my,key){
+    const cat=e.cat==='HTTP'&&e.status>=500?'HTTP5':e.cat, n=attempts.get(key)||0, d=(POLICY[cat]||[])[n];
+    if(d==null) return null;
+    attempts.set(key,n+1); retryT=setTimeout(()=>{ if(my===seq) load({auto:true,keep:true}); },d*1000);
+    if(cat==='NETWORK') window.addEventListener('online',()=>{ if(my===seq){ clearTimeout(retryT); load({auto:true,keep:true}); } },{once:true});
+    return d;
+  }
+  // nothing to show for this view: never the previous view's candles under a new label
+  function fail(e,stage){
+    const my=seq, key=tok+':'+tfKey(tf);
+    dg.err={cat:e.cat,stage,ms:e.ms,msg:e.message,at:Date.now()};
+    clearChart(); evs=events(tok); closeDet(); list(); diag();
+    const d=schedule(e,my,key), until=Date.now()+(d||0)*1000;
+    const lab=`${esc(TT('Không tải được ','Could not load '))}${stage==='pool'?'pool':TT('nến','candles')}: <b>${esc(e.cat)}</b> · ${esc(e.message)}`;
+    const paint=()=>msg(`<div>${lab}${d?'<br>'+esc(TT('Tự thử lại sau ','Retrying in '))+Math.max(0,Math.ceil((until-Date.now())/1000))+'s':''}<br><button type="button" data-retry>${TT('Thử lại','Retry')}</button></div>`);
+    paint(); if(d){ cdT=setInterval(()=>{ if(my!==seq||Date.now()>until){ clearInterval(cdT); return; } paint(); },1000); }
   }
 
   function current(){ const b=document.querySelector('#mf-tok [aria-pressed="true"]'); return b?b.dataset.t:null; }
-  function sync(){ const t=current(); if(t&&t!==tok){ tok=t; load(); } }
+  function sync(){ const t=current(); if(booted&&t&&t!==tok){ tok=t; load(); } }
 
-  function boot(){
-    if(booted) return; booted=true;
-    if(!window.LightweightCharts||!MF()){ msg(esc(TT('Không tải được thư viện biểu đồ hoặc dữ liệu Money Flow; phần Money Flow bên dưới vẫn dùng được.','The chart library or the Money Flow data did not load; the Money Flow section below still works.'))); return; }
-    makeChart(); tok=current()||MF().ORDER[0]; load();
-    const tb=$('mf-tok'); if(tb){ tb.addEventListener('click',()=>setTimeout(sync,0)); new MutationObserver(sync).observe(tb,{subtree:true,attributes:true,attributeFilter:['aria-pressed']}); }
-    $('fc-tf').addEventListener('click',e=>{ const b=e.target.closest('[data-f]'); if(!b||b.dataset.f===tf) return; tf=b.dataset.f;
-      $('fc-tf').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b)); load(); });
-    box.addEventListener('change',e=>{ const c=e.target.closest('[data-g]'); if(!c) return; show[c.dataset.g]=c.checked; draw(false); });
-    box.addEventListener('click',e=>{
-      if(e.target.closest('[data-retry]')) load();
-      if(e.target.closest('[data-close]')) closeDet();
-      const li=e.target.closest('[data-e]'); if(li){ const p=place.get(li.dataset.e)||{st:'none'};
-        if(p.st==='on'){ const sec=TF[tf].sec; chart.timeScale().setVisibleRange({from:p.k-40*sec,to:p.k+40*sec}); openDet(p.k); $('ro-fc').scrollIntoView({block:'start',behavior:'smooth'}); }
-        else { const e2=evs.find(x=>x.id===li.dataset.e); detKey=null; const M=MF(), d=$('fc-det');
-          d.innerHTML=`<button type="button" class="x" data-close>×</button><h4>${esc(tok)} · ${dayStr(M,e2.i)}</h4><div class="cl" style="font-size:12px;color:var(--amber)">${esc(TT('Không có nến','No candle'))}</div><div class="fc-ev">${evHead(e2)}${facts(M,tok,e2.i)}</div>`; d.hidden=false; } } });
+  // ── chart library: one shared state from the moment this script runs (not when the section becomes visible) ──
+  // Created here, so its load/error events cannot be missed. Same file and SRI on two CDNs; Retry starts a new attempt.
+  const LW_SRC=["https://cdn.jsdelivr.net/npm/lightweight-charts@4.2.3/dist/lightweight-charts.standalone.production.js", "https://unpkg.com/lightweight-charts@4.2.3/dist/lightweight-charts.standalone.production.js"], LW_SRI='sha384-stKllnUqA9AD0gsKCuUtf5XlqAW7PwIgDagoNsTWkjkBmJ/GZ/uHTgEBxdLV2VSK';
+  const lib={state:'loading',p:null,err:null,ms:null,host:null};
+  function loadLib(){
+    if(window.LightweightCharts){ lib.state='loaded'; return lib.p||(lib.p=Promise.resolve()); }
+    if(lib.p&&lib.state!=='failed') return lib.p;
+    lib.state='loading'; lib.err=null; const t0=performance.now();
+    lib.p=(async()=>{
+      let last='';
+      for(const u of LW_SRC){
+        const host=new URL(u).host;
+        try{ await new Promise((res,rej)=>{
+            const s=document.createElement('script'), to=setTimeout(()=>{ s.remove(); rej(new Error(host+' timeout')); },20000);
+            s.src=u; s.async=true; s.integrity=LW_SRI; s.crossOrigin='anonymous'; s.setAttribute('data-ro-fc','lib');
+            s.onload=()=>{ clearTimeout(to); window.LightweightCharts?res():rej(new Error(host+' loaded without LightweightCharts')); };
+            s.onerror=()=>{ clearTimeout(to); s.remove(); rej(new Error(host+' error')); };
+            document.head.appendChild(s); });
+          lib.state='loaded'; lib.host=host; lib.ms=Math.round(performance.now()-t0); diag(); return;
+        }catch(e){ last=e.message; }
+      }
+      lib.state='failed'; lib.err=last; lib.ms=Math.round(performance.now()-t0); diag(); throw new Error(last);
+    })();
+    return lib.p;
   }
-  // start only when the Money Flow page is on screen: no API calls from other pages
-  const lib=document.getElementById('ro-fc-lib');
-  const start=()=>{ if(window.LightweightCharts) boot(); else if(lib){ lib.addEventListener('load',boot,{once:true}); lib.addEventListener('error',boot,{once:true}); } else boot(); };
+  loadLib().catch(()=>{});
+
+  let starting=false;
+  async function start(){
+    if(booted||starting) return; starting=true;
+    try{
+      if(!MF()){ msg(esc(TT('Không có dữ liệu Money Flow của trang; không vẽ được biểu đồ.','The page’s Money Flow data is missing; no chart.'))); return; }
+      if(lib.state!=='loaded') msg(esc(TT('Đang tải thư viện biểu đồ…','Loading the chart library…')));
+      try{ await loadLib(); }
+      catch(e){ msg(`<div>${esc(TT('Không tải được thư viện biểu đồ: ','Chart library failed: ')+lib.err)}<br><button type="button" data-libretry>${TT('Thử lại','Retry')}</button></div>`); return; }
+      makeChart(); booted=true; diag();
+      tok=current()||MF().ORDER[0];
+      const tb=$('mf-tok'); if(tb){ tb.addEventListener('click',()=>setTimeout(sync,0)); new MutationObserver(sync).observe(tb,{subtree:true,attributes:true,attributeFilter:['aria-pressed']}); }
+      $('fc-tf').addEventListener('click',e=>{ const b=e.target.closest('[data-f]'); if(!b||b.dataset.f===tf) return; tf=b.dataset.f;
+        $('fc-tf').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b)); load(); });
+      box.addEventListener('change',e=>{ const c=e.target.closest('[data-g]'); if(!c) return; show[c.dataset.g]=c.checked; draw(false); });
+      load();
+    } finally{ starting=false; }
+  }
+  box.addEventListener('click',e=>{
+    if(e.target.closest('[data-libretry]')){ start(); return; }
+    if(!booted) return;
+    if(e.target.closest('[data-retry]')) load();
+    if(e.target.closest('[data-close]')) closeDet();
+    const li=e.target.closest('[data-e]'); if(li){ const p=place.get(li.dataset.e)||{st:'none'};
+      if(p.st==='on'){ const sec=TF[tf].sec; chart.timeScale().setVisibleRange({from:p.k-40*sec,to:p.k+40*sec}); openDet(p.k); $('ro-fc').scrollIntoView({block:'start',behavior:'smooth'}); }
+      else { const e2=evs.find(x=>x.id===li.dataset.e); detKey=null; const M=MF(), d=$('fc-det');
+        d.innerHTML=`<button type="button" class="x" data-close>×</button><h4>${esc(tok)} · ${dayStr(M,e2.i)}</h4><div class="cl" style="font-size:12px;color:var(--amber)">${esc(TT('Không có nến','No candle'))}</div><div class="fc-ev">${evHead(e2)}${facts(M,tok,e2.i)}</div>`; d.hidden=false; } } });
+  // never a blank box: a placeholder until the section is on screen; API calls start only then
+  msg(esc(TT('Biểu đồ nến sẽ tải khi mục này hiển thị.','The candlestick chart loads when this section is shown.'))); diag();
   if('IntersectionObserver' in window){ const io=new IntersectionObserver(es=>{ if(es.some(x=>x.isIntersecting)){ io.disconnect(); start(); } }); io.observe(box); }
   else start();
 })();
