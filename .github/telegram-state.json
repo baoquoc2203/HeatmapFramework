@@ -13,8 +13,10 @@
   "2026-12-12|NEW|arrow|None|Theo dõi",
   "2026-12-12|FLOW|hydx|Dòng tiền —|Dòng tiền XANH",
   "2026-12-12|BREAKOUT|BONER|None|12/12 (đã có vé radar 23/11)",
-  "2026-12-13|NEW|gh0st|None|Theo dõi"
+  "2026-12-13|NEW|gh0st|None|Theo dõi",
+  "2026-12-15|NEW|torch|None|Theo dõi",
+  "2026-12-15|FLOW|hydx|Dòng tiền —|Dòng tiền XANH"
  ],
- "last_asof": "2026-12-13",
- "last_digest": "3287734e981046f2"
+ "last_asof": "2026-12-15",
+ "last_digest": "0539084cb8662feb"
 }
