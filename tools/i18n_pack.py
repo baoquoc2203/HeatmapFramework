@@ -532,6 +532,8 @@ VI = {
   'Dec 13 Levels': 'Mức 13/12', 'Dec 13 Levels + Zones': 'Mức + vùng 13/12',
   'Dec 14 Levels': 'Mức 14/12', 'Dec 14 Levels + Zones': 'Mức + vùng 14/12',
   'Dec 16 Levels': 'Mức 16/12', 'Dec 16 Levels + Zones': 'Mức + vùng 16/12',
+  'Dec 17 Levels': 'Mức 17/12', 'Dec 17 Levels + Zones': 'Mức + vùng 17/12',
+  'Dec 17 cone:': 'Cone 17/12:', 'Dec 17 cone': 'Cone 17/12',
   'Cycle forecast': 'Dự báo chu kỳ', 'Cycle ’25–’29': 'Chu kỳ ’25–’29',
   '2017–Now': '2017–nay', '2014–Now': '2014–nay',
 }
